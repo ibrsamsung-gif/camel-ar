@@ -17,6 +17,11 @@ export const TEXT = {
    "خطوتان، ونصل إلى الأرض.",
    "أما نبتون، فبعيد جدًا جدًا!"
   ],
+  "distances2": [
+   "هنا نعرف كم تبعد الكواكب عن الشمس.",
+   "الكواكب الأربعة الأولى قريبة منها.",
+   "أما نبتون، فبعيد جدًا جدًا!"
+  ],
   "sun": [
    "هذه الشمس.",
    "إنها نجم كبير وساخن جدًا، تعطينا الضوء والدفء.",
@@ -106,6 +111,12 @@ export const TEXT = {
    "والمشتري على بعد خمسة أمتار.",
    "أما نبتون، فعلى بعد ثلاثين مترًا."
   ],
+  "distances2": [
+   "المسافات هنا صحيحة، لكنها مصغرة كثيرًا.",
+   "الكواكب الأربعة الأولى متقاربة قرب الشمس.",
+   "والمشتري أبعد عن الشمس من الأرض بخمس مرات.",
+   "أما نبتون، فأبعد منها بثلاثين مرة."
+  ],
   "sun": [
    "الشمس نجم، وليست كوكبًا.",
    "فيها أكثر من تسعة وتسعين في المئة من كتلة المجموعة الشمسية.",
@@ -186,4 +197,4 @@ export const TEXT = {
   ]
  }
 };
-export const LEN = {"kids": {"intro": 11.2, "sizes": 9.7, "distances": 9.2, "sun": 12.2, "mercury": 7.7, "venus": 7.5, "earth": 11.0, "moon": 14.3, "mars": 10.5, "jupiter": 8.4, "saturn": 7.5, "uranus": 7.6, "neptune": 7.6, "quiz": 2.9, "quiz2": 2.8, "quiz3": 4.2, "win": 4.8, "wrong": 3.6}, "school": {"intro": 17.7, "sizes": 15.0, "distances": 16.0, "sun": 16.0, "mercury": 23.3, "venus": 15.4, "earth": 14.8, "moon": 19.6, "mars": 15.3, "jupiter": 13.1, "saturn": 12.0, "uranus": 11.3, "neptune": 14.1, "quiz": 3.6, "quiz2": 5.6, "quiz3": 6.1, "win": 5.6, "wrong": 3.6}};
+export const LEN = {"kids": {"intro": 11.2, "sizes": 9.7, "distances": 9.2, "distances2": 11.9, "sun": 12.2, "mercury": 7.7, "venus": 7.5, "earth": 11.0, "moon": 14.3, "mars": 10.5, "jupiter": 8.4, "saturn": 7.5, "uranus": 7.6, "neptune": 7.6, "quiz": 2.9, "quiz2": 2.8, "quiz3": 4.2, "win": 4.8, "wrong": 3.6}, "school": {"intro": 17.7, "sizes": 15.0, "distances": 16.0, "distances2": 17.6, "sun": 16.0, "mercury": 23.3, "venus": 15.4, "earth": 14.8, "moon": 19.6, "mars": 15.3, "jupiter": 13.1, "saturn": 12.0, "uranus": 11.3, "neptune": 14.1, "quiz": 3.6, "quiz2": 5.6, "quiz3": 6.1, "win": 5.6, "wrong": 3.6}};

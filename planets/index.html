@@ -8,13 +8,13 @@
 <head>
 <meta charset="utf-8">
 <base href="../">
-<title>المجموعة الشمسية في غرفتك</title>
-<meta name="description" content="مختبر كواكب بالواقع المعزز: الشمس وثمانية كواكب في غرفتك، بأحجامها ومسافاتها، مع شرح صوتي عربي للأطفال وللصفوف الأساسية.">
+<title>المجموعة الشمسية · موسوعة الفلك التفاعلية</title>
+<meta name="description" content="مختبر كواكب بالواقع المعزز: الشمس وثمانية كواكب حولك، بأحجامها ومسافاتها، مع شرح صوتي عربي للأطفال وللصفوف الأساسية.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b060b">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%231c1019'/><circle cx='16' cy='16' r='7' fill='%23ffc266'/><ellipse cx='16' cy='16' rx='13' ry='4' transform='rotate(-22 16 16)' fill='none' stroke='%23b8322a' stroke-width='2.5'/></svg>">
 <link rel="stylesheet" href="style.css?v=5">
-<link rel="stylesheet" href="planets/planets.css?v=4">
+<link rel="stylesheet" href="planets/planets.css?v=5">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
 </head>
 <body data-mode="home">
@@ -27,8 +27,9 @@
 
   <section id="home">
     <header>
+      <p id="section">موسوعة الفلك التفاعلية</p>
       <h1>المجموعة الشمسية</h1>
-      <p>المس الكواكب هنا، ثم انقلها إلى غرفتك وامشِ بينها.</p>
+      <p>المس الكواكب هنا، ثم اعرضها بالواقع المعزز وامشِ بينها.</p>
     </header>
     <div id="start">
       <div id="load" role="progressbar" aria-label="تحميل الكواكب"><i></i><span>تصل الكواكب…</span></div>
@@ -41,6 +42,7 @@
     </div>
   </section>
 
+  <div id="qrbox"></div>
   <p id="note" role="status" hidden></p>
   <section id="hud" hidden>
     <div id="top">
@@ -55,24 +57,33 @@
       <p id="say" aria-live="polite"></p>
       <button id="again"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7 7 0 1 0 2.2-5.1M5 4v4h4"/></svg><span>إعادة</span></button>
     </div>
+    <p id="badge" hidden>كاميرا فقط: بلا تثبيت في المكان</p>
+    <nav id="tools" hidden>
+      <button id="lift">انقلها</button>
+      <button id="back">أمامي</button>
+      <button id="space">المقاس: غرفة</button>
+      <button id="lock" aria-pressed="false">تثبيت الحجم</button>
+      <button id="dark" aria-pressed="false">تعتيم</button>
+    </nav>
     <nav id="dock" hidden>
-      <button id="go">في غرفتك</button>
+      <button id="go">عرض بالواقع المعزز</button>
       <button id="orbits" data-view aria-pressed="true">المدارات</button>
       <button id="sizes" data-view aria-pressed="false">الأحجام</button>
       <button id="distances" data-view aria-pressed="false">المسافات</button>
       <button id="quiz">اختبرني</button>
       <button id="fix">ثبّتها هنا</button>
+      <button id="fit">المقاس: غرفة</button>
       <button id="upright" aria-pressed="false">عمودية</button>
       <button id="snap" aria-pressed="true">على السطح</button>
-      <button id="lift">انقلها</button>
-      <button id="back">أمامي</button>
-      <button id="dark" aria-pressed="true">عتمة</button>
+      <button id="more" aria-pressed="false" aria-controls="tools">أدوات</button>
       <button id="prev">السابق</button>
       <button id="home-planet">أعِده</button>
       <button id="next">التالي</button>
     </nav>
   </section>
 </div>
-<script type="module" src="planets/app.js?v=4"></script>
+<noscript><p id="old">فعّل JavaScript في متصفحك لتعمل موسوعة الفلك.</p></noscript>
+<script nomodule>document.getElementById('load').lastChild.textContent = 'هذا المتصفح قديم. حدّثه، أو افتح الصفحة في Chrome أو Safari.';</script>
+<script type="module" src="planets/boot.js?v=5"></script>
 </body>
 </html>

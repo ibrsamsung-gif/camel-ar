@@ -5,7 +5,7 @@ export class Sound {
   constructor() { this.muted = false; this.url = {}; this.token = null; this.el = new Audio(); this.el.preload = 'auto'; this.el.setAttribute('playsinline', ''); }
   load(level, clips) {
     this.level = level;
-    for (const f of clips) { const k = `${level}/${f}`; if (this.url[k] === undefined) { this.url[k] = ''; fetch(path(k) + '?v=4').then(r => r.ok ? r.blob() : Promise.reject(r.status)).then(b => { this.url[k] = URL.createObjectURL(new Blob([b], { type: 'audio/mpeg' })); }).catch(e => console.warn('audio', k, e)); } }
+    for (const f of clips) { const k = `${level}/${f}`; if (this.url[k] === undefined) { this.url[k] = ''; fetch(path(k) + '?v=5').then(r => r.ok ? r.blob() : Promise.reject(r.status)).then(b => { this.url[k] = URL.createObjectURL(new Blob([b], { type: 'audio/mpeg' })); }).catch(e => console.warn('audio', k, e)); } }
   }
   start() {                                                 // يُستدعى من لمسة المستخدم
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}
