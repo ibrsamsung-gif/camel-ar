@@ -24,7 +24,7 @@ export async function loadAnimal(id, cfg, onProgress = () => {}) {
   let gltf;
   try { gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(bytes, ''); } finally { self.createImageBitmap = cib; }
   // driver: ملف اختياري لحيوان يحتاج إلى حركات خاصة. من دونه تكفي البيانات
-  const Kind = cfg.driver ? (await import(`./${cfg.driver}?v=7`)).default : Animal;
+  const Kind = cfg.driver ? (await import(`./${cfg.driver}?v=8`)).default : Animal;
   return new Kind(gltf, cfg, id);
 }
 
@@ -72,7 +72,9 @@ export class Animal {
         .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
           vec3 gp = mix(vBind, abs(vBind), uMir); float gm = distance(gp, uC[0]);
           for (int i = 1; i < 5; i++) if (float(i) < uN) gm = min(gm, distance(gp, uC[i]));
-          totalEmissiveRadiance += uCol * (1. - smoothstep(uR * .4, uR, gm)) * uGlow * (.25 + 2.2 * dot(diffuseColor.rgb, vec3(.3, .5, .2))); ${mask}`);
+          float gk = (1. - smoothstep(uR * .4, uR, gm)) * uGlow, gl = dot(diffuseColor.rgb, vec3(.3, .5, .2));
+          diffuseColor.rgb *= mix(vec3(1.), uCol * 1.25 + .06, saturate(gk * 1.7) * smoothstep(.22, .6, gl));   // الفرو الفاتح لا يُظهر الضوء، فنلوّنه
+          totalEmissiveRadiance += uCol * gk * (.25 + 2.2 * min(gl, .35)); ${mask}`);
     };
     m.customProgramCacheKey = () => this.id + m.alphaTest + m.name;
   }
@@ -144,7 +146,7 @@ export class Animal {
     }
     const lead = walking ? c.clips.walk : this.act?.clip || c.clips.idle; let sum = 0;
     for (const n in this.w) sum += this.w[n] = damp(this.w[n], n === lead ? 1 : 0, 4.5, dt);
-    for (const n in this.w) { const x = this.acts[n]; x.setEffectiveWeight(this.w[n] / sum); x.setEffectiveTimeScale(n === this.act?.clip && this.act.swing ? 0 : this.slow || 1); }
+    for (const n in this.w) { const x = this.acts[n]; x.setEffectiveWeight(this.w[n] / sum); x.setEffectiveTimeScale(n === this.act?.clip && this.act.swing ? 0 : n === c.clips.walk && walking ? c.walk.rate || 1 : this.slow || 1); }
     this.chain.forEach((b, i) => b.quaternion.copy(this.saved[i]));
     this.mixer.update(dt);
     this.chain.forEach((b, i) => this.saved[i].copy(b.quaternion));

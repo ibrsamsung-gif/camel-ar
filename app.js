@@ -1,17 +1,17 @@
 import * as THREE from 'three';
-import { loadAnimal } from './animal.js?v=7';
-import { World } from './world.js?v=7';
-import { Marks } from './marks.js?v=7';
-import { Sound } from './sound.js?v=7';
-import { Photo, compose, renderOver } from './photo.js?v=7';
-import * as slam from './slam.js?v=7';
+import { loadAnimal } from './animal.js?v=8';
+import { World } from './world.js?v=8';
+import { Marks } from './marks.js?v=8';
+import { Sound } from './sound.js?v=8';
+import { Photo, compose, renderOver } from './photo.js?v=8';
+import * as slam from './slam.js?v=8';
 
 const $ = id => document.getElementById(id);
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
-const data = async f => { const r = await fetch(`animals/${f}?v=7`); if (!r.ok) throw new Error(f + ' ' + r.status); return r.json(); };
+const data = async f => { const r = await fetch(`animals/${f}?v=8`); if (!r.ok) throw new Error(f + ' ' + r.status); return r.json(); };
 const QUIZ = ['quiz', 'quiz2', 'quiz3'];                   // نصوص الأسئلة، وإجاباتها في quiz من ملف الحيوان
 
 const renderer = new THREE.WebGLRenderer({ canvas: $('view'), antialias: true, alpha: true, powerPreference: 'high-performance' });
@@ -351,7 +351,7 @@ function step(dt, t, frame) {
     if (mode === 'home' && !calm) orbitTo.yaw += dt * .02 * Math.cos(t * .12);
     // على شاشة عمودية يبتعد المشهد ليظهر الحيوان كاملًا
     const portrait = camera.aspect < 1, far = mode === 'home' && portrait ? 1.42 : 1, foc = playing && mode === 'studio' && SPOTS[playing.name]?.zoom ? pet.spotWorld(playing.name) : null;
-    orbitTo.tx = foc ? foc.x : 0; orbitTo.ty = foc ? Math.max(Math.min(.5, cfg.view.y), foc.y - .1 * pet.ext) : cfg.view.y; orbitTo.tz = foc ? foc.z : cfg.view.z ?? (portrait ? .15 : .1);
+    orbitTo.tx = foc ? foc.x : 0; orbitTo.ty = foc ? Math.max(Math.min(.5, cfg.view.y * .45), foc.y - .1 * pet.ext) : cfg.view.y; orbitTo.tz = foc ? foc.z : cfg.view.z ?? (portrait ? .15 : .1);
     if (foc && cfg.view.pull) { const c = cfg.view.pull; orbitTo.tx *= 1 - c; orbitTo.ty += (cfg.view.y - orbitTo.ty) * c * .5; orbitTo.tz += ((cfg.view.z || 0) - orbitTo.tz) * c; }
     const d = orbit.dist * far * (foc ? SPOTS[playing.name].zoom : 1), cp = Math.cos(orbit.pitch);
     camera.position.set(orbit.tx + Math.sin(orbit.yaw) * cp * d, Math.max(.12, orbit.ty + Math.sin(orbit.pitch) * d), orbit.tz + Math.cos(orbit.yaw) * cp * d);
@@ -407,7 +407,7 @@ let turn = 0;
 // يبدّل الحيوان المعروض: بياناته ونصوصه ومجسمه ومكانه. لا شيء هنا يخص حيوانًا بعينه
 async function choose(id) {
   const me = ++turn, L = $('load'), bar = L.firstElementChild;
-  for (const b of $('pick').children) b.setAttribute('aria-checked', b.dataset.id === id);
+  for (const b of $('pick').children) { b.setAttribute('aria-checked', b.dataset.id === id); if (b.dataset.id === id) b.scrollIntoView({ inline: 'center', block: 'nearest' }); }
   L.hidden = false; $('levels').hidden = true; bar.style.transform = 'scaleX(0)'; L.lastElementChild.textContent = 'لحظة…';
   try {
     const [c, text] = await Promise.all([data(`${id}/animal.json`), data(`${id}/text.json`)]);
@@ -432,7 +432,7 @@ try {
   const cards = await Promise.all(list.map(async id => [id, await data(`${id}/animal.json`)]));
   for (const [id, c] of cards) {
     const b = document.createElement('button'), i = new Image(), s = document.createElement('span');
-    b.dataset.id = id; b.setAttribute('role', 'radio'); i.src = `animals/${id}/card.jpg?v=7`; i.alt = ''; s.textContent = c.short; b.append(i, s);
+    b.dataset.id = id; b.setAttribute('role', 'radio'); i.src = `animals/${id}/card.jpg?v=8`; i.alt = ''; s.textContent = c.short; b.append(i, s);
     b.onclick = () => { if (b.getAttribute('aria-checked') !== 'true') choose(id); }; $('pick').append(b);
   }
   const want = decodeURIComponent(location.hash.slice(1)); await choose(list.includes(want) ? want : list[0]);

@@ -1,0 +1,190 @@
+{
+ "name": "ثعلب الفنك",
+ "the": "الفنك",
+ "short": "الفنك",
+ "lead": "أدره والمس جسمه هنا، ثم ضعه على أرض غرفتك بحجمه الحقيقي. إنه أصغر مما تظن.",
+ "photo": "أنا وثعلب الفنك",
+ "credit": "مجسم الفنك: AnimalAnimator.com، ‏CC BY 4.0",
+ "scale": 1,
+ "turn": 0,
+ "unit": 0.2,
+ "print": 0.3,
+ "body": [
+  [
+   -0.09,
+   0,
+   -0.26
+  ],
+  [
+   0.09,
+   0.37,
+   0.27
+  ]
+ ],
+ "clips": {
+  "idle": "01_Idle_Alert_Yawn",
+  "walk": "02_Walk"
+ },
+ "react": {
+  "clip": "01_Idle_Alert_Yawn",
+  "from": 5,
+  "to": 8
+ },
+ "walk": {
+  "speed": 0.228,
+  "steps": 8,
+  "turn": 1.6
+ },
+ "look": {
+  "bones": [
+   "neck_02",
+   "neck_03",
+   "head"
+  ],
+  "yaw": 0.8,
+  "pitch": 0.3
+ },
+ "sizes": {
+  "start": 1,
+  "alt": 3,
+  "min": 0.5,
+  "max": 6
+ },
+ "place": "الفنك صغير. المس الشاشة ليقف هنا، ثم انزل إلى مستواه",
+ "view": {
+  "home": 1.32,
+  "tall": 1.3,
+  "wide": 0.86,
+  "min": 0.3,
+  "max": 3,
+  "y": 0.19,
+  "z": 0.02
+ },
+ "scene": {
+  "sky": [
+   "#ffd9a0",
+   "#c98a7a",
+   "#3a3f73"
+  ],
+  "ground": "#d9a566",
+  "dunes": 0.8,
+  "fog": "#e8b98a",
+  "sun": "#ffdcae"
+ },
+ "ruler": {
+  "h": 0.36,
+  "name": "طرف الأذن",
+  "own": "أذنه",
+  "x": 0.17,
+  "z": 0.15,
+  "reach": 0.16
+ },
+ "sounds": {
+  "call": [],
+  "step": []
+ },
+ "spots": {
+  "ear": {
+   "label": "الأذن",
+   "bone": "ear_02.L",
+   "off": [
+    0.012,
+    0.015,
+    0.01
+   ],
+   "n": [
+    0.8,
+    0.2,
+    0.6
+   ],
+   "chain": [
+    "ear_01.L",
+    "ear_02.L",
+    "ear_03.L"
+   ],
+   "r": 0.05,
+   "mirror": "x",
+   "clip": "05_Pounce_Mousing",
+   "from": 0.05,
+   "to": 0.95,
+   "swing": true,
+   "zoom": 0.7,
+   "view": 0.7
+  },
+  "foot": {
+   "label": "القدم",
+   "bone": "fingers.L",
+   "off": [
+    0.01,
+    0.005,
+    0.012
+   ],
+   "n": [
+    0.7,
+    0.2,
+    1
+   ],
+   "goff": [
+    0,
+    0,
+    0
+   ],
+   "r": 0.05,
+   "mirror": "x",
+   "zoom": 0.55,
+   "view": 0.8
+  },
+  "fur": {
+   "label": "الفرو",
+   "bone": "spine_02",
+   "off": [
+    0.05,
+    0.03,
+    0
+   ],
+   "n": [
+    1,
+    0.4,
+    0
+   ],
+   "goff": [
+    0.03,
+    0.02,
+    0
+   ],
+   "r": 0.13,
+   "mirror": "x",
+   "power": 0.3,
+   "zoom": 0.65,
+   "view": 1.35
+  },
+  "mouth": {
+   "label": "الفم",
+   "bone": "nose",
+   "off": [
+    0,
+    -0.012,
+    0.012
+   ],
+   "n": [
+    0.2,
+    -0.1,
+    1
+   ],
+   "r": 0.05,
+   "clip": "01_Idle_Alert_Yawn",
+   "from": 5.1,
+   "to": 6.2,
+   "swing": true,
+   "zoom": 0.5,
+   "view": 0.6,
+   "head": true
+  }
+ },
+ "quiz": [
+  "ear",
+  "foot",
+  "mouth"
+ ],
+ "bytes": 9708724
+}
