@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from './vendor/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from './vendor/addons/libs/meshopt_decoder.module.js';
 
+export const ROOT = document.documentElement.dataset.root || 'animals';      // صفحة أخرى تعرض مجلدًا آخر بالمحرك نفسه: <html data-root="planets/suit">
 export const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const { clamp, damp, smoothstep } = THREE.MathUtils, UP = V(0, 1, 0);
 const clean = n => THREE.PropertyBinding.sanitizeNodeName(n);     // المحمّل يحذف النقاط من أسماء العظام
@@ -18,7 +19,7 @@ async function fetchBytes(url, total, onProgress) {
 }
 
 export async function loadAnimal(id, cfg, onProgress = () => {}) {
-  const bytes = await fetchBytes(`animals/${id}/model.glb`, cfg.bytes, onProgress);
+  const bytes = await fetchBytes(`${ROOT}/${id}/model.glb`, cfg.bytes, onProgress);
   // بعض الاستضافات تمنع fetch لعناوين blob، فنجبر المحمّل على استعمال <img>
   const cib = self.createImageBitmap; self.createImageBitmap = undefined;
   let gltf;

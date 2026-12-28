@@ -43,3 +43,7 @@
 ## مصادر معلومات الكواكب
 - NASA Planetary Fact Sheet: https://nssdc.gsfc.nasa.gov/planetary/factsheet/ (الأقطار والمسافات والسنوات والأيام والحرارة)
 - صفحات الحقائق في https://science.nasa.gov لعطارد والمريخ والمشتري وزحل ونبتون والشمس
+
+## رائد الفضاء (planets/suit)
+- المجسم: "Extravehicular Mobility Unit" من ناسا (NASA / Michael D. Carbajal)، https://science.nasa.gov/3d-resources/extravehicular-mobility-unit/ . تصف ناسا مجموعتها بأنها مجانية وبلا حقوق نشر. عدّلناه: حذفنا الأسطح المكررة والعلم والشارة، وخففنا الأسطح، وأضفنا المواد والعظام والحركات. لا تدعم ناسا هذا المشروع، ولا نستعمل شعارها.
+- المعلومات: دليل ناسا للمعلمين Suited for Spacewalking، https://ntrs.nasa.gov/api/citations/19980237687/downloads/19980237687.pdf

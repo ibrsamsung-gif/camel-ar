@@ -116,6 +116,7 @@ export class World {
     this.envDusk?.dispose(); this.envDusk = this.pm.fromScene(this.duskScene, .02).texture;
     if (this.grass) { this.grass.removeFromParent(); this.grass.geometry.dispose(); this.grass.material.dispose(); this.grass.dispose(); this.grass = null; }
     if (s.grass) this.studio.add(this.grass = grass(s.grass));
+    this.sky.visible = this.land.visible = !s.bare;            // bare: المجسم يجلب مكانه بنفسه، مثل الفضاء
     if (this.on) this.setStudio(true);
   }
 

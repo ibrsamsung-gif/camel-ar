@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<!--
+  Spacesuit model: NASA, "Extravehicular Mobility Unit" (public domain), modified. NASA does not endorse this project.
+  This product includes the XR Engine software developed by Niantic Spatial, Inc. Copyright (c) 2026 Niantic Spatial, Inc. All rights reserved.
+  Licensed under the XR Engine License Agreement, provided "as is" without warranties: vendor/xr8/LICENSE
+  Full credits: CREDITS.md
+-->
+<html lang="ar" dir="rtl" data-root="planets/suit">
+<head>
+<meta charset="utf-8">
+<base href="../../">
+<title>رائد الفضاء في غرفتك</title>
+<meta name="description" content="رائد فضاء بحجمه الحقيقي يطفو في غرفتك بالواقع المعزز، مع شرح صوتي عربي لأجزاء بدلته.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#03040a">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230b1428'/><circle cx='16' cy='16' r='11' fill='%23eceded'/><ellipse cx='16' cy='17' rx='8' ry='6.5' fill='%23ffc266'/></svg>">
+<link rel="stylesheet" href="style.css?v=7">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+<style>.hop{color:var(--cream);background:#0b1428cc;text-decoration:none;font-weight:600;padding:12px 20px;border-radius:14px;pointer-events:auto}#home::before{background:linear-gradient(#03040ab3,#03040a00 38%,#03040a00 58%,#03040aa6)}</style>
+</head>
+<body data-mode="home">
+<video id="cam" playsinline muted hidden></video>
+<canvas id="feed" hidden></canvas>
+<canvas id="view"></canvas>
+
+<div id="ui">
+  <div id="touch" role="application" aria-label="رائد فضاء ثلاثي الأبعاد. اسحب لتدويره، وحرّكه بإصبعين، والمس النقاط المضيئة"></div>
+
+  <section id="home">
+    <header>
+      <h1 id="name">رائد الفضاء</h1>
+      <p id="lead">المس بدلته هنا لتعرف أسرارها، ثم دعه يطفو في غرفتك بحجمه الحقيقي ودُر حوله.</p>
+    </header>
+    <div id="start">
+      <div id="pick" hidden></div>
+      <div id="load" role="progressbar" aria-label="التحميل"><i></i><span>لحظة…</span></div>
+      <div id="levels" hidden>
+        <p id="who">لمن الشرح؟</p>
+        <button id="kids" class="main"><b>للأطفال</b><span>جمل قصيرة ولعب</span></button>
+        <button id="school" class="main"><b>للصفوف الأساسية</b><span>معلومات وأرقام</span></button>
+      </div>
+      <a class="hop" href="planets/">إلى المجموعة الشمسية</a>
+      <span id="credit" hidden></span>
+    </div>
+  </section>
+
+  <p id="note" role="status" hidden></p>
+  <section id="hud" hidden>
+    <div id="top">
+      <button id="close" aria-label="إنهاء">✕</button>
+      <output id="chip" hidden></output>
+      <button id="mute" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg><span>الصوت</span></button>
+    </div>
+    <button id="dots" aria-pressed="true" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg><span>أخفِ النقاط</span></button>
+    <p id="guide" role="status" hidden></p>
+    <button id="unlock" hidden>المس هنا لسماع الراوي</button>
+    <div id="cap" hidden>
+      <span id="wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <p id="say" aria-live="polite"></p>
+      <button id="again"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7 7 0 1 0 2.2-5.1M5 4v4h4"/></svg><span>إعادة</span></button>
+    </div>
+    <nav id="dock" hidden>
+      <button id="go">ضعه في غرفتك</button>
+      <button id="call">نادِه</button>
+      <button id="back">أمامي</button>
+      <button id="rule" aria-pressed="false">قِسه</button>
+      <button id="size">صغّره</button>
+      <button id="quiz">اختبرني</button>
+    </nav>
+  </section>
+
+</div>
+<script type="module" src="app.js?v=7"></script>
+</body>
+</html>
