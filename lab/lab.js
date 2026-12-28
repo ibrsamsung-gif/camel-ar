@@ -245,8 +245,12 @@ export async function lab(cfg) {
   function toHome() { quiet(); lastTold = null; endQuiz(); setFocus(null, false); setMode('home'); note(''); view = model.views[0].id; model.setView(view, true); spin = 1; zoomed = 1; }
   function explore(l) { level = document.body.dataset.level = l; sound.start(); sound.load(`${cfg.base}/audio/${id}/${l}`, Object.keys(T()), cfg.v); note(''); setMode('studio'); setView(model.views[0].id); if (isIOS) slam.preload().catch(e => console.warn(e)); }
   function enterAR(m) { placed = false; low = null; carry = null; wait = 0; endQuiz(); setFocus(null, false); setMode(m); root.visible = false; renderer.setClearAlpha(0); model.inAR?.(true); }
+  // فتح الكاميرا والتتبّع يشغل الهاتف ثانية أو أكثر: نوقف رسم الصفحة حتى ينتهي، ونخبر المستخدم فورًا
+  let opening = false;
   async function startXR() {
-    const s = await navigator.xr.requestSession('immersive-ar', { optionalFeatures: ['hit-test', 'dom-overlay', 'camera-access'], domOverlay: { root: $('ui') } }); session = s; enterAR('xr'); floor = -1.4; s.addEventListener('end', () => { session = null; xrHit = null; leaveAR(); });
+    let s; opening = true; note('نفتح الواقع المعزز…');
+    try { s = await navigator.xr.requestSession('immersive-ar', { optionalFeatures: ['hit-test', 'dom-overlay', 'camera-access'], domOverlay: { root: $('ui') } }); } finally { opening = false; note(''); }
+    session = s; enterAR('xr'); floor = -1.4; s.addEventListener('end', () => { session = null; xrHit = null; leaveAR(); });
     await renderer.xr.setSession(s); guide('وجّه هاتفك إلى مساحة خالية أمامك');
     try { const at = await s.requestReferenceSpace('viewer'); xrHit = await s.requestHitTestSource({ space: at, entityTypes: ['plane', 'point'] }).catch(() => s.requestHitTestSource({ space: at })); } catch { xrHit = null; } if (carry) dockFor();
   }
@@ -294,7 +298,7 @@ export async function lab(cfg) {
 
   /* ---------- الإطار ---------- */
   let last = 0; const at = V(), up = V();
-  const tick = (ms, frame) => { const t = ms / 1000, dt = Math.min(.05, Math.max(0, t - last)); last = t; step(dt, t, frame); };
+  const tick = (ms, frame) => { const t = ms / 1000, dt = Math.min(.05, Math.max(0, t - last)); last = t; if (!opening) step(dt, t, frame); };
   function step(dt, t, frame) {
     if (inPage() && model) {
       if (!calm && (mode === 'home' || spin)) orbitTo.yaw += dt * .16; frameR = D(frameR, model.radius, 2.6, dt);

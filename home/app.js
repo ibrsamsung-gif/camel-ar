@@ -119,8 +119,7 @@ function step(dt) {
   if (!drag || drag.axis !== 'x') for (let i = 0; i < N; i++) { yaw[i] += spinV[i] * dt; spinV[i] = damp(spinV[i], 0, 3, dt); }
   if (wait == null) show(Math.round(s)); hum(dt); scale(); draw(dt);
 }
-// جهاز بطيء: نخفض الدقة بدل أن تتقطع الحركة
-let last = 0, slow = 0; function tick(t) { const dt = Math.min(.05, (t - last) / 1000 || .016); if (t - last > 34 && t - last < 400) slow++; else slow = Math.max(0, slow - 1); last = t; if (slow > 40 && renderer.getPixelRatio() > 1) { slow = 0; renderer.setPixelRatio(Math.max(1, renderer.getPixelRatio() - .4)); layout(); } step(dt); }
+let last = 0; function tick(t) { const dt = Math.min(.05, (t - last) / 1000 || .016); last = t; step(dt); }
 
 async function start() {
   // ‎./#animals‎: الرجوع من قسم يفتح الصفحة عند محطته

@@ -282,8 +282,11 @@ function explore(l) {
 }
 function enterAR(m) { placed = lost = trust = false; lostT = 0; tools = false; space.setScale(fit); carry = settle = home = null; wait = 0; endQuiz(); space.setFocus(null); held = null; eyes = 0; setMode(m); showAll(false); $('badge').hidden = m !== 'camera'; renderer.setClearAlpha(0); }
 
+// فتح الكاميرا والتتبّع يشغل الهاتف ثانية أو أكثر: نوقف رسم الصفحة حتى ينتهي، ونخبر المستخدم فورًا
+let opening = false;
 async function startXR() {
-  const s = await navigator.xr.requestSession('immersive-ar', { optionalFeatures: ['hit-test', 'dom-overlay', 'camera-access'], domOverlay: { root: $('ui') } });
+  let s; opening = true; note('نفتح الواقع المعزز…');
+  try { s = await navigator.xr.requestSession('immersive-ar', { optionalFeatures: ['hit-test', 'dom-overlay', 'camera-access'], domOverlay: { root: $('ui') } }); } finally { opening = false; note(''); }
   session = s; enterAR('xr'); s.addEventListener('end', () => { session = null; xrHit = null; leaveAR(); });
   await renderer.xr.setSession(s); guide('وجّه هاتفك إلى مساحة خالية أمامك');
   // نقاط الجدار تكفي قبل أن يتعرّف الهاتف على سطحه كاملًا
@@ -391,13 +394,7 @@ for (const b of document.querySelectorAll('#hud button')) b.addEventListener('be
 
 /* ---------- الإطار ---------- */
 let last = 0, chipT = 0;
-// إن أبطأ الهاتف خفّضنا دقة الرسم تدريجيًا
-let slow = 0, seen = 0;
-function pace(gap) {
-  if (mode === 'xr' || gap > .4) return; seen++; slow += gap; if (seen < 80) return;
-  const mean = slow / seen, r = renderer.getPixelRatio(); seen = slow = 0; if (mean > 1 / 27 && r > 1) renderer.setPixelRatio(Math.max(1, r * .8));
-}
-function tick(ms, frame) { const t = ms / 1000, gap = Math.max(0, t - last), dt = Math.min(.05, gap); last = t; if (ready) pace(gap); step(dt, t, frame); }
+function tick(ms, frame) { const t = ms / 1000, gap = Math.max(0, t - last), dt = Math.min(.05, gap); last = t; if (!opening) step(dt, t, frame); }
 function step(dt, t, frame) {
   if (inPage()) {
     if (mode === 'home' && !calm) orbitTo.yaw += dt * .035;
