@@ -9,8 +9,11 @@ export class Sound {
   constructor() {
     this.buf = {}; this.muted = false; this.url = {}; this.token = null;
     this.el = new Audio(); this.el.preload = 'auto'; this.el.setAttribute('playsinline', '');
-    // نحمّل المقاطع مسبقًا ليبدأ الراوي فور اللمس
-    for (const f of TALK) fetch(path(f)).then(r => r.ok ? r.blob() : Promise.reject(r.status)).then(b => { this.url[f] = URL.createObjectURL(new Blob([b], { type: 'audio/mpeg' })); }).catch(e => console.warn('audio', f, e));
+  }
+  // لكل فئة صوتها. نحمّل المقاطع مسبقًا ليبدأ الراوي فور اللمس
+  load(level) {
+    this.level = level;
+    for (const f of TALK) { const k = `${level}/${f}`; if (this.url[k] === undefined) { this.url[k] = ''; fetch(path(k)).then(r => r.ok ? r.blob() : Promise.reject(r.status)).then(b => { this.url[k] = URL.createObjectURL(new Blob([b], { type: 'audio/mpeg' })); }).catch(e => console.warn('audio', k, e)); } }
   }
   // يجب أن يُستدعى من لمسة المستخدم
   start() {
@@ -30,7 +33,7 @@ export class Sound {
   // يعيد 'on' إن بدأ الصوت فعلًا، و'blocked' إن منعه المتصفح، وnull إن حلّ محله مقطع آخر
   async say(name) {
     const token = this.token = {};
-    this.el.pause(); this.el.src = this.url[name] || path(name); this.el.muted = this.muted;
+    this.el.pause(); this.el.src = this.url[`${this.level}/${name}`] || path(`${this.level}/${name}`); this.el.muted = this.muted;
     try { await this.el.play(); return token === this.token ? 'on' : null; }
     catch (e) { if (token !== this.token) return null; console.warn('say', name, e.name); return 'blocked'; }
   }

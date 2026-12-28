@@ -1,4 +1,10 @@
 <!DOCTYPE html>
+<!--
+  Camel model: "Camel" by eb78 (E.A.Cornell), CC BY 4.0, modified. https://sketchfab.com/3d-models/camel-99af7daa5baf450ea7b809937937e6d5
+  This product includes the XR Engine software developed by Niantic Spatial, Inc. Copyright (c) 2026 Niantic Spatial, Inc. All rights reserved.
+  Licensed under the XR Engine License Agreement, provided "as is" without warranties: vendor/xr8/LICENSE
+  Full credits: CREDITS.md
+-->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
@@ -7,7 +13,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#3a1d2b">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23b8322a'/><path d='M5 24c1-8 5-8 7-13 2 5 7 4 9 9l3-10 4-1' fill='none' stroke='%23ffc266' stroke-width='3' stroke-linecap='round'/></svg>">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
 </head>
 <body data-mode="home">
@@ -21,18 +27,20 @@
   <section id="home">
     <header>
       <h1>الجمل العربي</h1>
-      <p>قف أمام جمل بحجمه الحقيقي، وامشِ حوله، والمس جسمه لتعرف كيف صمد في الصحراء.</p>
+      <p>أدره والمس جسمه هنا، ثم ضعه في غرفتك بحجمه الحقيقي وامشِ حوله.</p>
     </header>
     <div id="start">
       <div id="load" role="progressbar" aria-label="تحميل الجمل"><i></i><span>يصل الجمل…</span></div>
-      <button id="go" class="main" hidden>ضعه أمامي بحجمه الحقيقي</button>
-      <button id="tour" class="plain" hidden>استكشفه هنا أولًا</button>
-      <p id="note" hidden></p>
-      <button id="hear" class="plain" hidden>جرّب صوت الراوي</button>
-      <button id="about" class="link">المصادر والخصوصية</button>
+      <div id="levels" hidden>
+        <p id="who">لمن الشرح؟</p>
+        <button id="kids" class="main"><b>للأطفال</b><span>جمل قصيرة ولعب</span></button>
+        <button id="school" class="main"><b>للصفوف الأساسية</b><span>معلومات وأرقام</span></button>
+      </div>
+      <a id="credit" href="https://github.com/ibrsamsung-gif/camel-ar/blob/main/CREDITS.md">مجسم الجمل: eb78، ‏CC BY 4.0</a>
     </div>
   </section>
 
+  <p id="note" role="status" hidden></p>
   <section id="hud" hidden>
     <div id="top">
       <button id="close" aria-label="إنهاء">✕</button>
@@ -47,6 +55,7 @@
       <button id="again"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7 7 0 1 0 2.2-5.1M5 4v4h4"/></svg><span>إعادة</span></button>
     </div>
     <nav id="dock" hidden>
+      <button id="go">ضعه في غرفتك</button>
       <button id="call">نادِه</button>
       <button id="back">أمامي</button>
       <button id="rule" aria-pressed="false">قِسه</button>
@@ -55,18 +64,7 @@
     </nav>
   </section>
 
-  <dialog id="info">
-    <h2>المصادر والخصوصية</h2>
-    <p><b>الخصوصية:</b> تُعرض صورة الكاميرا على هاتفك فقط. لا تُحفظ ولا تُرسل، ولا تجمع الصفحة أي بيانات.</p>
-    <p><b>المجسم:</b> <a href="https://sketchfab.com/3d-models/camel-99af7daa5baf450ea7b809937937e6d5">Camel</a>، تصميم eb78 (E.A.Cornell)، رخصة <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. عُدّل: ضغط الصور، ومعالجة شفافية الوبر، والحجم، وإضافة حركات للرأس والفم والأذنين والسنام.</p>
-    <p><b>صوت الجمل:</b> <a href="https://opengameart.org/content/camel-groan">Camel Groan</a>، AntumDeluge عن تسجيل craigsmith، رخصة CC0. <b>الخطوات:</b> <a href="https://opengameart.org/content/fantozzis-footsteps-grasssand-stone">Fantozzi’s Footsteps</a>، رخصة CC0.</p>
-    <p><b>الراوي:</b> صوت مولّد بالذكاء الاصطناعي ببرنامج Supertonic 3. كُتب النص والبرمجة بمساعدة Claude.</p>
-    <p><b>المعلومات:</b> <a href="https://animaldiversity.org/accounts/Camelus_dromedarius">Animal Diversity Web</a> و<a href="https://www.nhm.ac.uk/discover/how-do-camels-survive-in-deserts.html">متحف التاريخ الطبيعي في لندن</a>.</p>
-    <p><b>تتبّع الحركة على آيفون:</b> 8th Wall XR Engine، © 2026 Niantic Spatial, Inc.، يُقدَّم كما هو بلا ضمان، وفق <a href="vendor/xr8/LICENSE">رخصة المحرّك</a>.</p>
-    <p><b>البرمجة:</b> three.js (MIT). <b>الخطوط:</b> Alexandria وAref Ruqaa (OFL).</p>
-    <button id="ok" class="main">حسنًا</button>
-  </dialog>
 </div>
-<script type="module" src="app.js?v=4"></script>
+<script type="module" src="app.js?v=5"></script>
 </body>
 </html>

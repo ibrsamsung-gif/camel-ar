@@ -1,29 +1,15 @@
 import * as THREE from 'three';
 import { loadCamel, SPOTS } from './camel.js';
 import { World, label } from './world.js';
-import { Sound } from './sound.js?v=4';
-import * as slam from './slam.js?v=4';
+import { Sound } from './sound.js?v=5';
+import { TEXT, LEN } from './text.js?v=5';
+import * as slam from './slam.js?v=5';
 
 const $ = id => document.getElementById(id);
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
-const TEXT = {
-  intro: ['هذا جمل عربي، ذو السنام الواحد، يقف الآن أمامك بحجمه الحقيقي.', 'قف بجانبه، وقارن طولك بطوله.', 'يصل ارتفاع كتف الذكر إلى مترين، وقد يبلغ وزنه 600 كيلوغرام.', 'اقترب منه، والمس النقاط المضيئة على جسمه، لتكتشف كيف صمد في الصحراء.'],
-  hump: ['يظن كثيرون أن السنام خزان ماء.', 'لكنه في الحقيقة مخزن دهون، يعيش عليها الجمل حين يقل الطعام.', 'وإذا طال الجوع، صغر السنام ومال إلى جانبه.'],
-  eye: ['انظر إلى عينيه عن قرب.', 'صفان من الرموش الطويلة يحميانهما من الرمل والغبار.'],
-  nose: ['حين تهب العاصفة الرملية، يغلق الجمل منخريه، فلا يدخل الرمل إلى أنفه.'],
-  foot: ['قدم الجمل خف عريض ولين، بإصبعين.', 'يوزع وزنه الثقيل على مساحة أوسع، فلا يغوص في الرمل.'],
-  mouth: ['يستطيع الجمل العطشان أن يشرب 100 لتر من الماء في نحو عشر دقائق.'],
-  body: ['تتغير حرارة جسم الجمل خلال اليوم، من 34 درجة إلى نحو 41.', 'وبهذا يقلل تعرقه، ويحافظ على الماء.'],
-  quiz: ['حان دورك.', 'اقترب من الجمل، والمس الجزء الذي يخزن فيه الدهون.'],
-  quiz2: ['أحسنت.', 'والآن، المس الجزء الذي يغلقه الجمل عند هبوب العاصفة.'],
-  quiz3: ['رائع. السؤال الأخير.', 'أي جزء يمنعه من الغوص في الرمل؟'],
-  win: ['ممتاز. أجبت عن الأسئلة كلها.', 'صرت تعرف سر سفينة الصحراء.'],
-  wrong: ['ليس هذا الجزء. حاول مرة أخرى.'],
-};
-const LEN = { intro: 25.6, hump: 15.5, eye: 9.3, nose: 8.3, foot: 10.6, mouth: 7.4, body: 13.6, quiz: 7.6, quiz2: 7.3, quiz3: 6.8, win: 7.3, wrong: 3.7 };
 const QUIZ = [['quiz', 'hump'], ['quiz2', 'nose'], ['quiz3', 'foot']];
 
 const renderer = new THREE.WebGLRenderer({ canvas: $('view'), antialias: true, alpha: true, powerPreference: 'high-performance' });
@@ -33,7 +19,7 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure
 renderer.xr.enabled = true; renderer.xr.setReferenceSpaceType('local');
 const camera = new THREE.PerspectiveCamera(38, 1, .05, 400);
 const world = new World(renderer), { scene } = world, sound = new Sound();
-let camel, mode = 'home', placed = false, playing = null, quiz = null, xrHit = null, session = null, stream = null, track = null, floor = 0, stall = 0, ruler = false;
+let camel, mode = 'home', placed = false, playing = null, quiz = null, xrHit = null, session = null, stream = null, track = null, floor = 0, stall = 0, ruler = false, level = 'school', met = false;
 const orbit = { yaw: .75, pitch: .04, dist: 6.2, tx: 0, ty: 1.15, tz: 0 }, orbitTo = { ...orbit };
 const look = { yaw: 0, pitch: -.06, q: null, base: null };
 const marks = {};
@@ -63,8 +49,8 @@ function guide(t) { $('guide').textContent = t || ''; $('guide').hidden = !t; }
 async function tell(name) {
   stopFx();
   stall = 0;
-  const me = playing = { name, t: 0, len: LEN[name], started: false };
-  const parts = TEXT[name], total = parts.join('').length; let acc = 0;
+  const me = playing = { name, t: 0, len: LEN[level][name], started: false };
+  const parts = TEXT[level][name], total = parts.join('').length; let acc = 0;
   me.cues = parts.map(p => { const at = acc / total; acc += p.length; return { at, p }; });
   if (name !== 'wrong') lastTold = name;
   caption(parts[0]); voice('wait');
@@ -108,6 +94,7 @@ function runStory(dt) {
 }
 let hinted = false;
 function onTold(n) {
+  if (n === 'intro') met = true;
   if (n === 'intro' && !hinted) { hinted = true; guide(mode === 'studio' ? 'قرّب بإصبعين من رأسه لتظهر نقاط أخرى' : 'اقترب من رأسه لتظهر نقاط أخرى'); setTimeout(() => /^(اقترب|قرّب)/.test($('guide').textContent) && guide(''), 6000); }
 }
 
@@ -193,7 +180,7 @@ T.addEventListener('pointermove', e => {
   const dx = e.clientX - p[0], dy = e.clientY - p[1]; pts.set(e.pointerId, [e.clientX, e.clientY]);
   if (pts.size === 1) {
     moved += Math.hypot(dx, dy); if (moved < 9) return;
-    if (mode === 'studio' || mode === 'home') { orbitTo.yaw -= dx * .006; orbitTo.pitch = THREE.MathUtils.clamp(orbitTo.pitch + dy * .004, -.12, .9); }
+    if (mode === 'studio' || mode === 'home') { orbitTo.yaw -= dx * .006; orbitTo.pitch = THREE.MathUtils.clamp(orbitTo.pitch + dy * .005, -.25, 1.45); }
     else if (placed) { camel.halt(); camel.root.rotation.y += dx * .009; }
   } else if (pts.size === 2 && pinch) {
     const n = two(), was = pinch, k = n.d / (was.d || n.d); pinch = n;
@@ -253,26 +240,35 @@ function sizeText() { $('size').textContent = Math.abs(camel.sizeTo - 1) < .03 ?
 function setMode(m) {
   mode = m; document.body.dataset.mode = m; $('home').hidden = m !== 'home'; $('hud').hidden = m === 'home';
   world.setStudio(m === 'home' || m === 'studio'); guide(''); $('dock').hidden = !(m === 'studio' || (placed && m !== 'home'));
-  $('call').hidden = $('size').hidden = $('back').hidden = m === 'studio'; $('dock').style.gridTemplateColumns = `repeat(${m === 'studio' ? 2 : 5},1fr)`;
+  $('call').hidden = $('size').hidden = $('back').hidden = m === 'studio'; $('go').hidden = m !== 'studio';
 }
 function place(p, yaw) {
   placed = true; floor = p.y; world.reticle.visible = false;
   camel.halt(); camel.root.position.copy(p); camel.root.rotation.y = yaw; camel.root.visible = true;
   camel.size = .02; camel.sizeTo = 1; sizeText(); $('dock').hidden = false; guide('');
-  navigator.vibrate?.(30); tell('intro');
+  navigator.vibrate?.(30);
+  if (met) react(); else tell('intro');                      // عرّفنا الراوي بالجمل في الصفحة، فلا نكرره
 }
-function toHome() {
+function leaveAR() {
   sound.hush(); lastTold = null; stopFx(); quiz = null; ruler = false; world.ruler.visible = false; $('rule').setAttribute('aria-pressed', false); world.reticle.visible = false; $('chip').hidden = true;
   stream?.getTracks().forEach(t => t.stop()); stream = null; $('cam').hidden = true; $('cam').srcObject = null;
   if (track) { track.stop(); track = null; $('feed').hidden = true; renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setAnimationLoop(tick); }
   camel.halt(); camel.root.position.set(0, 0, 0); camel.root.rotation.y = 0; camel.root.visible = true; camel.size = camel.sizeTo = 1; floor = 0; placed = true;
-  Object.assign(orbitTo, { yaw: .75, pitch: .04, dist: 6.2 }); camera.fov = 38; setMode('home'); resize();
+  Object.assign(orbitTo, { yaw: .75, pitch: .04, dist: near() }); camera.fov = 38; setMode('studio'); resize();
+}
+const near = () => innerWidth < innerHeight ? 6.6 : 4.6;
+function toHome() { leaveAR(); orbitTo.dist = 6.2; setMode('home'); note(''); }
+// الصفحة: استكشاف كامل للجمل. ومنها ينتقل الزر نفسه إلى الواقع المعزز، ثم يعود إليها
+function explore(l) {
+  level = document.body.dataset.level = l; met = hinted = false; sound.start(); sound.load(l); note('');
+  placed = true; orbitTo.dist = near(); setMode('studio'); tell('intro');
+  if (isIOS) slam.preload().catch(e => console.warn(e));
 }
 
 async function startXR() {
   const s = await navigator.xr.requestSession('immersive-ar', { requiredFeatures: ['hit-test'], optionalFeatures: ['dom-overlay', 'light-estimation'], domOverlay: { root: $('ui') } });
   session = s; placed = false; camel.root.visible = false; setMode('xr'); renderer.setClearAlpha(0);
-  s.addEventListener('end', () => { session = null; xrHit = null; toHome(); });
+  s.addEventListener('end', () => { session = null; xrHit = null; leaveAR(); });
   await renderer.xr.setSession(s);
   guide('حرّك هاتفك ببطء ووجّهه نحو الأرض');
   const viewer = await s.requestReferenceSpace('viewer'); xrHit = await s.requestHitTestSource({ space: viewer });
@@ -318,7 +314,7 @@ async function startSlam() {
         still = r.trackingStatus === 'NORMAL' ? still + 1 : 0;
       },
       draw: () => mode === 'slam' && tick(performance.now()),
-      lost: () => { toHome(); note('توقف تتبّع الحركة. ابدأ من جديد.'); },
+      lost: () => { leaveAR(); note('توقف تتبّع الحركة. ابدأ من جديد.'); },
     });
     note(''); placed = false; still = 0; camel.root.visible = false; floor = 0; session = null; aimT = 0;
     renderer.setAnimationLoop(null); renderer.setPixelRatio(Math.min(devicePixelRatio, 1.6)); setMode('slam'); resize(); renderer.setClearAlpha(0);
@@ -344,7 +340,7 @@ async function startCamera() {
   const ask = typeof DeviceOrientationEvent !== 'undefined' && DeviceOrientationEvent.requestPermission;
   const motion = ask ? DeviceOrientationEvent.requestPermission().catch(() => 'denied') : null;
   try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 } }, audio: false }); }
-  catch (e) { note(e.name === 'NotAllowedError' ? 'لم يُسمح باستخدام الكاميرا. اسمح بها من إعدادات المتصفح، أو افتح الرابط في Chrome أو Safari.' : 'لم نجد كاميرا على هذا الجهاز. يمكنك استكشاف الجمل هنا.'); return; }
+  catch (e) { note(e.name === 'NotAllowedError' ? 'لم يُسمح باستخدام الكاميرا. اسمح بها من إعدادات المتصفح، أو افتح الرابط في Chrome أو Safari.' : 'لم نجد كاميرا على هذا الجهاز. يمكنك متابعة استكشاف الجمل هنا.'); return; }
   await motion;
   const v = $('cam'); v.srcObject = stream; v.hidden = false; v.play().catch(() => {});
   look.q = look.base = null; look.yaw = 0; look.pitch = -.06; placed = false; setMode('camera'); resize(); v.onloadedmetadata = resize; renderer.setClearAlpha(0);
@@ -360,24 +356,19 @@ addEventListener('deviceorientation', e => {
   look.q = q.premultiply(look.base);
 });
 function howTo() { const t = 'لفّه بإصبع واحد، وحرّكه بإصبعين'; guide(t); setTimeout(() => $('guide').textContent === t && guide(''), 6000); }
-function note(t) { $('note').textContent = t; $('note').hidden = !t; }
+let noteT = 0;
+function note(t) { $('note').textContent = t; $('note').hidden = !t; clearTimeout(noteT); if (t && !/^نجهّز/.test(t)) noteT = setTimeout(note, 12000, ''); }
 
 /* ---------- الأزرار ---------- */
 $('go').onclick = async () => {
-  sound.start(); note('');
+  sound.start(); sound.hush(); stopFx(); quiz = null; note('');
   try {
     if (await navigator.xr?.isSessionSupported?.('immersive-ar').catch(() => false)) return await startXR();
     await (isIOS ? startSlam() : startCamera());
-  } catch (e) { console.error(e); if (session) session.end(); note('تعذّر بدء الواقع المعزز على هذا الجهاز. يمكنك استكشاف الجمل هنا.'); }
+  } catch (e) { console.error(e); if (session) session.end(); note('تعذّر بدء الواقع المعزز على هذا الجهاز. يمكنك متابعة استكشاف الجمل هنا.'); }
 };
-// يسمع المستخدم الراوي قبل فتح الكاميرا، فيعرف أن صوت هاتفه يعمل
-$('hear').onclick = async () => {
-  sound.start(); const r = await sound.say('intro');
-  note(r === 'on' ? 'الراوي يتكلم الآن. إن لم تسمعه، فارفع الصوت بالزر الجانبي، وأوقف الوضع الصامت، وافصل سماعة البلوتوث.' : 'منع المتصفح الصوت. افتح الرابط في Safari أو Chrome.');
-  clearTimeout(sound.demo); sound.demo = setTimeout(() => mode === 'home' && sound.hush(), 6000);
-};
-$('tour').onclick = () => { sound.start(); placed = true; setMode('studio'); orbitTo.dist = innerWidth < innerHeight ? 6.6 : 4.6; tell('intro'); };
-$('close').onclick = () => session ? session.end() : toHome();
+for (const l of ['kids', 'school']) $(l).onclick = () => explore(l);
+$('close').onclick = () => session ? session.end() : mode === 'studio' ? toHome() : leaveAR();
 $('mute').onclick = e => { const m = !sound.muted; sound.mute(m); e.currentTarget.setAttribute('aria-pressed', m); e.currentTarget.lastElementChild.textContent = m ? 'مكتوم' : 'الصوت'; };
 $('again').onclick = () => { sound.start(); if (lastTold) tell(lastTold); };
 $('unlock').onclick = () => { sound.start(); if (lastTold) tell(lastTold); };
@@ -387,7 +378,6 @@ $('back').onclick = bringBack;
 $('rule').onclick = e => { ruler = !ruler; e.currentTarget.setAttribute('aria-pressed', ruler); $('chip').hidden = !ruler; };
 $('size').onclick = () => { camel.halt(); camel.sizeTo = Math.abs(camel.sizeTo - 1) < .03 ? .2 : 1; sizeText(); };
 $('quiz').onclick = () => { quiz = { i: 0 }; camel.halt(); tell('quiz'); };
-$('about').onclick = () => $('info').showModal(); $('ok').onclick = () => $('info').close();
 for (const b of document.querySelectorAll('#hud button')) b.addEventListener('beforexrselect', e => e.preventDefault());
 
 /* ---------- الإطار ---------- */
@@ -403,7 +393,7 @@ function step(dt, t, frame) {
     const portrait = camera.aspect < 1, far = mode === 'home' && portrait ? 1.42 : 1, foc = playing && mode === 'studio' && SPOTS[playing.name] && !/body|mouth/.test(playing.name) ? camel.spotWorld(playing.name) : null;
     orbitTo.tx = foc ? foc.x : 0; orbitTo.ty = foc ? Math.max(.5, foc.y - .1) : 1.15; orbitTo.tz = foc ? foc.z : portrait ? .15 : .1;
     const d = orbit.dist * far * (foc ? { hump: .55, foot: .42, eye: .3, nose: .34 }[playing.name] : 1), cp = Math.cos(orbit.pitch);
-    camera.position.set(orbit.tx + Math.sin(orbit.yaw) * cp * d, Math.max(.35, orbit.ty + Math.sin(orbit.pitch) * d), orbit.tz + Math.cos(orbit.yaw) * cp * d);
+    camera.position.set(orbit.tx + Math.sin(orbit.yaw) * cp * d, Math.max(.12, orbit.ty + Math.sin(orbit.pitch) * d), orbit.tz + Math.cos(orbit.yaw) * cp * d);
     camera.lookAt(orbit.tx, orbit.ty - (mode === 'studio' && portrait ? d * .06 : 0), orbit.tz);
   } else if (mode === 'camera') {
     camera.position.set(0, 1.5, 0);
@@ -435,7 +425,6 @@ try {
   camel = await loadCamel('assets/camel.glb', k => { $('load').firstElementChild.style.transform = `scaleX(${k})`; });
   camel.onStep = i => sound.at(i % 2 ? 'camel_step_1' : 'camel_step_2', camel.root.position, .7 * camel.size);
   scene.add(camel.root); buildMarks(); placed = true;
-  $('load').hidden = true; $('go').hidden = $('tour').hidden = false; $('hear').hidden = false;
-  if (isIOS) slam.preload().catch(e => console.warn(e));
+  $('load').hidden = true; $('levels').hidden = false;
 } catch (e) { console.error(e); $('load').querySelector('span').textContent = 'تعذّر تحميل الجمل. تحقق من الاتصال ثم أعد فتح الصفحة.'; }
 if (new URLSearchParams(location.search).has('test')) window.app = { THREE, tick, renderer, camera, world, camel, marks, orbit, orbitTo, step, tell, tap, setMode, place, look, bringBack, get mode() { return mode; }, sound, get playing() { return playing; }, get quiz() { return quiz; } };
