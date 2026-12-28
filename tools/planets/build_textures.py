@@ -25,8 +25,13 @@ cl = np.asarray(Image.open(S / 'clouds.jpg').convert('L').resize((4096, 2048), L
 sea = 1 - np.clip((np.asarray(Image.open(S / 'emask.jpg').convert('L').resize((4096, 2048), L), np.float32) / 255 - .8) / .15, 0, 1)
 pack = Image.fromarray((np.dstack([lights, cl, sea]) * 255).astype(np.uint8))
 pack.resize((1024, 512), L).save(O / 'earth_x.jpg', quality=88, subsampling=0); pack.save(O / 'earth_x_hi.jpg', quality=78, subsampling=0, optimize=True)
-save(adj(Image.open(S / 'mars.jpg'), *((1.12, 1.0, .86), .92, 1.1)), 'mars', 4096, 84)
-save(adj(Image.open(S / 'merc.jpg'), (1.05, 1.0, .94), .95, .8), 'mercury', 4096, 80)
+a = np.asarray(Image.open(S / 'mars.jpg').convert('RGB'), np.float32) / 255; ice = np.clip((a.min(2, keepdims=True) - .45) / .2, 0, 1)
+a[..., 2] = np.minimum(a[..., 2], a[..., 1] * .80) * (1 - ice[..., 0]) + a[..., 2] * ice[..., 0]; a[..., 0] = np.maximum(a[..., 0], a[..., 1] * 1.22)      # المناطق الداكنة بنية لا زرقاء
+save(adj(Image.fromarray((a * 255).astype(np.uint8)), (1.2, .98, .84), .86, .98), 'mars', 4096, 84)
+a = np.asarray(adj(Image.open(S / 'merc.jpg'), (1.05, 1.0, .95), .9, .38), np.float32); hole = a.max(2) < 14                       # فجوات القطبين
+m = Image.fromarray((hole * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(8)); m = np.asarray(m, np.float32)[..., None] / 255
+relief = np.asarray(gray16('merch.png', 4096), np.float32)[..., None] / 255; base = np.float32([118, 112, 106]) * (.7 + .6 * relief)
+save(Image.fromarray(np.clip(a * (1 - m) + base * m, 0, 255).astype(np.uint8)), 'mercury', 4096, 80)
 save(adj(Image.open(S / 'jup.jpg'), (1.04, 1.0, .95), 1.12, 1.25), 'jupiter', 4096, 88)
 save(adj(Image.open(S / 'moon.jpg'), gamma=1.25), 'moon', 2048, 86)
 for src, name in (('eh.jpg', 'earth'), ('marsh.png', 'mars'), ('merch.png', 'mercury'), ('moonh.png', 'moon')): gray16(src).save(O / f'{name}_h.jpg', quality=88)

@@ -1,0 +1,9 @@
+/* فوق style.css الخاص بالجمل: الأسلوب نفسه، والأزرار الخاصة بالكواكب */
+:root{--night:#1c1019}
+html,body{background:#0b060b}
+#chip{line-height:1.45;max-width:min(62vw,340px);padding:8px 14px;font-weight:500}#chip b{display:block;font-weight:700;font-size:15px}
+#dock button{font-size:14px}#dock.focus{max-width:460px}
+#dock button[aria-pressed=true]{background:var(--gold);color:var(--night)}
+#dark[aria-pressed=true]{background:var(--cream)!important}
+#home:before{content:"";position:absolute;inset:0 0 auto;height:44%;max-width:none;background:linear-gradient(#0b060bd9,#0b060b00);z-index:-1}
+#shot{top:calc(84px + var(--t))}
