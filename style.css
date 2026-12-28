@@ -51,6 +51,7 @@ body[data-level=kids] #rule{display:none}
 @media(max-height:520px){#home header p{display:none}h1{font-size:40px}#guide{bottom:26%}}
 @media(prefers-reduced-motion:reduce){body[data-voice=on] #wave i{animation:none;transform:scaleY(.7)}}
 #shot{position:absolute;right:14px;top:calc(74px + var(--t))}
+#dots{position:absolute;right:14px;top:calc(138px + var(--t));display:grid;justify-items:center;gap:2px;width:56px;min-height:56px;padding:6px 2px;background:#2b1420d9;font-size:10.5px;line-height:1.25}#dots[aria-pressed=false]{color:#fff3dfa6}
 #pick{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(92px,1fr);gap:8px;width:100%;overflow-x:auto;pointer-events:auto;scrollbar-width:none;padding:3px}
 #pick button{display:grid;gap:4px;justify-items:center;background:#2b1420cc;padding:6px 6px 8px;border-radius:16px;font-size:15px}
 #pick img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:11px;display:block;background:#4a2630}

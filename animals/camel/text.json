@@ -120,32 +120,32 @@
  },
  "LEN": {
   "kids": {
-   "intro": 19.6,
-   "hump": 15.3,
-   "eye": 8.9,
-   "nose": 10.1,
-   "foot": 12.7,
-   "mouth": 7.5,
-   "body": 11.2,
-   "quiz": 5.3,
-   "quiz2": 6.7,
-   "quiz3": 6.1,
-   "win": 6.8,
-   "wrong": 4.1
+   "intro": 15.4,
+   "hump": 13.8,
+   "eye": 6.7,
+   "nose": 8.6,
+   "foot": 12.3,
+   "mouth": 6.4,
+   "body": 8.6,
+   "quiz": 4.4,
+   "quiz2": 5.6,
+   "quiz3": 4.6,
+   "win": 5.5,
+   "wrong": 3.7
   },
   "school": {
-   "intro": 25.7,
-   "hump": 15.6,
-   "eye": 9.4,
-   "nose": 8.3,
+   "intro": 22.4,
+   "hump": 14.5,
+   "eye": 7.7,
+   "nose": 7.8,
    "foot": 10.6,
-   "mouth": 7.4,
-   "body": 13.7,
-   "quiz": 7.7,
-   "quiz2": 7.4,
-   "quiz3": 6.8,
-   "win": 10.7,
-   "wrong": 3.7
+   "mouth": 5.4,
+   "body": 10.4,
+   "quiz": 7.1,
+   "quiz2": 5.9,
+   "quiz3": 5.8,
+   "win": 10.3,
+   "wrong": 3.8
   }
  }
 }

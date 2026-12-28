@@ -1,6 +1,6 @@
 // الجمل: التفات العنق، والوبر، وميل السنام، والعاصفة والحوض وحرارة الجسم. والباقي مشترك في animal.js
 import * as THREE from 'three';
-import { Animal, V } from './animal.js?v=6';
+import { Animal, V } from './animal.js?v=7';
 
 const { clamp, damp } = THREE.MathUtils;
 
@@ -58,12 +58,12 @@ export default class Camel extends Animal {
 
   spotWorld(id, out = V()) {
     if (id === 'hump') return out.copy(this.root.position).add(V(0, 1.9 * this.size * this.cfg.scale, 0));
-    this.bones[this.spots[id].bone].getWorldPosition(out);
-    return out.add(V(...this.spots[id].off).multiplyScalar(this.size * this.cfg.scale).applyQuaternion(this.facing(id)));
+    this.bone(this.sideBone(id)).getWorldPosition(out);
+    return out.add(V(...this.spots[id].off).multiply(this.sideOf(id)).multiplyScalar(this.size * this.cfg.scale).applyQuaternion(this.facing(id)));
   }
 
   react() { this.fx.jaw = this.fx.ears = 1; clearTimeout(this.calm); this.calm = setTimeout(() => { if (!this.telling) this.fx.jaw = this.fx.ears = 0; }, 1900); }
-  begin(id) { const s = this.spots[id]; this.telling = !!s; if (s) { this.cu.uC.value.set(...s.glow); this.cu.uR.value = s.r; } }
+  begin(id) { const s = this.spots[id]; this.telling = !!s; if (s) { this.cu.uC.value.set(...s.glow).multiply(this.sideOf(id)); this.cu.uR.value = s.r; } }
   end({ world, sound }) { this.telling = false; Object.assign(this.fx, { jaw: 0, nostril: 0, ears: 0 }); world.sandTo = 0; sound.setWind(0); world.tank.visible = false; }
   story(n, k, t, { world, sound, calm, chip }) {
     const u = this.cu, to = this.to = { glow: 0, hump: 0, heat: 0 };

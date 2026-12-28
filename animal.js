@@ -24,13 +24,13 @@ export async function loadAnimal(id, cfg, onProgress = () => {}) {
   let gltf;
   try { gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(bytes, ''); } finally { self.createImageBitmap = cib; }
   // driver: ملف اختياري لحيوان يحتاج إلى حركات خاصة. من دونه تكفي البيانات
-  const Kind = cfg.driver ? (await import(`./${cfg.driver}?v=6`)).default : Animal;
+  const Kind = cfg.driver ? (await import(`./${cfg.driver}?v=7`)).default : Animal;
   return new Kind(gltf, cfg, id);
 }
 
 export class Animal {
   constructor(gltf, cfg, id) {
-    this.id = id; this.cfg = cfg; this.spots = cfg.spots;
+    this.id = id; this.cfg = cfg; this.spots = cfg.spots; this.flip = {};
     this.root = new THREE.Group();                 // الموضع والاتجاه والحجم، وأمام الحيوان هو +Z
     const model = this.model = gltf.scene; model.rotation.y = THREE.MathUtils.degToRad(cfg.turn || 0); model.scale.setScalar(cfg.scale);
     this.root.add(model);
@@ -81,10 +81,13 @@ export class Animal {
   get extTo() { return this.sizeTo * this.cfg.unit; }
 
   spotWorld(id, out = V()) {
-    const s = this.spots[id]; this.bone(s.bone).getWorldPosition(out);
-    return out.add(V(...s.off).multiplyScalar(this.size).applyQuaternion(this.facing(id)));
+    const s = this.spots[id]; this.bone(this.sideBone(id)).getWorldPosition(out);
+    return out.add(V(...s.off).multiply(this.sideOf(id)).multiplyScalar(this.size).applyQuaternion(this.facing(id)));
   }
-  spotNormal(id) { return V(...this.spots[id].n).normalize().applyQuaternion(this.facing(id)); }
+  spotNormal(id) { return V(...this.spots[id].n).normalize().multiply(this.sideOf(id)).applyQuaternion(this.facing(id)); }
+  // flip: الجزء معروض على الجهة اليمنى من الجسم بدل اليسرى، حتى يراه من يقف هناك
+  sideOf(id) { return V(this.flip[id] ? -1 : 1, 1, 1); }
+  sideBone(id) { const n = this.spots[id].bone, r = n.replace(/([._])L$/, '$1R'); return this.flip[id] && this.bone(r) ? r : n; }
   facing(id) { return this.spots[id].head ? this.root.quaternion.clone().multiply(new THREE.Quaternion().setFromAxisAngle(UP, this.yaw)) : this.root.quaternion; }
   middle(out = V()) { return out.copy(this.root.position).setY(this.root.position.y + (this.cfg.hover || 0)); }
   hit(ray) {
@@ -115,7 +118,8 @@ export class Animal {
   begin(id) {
     const s = this.spots[id]; if (!s) return;
     this.goal = null; this.slow = s.slow || 1; this.play(s.clip ? s : null);
-    const n = s.chain ? s.chain.map(b => this.bindAt(b)) : [s.glow ? V(...s.glow) : this.bindAt(s.bone, s.goff)];
+    const ax = V(1, 1, 1), across = Object.values(this.spots).find(q => q.mirror)?.mirror || 'x'; if (this.flip[id]) ax[across] = -1;   // المحور العرضي للنموذج
+    const n = s.chain ? s.chain.map(b => this.bindAt(b)) : [s.glow ? V(...s.glow) : this.bindAt(this.sideBone(id), s.goff && V(...s.goff).multiply(ax).toArray())];
     n.forEach((p, i) => { if (s.mirror) p[s.mirror] = Math.abs(p[s.mirror]); this.u.uC.value[i].copy(p); });
     this.u.uN.value = n.length; this.u.uR.value = s.r; this.u.uMir.value.set(0, 0, 0); if (s.mirror) this.u.uMir.value[s.mirror] = 1;
   }

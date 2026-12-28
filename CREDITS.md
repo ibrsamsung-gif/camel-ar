@@ -9,7 +9,8 @@
 | قارئ الضغط `vendor/addons/libs/meshopt_decoder.module.js` | meshoptimizer, Arseny Kapoulkine | MIT | |
 | صوت الجمل (`animals/camel/audio/call_*`) | Camel Groan, AntumDeluge from a recording by craigsmith, https://opengameart.org/content/camel-groan | CC0 1.0 | قص وتلاشٍ |
 | خطوات الجمل (`animals/*/audio/step_*`) | Fantozzi's Footsteps, https://opengameart.org/content/fantozzis-footsteps-grasssand-stone | CC0 1.0 | إبطاء وتصفية |
-| صوت الراوي | مولّد بالذكاء الاصطناعي: Supertonic 3 (Supertone Inc.) | الشيفرة MIT، والنموذج برخصته الخاصة | — |
+| صوت الراوي للجمل | مولّد بالذكاء الاصطناعي: ElevenLabs، https://elevenlabs.io، بصوتي «أرين» و«مالك» | الخطة المجانية: استخدام غير تجاري مع ذكر elevenlabs.io | قص وتوحيد المستوى |
+| صوت الراوي لبقية الحيوانات (مؤقت) | مولّد بالذكاء الاصطناعي: Supertonic 3 (Supertone Inc.) | الشيفرة MIT، والنموذج برخصته الخاصة | — |
 | تتبّع الحركة على آيفون (`vendor/xr8/`) | 8th Wall XR Engine 1.0.0, © 2026 Niantic Spatial, Inc., https://github.com/8thwall/engine | XR Engine License Agreement، نصها في `vendor/xr8/LICENSE`. ليست مفتوحة المصدر: يُمنع تعديل المحرّك أو بيعه، ويُقدَّم بلا ضمان | — |
 | three.js r188 | https://threejs.org | MIT | — |
 | خط Alexandria وخط Aref Ruqaa | Google Fonts / Fontsource | SIL OFL 1.1 | — |

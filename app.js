@@ -1,16 +1,17 @@
 import * as THREE from 'three';
-import { loadAnimal } from './animal.js?v=6';
-import { World, label } from './world.js?v=6';
-import { Sound } from './sound.js?v=6';
-import { Photo, compose, renderOver } from './photo.js?v=6';
-import * as slam from './slam.js?v=6';
+import { loadAnimal } from './animal.js?v=7';
+import { World } from './world.js?v=7';
+import { Marks } from './marks.js?v=7';
+import { Sound } from './sound.js?v=7';
+import { Photo, compose, renderOver } from './photo.js?v=7';
+import * as slam from './slam.js?v=7';
 
 const $ = id => document.getElementById(id);
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
-const data = async f => { const r = await fetch(`animals/${f}?v=6`); if (!r.ok) throw new Error(f + ' ' + r.status); return r.json(); };
+const data = async f => { const r = await fetch(`animals/${f}?v=7`); if (!r.ok) throw new Error(f + ' ' + r.status); return r.json(); };
 const QUIZ = ['quiz', 'quiz2', 'quiz3'];                   // نصوص الأسئلة، وإجاباتها في quiz من ملف الحيوان
 
 const renderer = new THREE.WebGLRenderer({ canvas: $('view'), antialias: true, alpha: true, powerPreference: 'high-performance' });
@@ -23,7 +24,6 @@ const world = new World(renderer), { scene } = world, sound = new Sound();
 let pet, cfg, SPOTS = {}, TEXT, LEN, mode = 'home', placed = false, playing = null, quiz = null, xrHit = null, session = null, stream = null, track = null, floor = 0, stall = 0, ruler = false, level = 'school', met = false;
 const orbit = { yaw: .75, pitch: .04, dist: 6.2, tx: 0, ty: 1.15, tz: 0 }, orbitTo = { ...orbit };
 const look = { yaw: 0, pitch: -.06, q: null, base: null };
-let marks = {};
 const word = k => cfg.words?.[k] || { call: 'نادِه', small: 'صغّره', big: 'كبّره', real: 'حجمه الحقيقي', size: 'حجمه' }[k];
 
 const resize = () => {
@@ -53,7 +53,7 @@ async function tell(name) {
   stall = 0;
   const me = playing = { name, t: 0, len: LEN[level][name], started: false };
   pet.begin(name);
-  if (mode === 'studio' && SPOTS[name]?.view !== undefined) orbitTo.yaw = orbit.yaw + wrap(SPOTS[name].view - orbit.yaw);   // ندور لنرى الجزء من أفضل زاوية
+  if (mode === 'studio' && SPOTS[name]?.view !== undefined) orbitTo.yaw = orbit.yaw + wrap(SPOTS[name].view * (pet.flip[name] ? -1 : 1) - orbit.yaw);   // ندور لنرى الجزء من أفضل زاوية
   const parts = TEXT[level][name], total = parts.join('').length; let acc = 0;
   me.cues = parts.map(p => { const at = acc / total; acc += p.length; return { at, p }; });
   if (name !== 'wrong') lastTold = name;
@@ -90,43 +90,9 @@ function onTold(n) {
 }
 
 /* ---------- نقاط اللمس ---------- */
-function buildMarks() {
-  for (const id in marks) for (const o of [marks[id].dot, marks[id].tag]) { o.removeFromParent(); o.material.map.dispose(); o.material.dispose(); }
-  marks = {};
-  const c = document.createElement('canvas'); c.width = c.height = 96; const x = c.getContext('2d');
-  const g = x.createRadialGradient(48, 48, 8, 48, 48, 46); g.addColorStop(0, '#fff'); g.addColorStop(.3, '#ffe2ad'); g.addColorStop(.36, '#ffc26688'); g.addColorStop(1, '#ffc26600');
-  x.fillStyle = g; x.fillRect(0, 0, 96, 96); x.strokeStyle = '#fff'; x.lineWidth = 4; x.beginPath(); x.arc(48, 48, 26, 0, 7); x.stroke();
-  const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace;
-  for (const id in SPOTS) {
-    const dot = new THREE.Sprite(new THREE.SpriteMaterial({ map, depthTest: false, transparent: true, toneMapped: false })), tag = label(SPOTS[id].label);
-    dot.renderOrder = 18; tag.center.set(.5, -.35); scene.add(dot, tag); marks[id] = { dot, tag, a: 0, p: V() };
-  }
-}
-function updateMarks(dt, t) {
-  const on = placed && pet && !pet.goal && (mode !== 'home') && !(playing && SPOTS[playing.name]) && playing?.name !== 'win';
-  const eye = camera.getWorldPosition(V());
-  for (const id in marks) {
-    const m = marks[id]; pet.spotWorld(id, m.p);
-    const to = eye.clone().sub(m.p), d = to.length(), face = SPOTS[id].top ? .86 - Math.cos(Math.atan2(eye.x - pet.root.position.x, eye.z - pet.root.position.z) - pet.root.rotation.y) : to.normalize().dot(pet.spotNormal(id));
-    m.a = THREE.MathUtils.damp(m.a, on && face > -.05 ? 1 : 0, 7, dt);
-    const fov = 2 * d / camera.projectionMatrix.elements[5];            // ارتفاع المشهد عند هذه المسافة
-    if (!quiz && fov > 3 * pet.ext && SPOTS[id].near) { m.a = 0; }   // تفاصيل الوجه تظهر عند الاقتراب
-    const s = fov * .05 * (1 + .1 * Math.sin(t * 3)) ;
-    m.dot.position.copy(m.p); m.dot.scale.set(s, s, 1); m.dot.material.opacity = m.a; m.dot.visible = m.a > .02;
-    const h = fov * .032; m.tag.position.copy(m.p); m.tag.scale.set(h * m.tag.userData.aspect, h, 1);
-    m.tag.material.opacity = m.a * (quiz ? 0 : 1); m.tag.visible = m.dot.visible && !quiz;
-  }
-}
-function pick(px, py) {
-  let best = null, bd = 60;
-  for (const id in marks) {
-    if (marks[id].a < .4) continue;
-    const p = marks[id].p.clone().project(camera); if (p.z > 1) continue;
-    const d = Math.hypot((p.x + 1) / 2 * innerWidth - px, (1 - p.y) / 2 * innerHeight - py);
-    if (d < bd) { bd = d; best = id; }
-  }
-  return best;
-}
+const marks = new Marks(scene, () => ['top', 'chip', 'shot', 'dots', 'guide', 'unlock', 'cap', 'dock'].map(i => $(i)).filter(e => e && !e.hidden && e.offsetParent).map(e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }));
+const marksOn = () => placed && pet && !pet.goal && mode !== 'home' && !(playing && SPOTS[playing.name]) && playing?.name !== 'win';
+const pick = (x, y) => marks.pick(x, y);
 const ray = new THREE.Raycaster();
 function rayAt(px, py) { ray.setFromCamera(new THREE.Vector2(px / innerWidth * 2 - 1, 1 - py / innerHeight * 2), camera); return ray.ray; }
 function hitFloor(r) { return r.intersectPlane(new THREE.Plane(V(0, 1, 0), -floor), V()); }
@@ -231,7 +197,7 @@ function setMode(m) {
   world.setStudio(m === 'home' || m === 'studio'); guide(''); $('dock').hidden = !(m === 'studio' || (placed && m !== 'home'));
   $('call').hidden = $('size').hidden = $('back').hidden = m === 'studio'; $('go').hidden = m !== 'studio'; showShot();
 }
-const showShot = () => { const b = $('shot'); if (b) b.hidden = !placed || mode === 'home'; };
+const showShot = () => { for (const i of ['shot', 'dots']) if ($(i)) $(i).hidden = !placed || mode === 'home'; };
 function place(p, yaw) {
   placed = true; floor = p.y; world.reticle.visible = false;
   const eye = camera.getWorldPosition(V()), away = V(p.x - eye.x, 0, p.z - eye.z), free = cfg.clear || 0;
@@ -400,19 +366,19 @@ function step(dt, t, frame) {
   if (placed && pet && mode !== 'home' && mode !== 'studio') { pet.root.position.y = floor; }
   if (pet?.root.visible) {
     const eye = camera.getWorldPosition(V());
-    pet.update(dt, eye); runStory(dt); updateMarks(dt, t); world.follow(pet.root, pet.ext, cfg.hover);
+    pet.update(dt, eye); runStory(dt); marks.update(dt, camera, { on: marksOn(), quiz: !!quiz }); world.follow(pet.root, pet.ext, cfg.hover);
     world.ruler.visible = ruler; if (ruler) { world.ruler.scale.setScalar(pet.size); world.ruler.position.set(cfg.ruler.x, 0, cfg.ruler.z || 0).multiplyScalar(pet.size).applyQuaternion(pet.root.quaternion).add(pet.root.position); world.ruler.rotation.y = pet.root.rotation.y; }
     if (ruler && !SPOTS[playing?.name] && t - chipT > .25) { chipT = t; showChip(measure(eye)); }
     if (cfg.real && mode !== 'home' && !ruler) showChip(isReal() ? `حجمه الحقيقي: ${cfg.real}` : `${pet.sizeTo > 1 ? 'مكبّر' : 'مصغّر'} ×${+pet.sizeTo.toFixed(1)}. الحقيقي ${cfg.real}`);
     world.update(dt, mode !== 'home' && mode !== 'studio' ? V(eye.x, floor, eye.z) : V(orbit.tx, 0, orbit.tz)); sound.listen(camera);
-  } else for (const id in marks) marks[id].dot.visible = marks[id].tag.visible = false;
+  } else marks.hide();
   renderer.render(scene, camera);
   if (shot) { const s = shot; shot = null; try { s.ok(picture(frame)); } catch (e) { s.no(e); } }
 }
 // الصورة تُؤخذ داخل الإطار نفسه، بعد إخفاء النقاط والأسماء
 let shot = null;
 function picture(frame) {
-  const hide = [world.ruler, world.reticle, ...Object.values(marks).flatMap(m => [m.dot, m.tag])].filter(o => o.visible);
+  const hide = [world.ruler, world.reticle, ...marks.objects].filter(o => o.visible);
   for (const o of hide) o.visible = false;
   try {
     if (mode === 'xr') {                                   // أندرويد: صورة الكاميرا متاحة إن سمح بها المتصفح
@@ -429,6 +395,7 @@ const photo = new Photo({ root: $('ui'), grab: () => new Promise((ok, no) => { s
   onCount: n => { if (n === 1 && !playing && pet) react(); } });
 photo.button.id = 'shot'; $('hud').append(photo.button);
 photo.button.addEventListener('beforexrselect', e => e.preventDefault());
+$('dots').onclick = e => { marks.dim(!marks.off); e.currentTarget.setAttribute('aria-pressed', !marks.off); e.currentTarget.lastElementChild.textContent = marks.off ? 'أظهر النقاط' : 'أخفِ النقاط'; };
 function measure(eye) {
   if (mode !== 'xr' && mode !== 'slam') return `${cfg.ruler.name}: ${cfg.ruler.h.toFixed(2)} م`;
   const d = Math.hypot(eye.x - pet.root.position.x, eye.z - pet.root.position.z), up = Math.round((cfg.ruler.h * pet.size - (eye.y - floor)) * 100);
@@ -452,7 +419,7 @@ async function choose(id) {
     pet.onStep = i => { const s = cfg.sounds.step; if (s.length) sound.at(s[i % s.length], pet.root.position, .7 * Math.min(1, pet.size)); };
     photo.name = id; photo.title = c.photo; $('rule').hidden = !c.ruler; $('call').textContent = word('call');
     world.setScene(c.scene); world.setRuler(c.ruler); world.reticle.scale.setScalar(c.print); sound.effects(id, c.sounds);
-    scene.add(pet.root); buildMarks(); placed = true;
+    scene.add(pet.root); marks.build(pet); placed = true;
     Object.assign(orbitTo, { yaw: .75, pitch: .04, dist: c.view.home, ty: c.view.y }); Object.assign(orbit, orbitTo, { dist: c.view.home * 1.25 });
     L.hidden = true; $('levels').hidden = false; history.replaceState(null, '', id === list[0] ? location.pathname + location.search : '#' + id);
   } catch (e) { console.error(e); if (me === turn) L.lastElementChild.textContent = 'تعذّر التحميل. تحقق من الاتصال ثم أعد فتح الصفحة.'; }
@@ -465,9 +432,9 @@ try {
   const cards = await Promise.all(list.map(async id => [id, await data(`${id}/animal.json`)]));
   for (const [id, c] of cards) {
     const b = document.createElement('button'), i = new Image(), s = document.createElement('span');
-    b.dataset.id = id; b.setAttribute('role', 'radio'); i.src = `animals/${id}/card.jpg?v=6`; i.alt = ''; s.textContent = c.short; b.append(i, s);
+    b.dataset.id = id; b.setAttribute('role', 'radio'); i.src = `animals/${id}/card.jpg?v=7`; i.alt = ''; s.textContent = c.short; b.append(i, s);
     b.onclick = () => { if (b.getAttribute('aria-checked') !== 'true') choose(id); }; $('pick').append(b);
   }
   const want = decodeURIComponent(location.hash.slice(1)); await choose(list.includes(want) ? want : list[0]);
 } catch (e) { console.error(e); $('load').lastElementChild.textContent = 'تعذّر التحميل. تحقق من الاتصال ثم أعد فتح الصفحة.'; }
-if (new URLSearchParams(location.search).has('test')) window.app = { renderOver, photo, THREE, tick, renderer, camera, world, orbit, orbitTo, step, tell, tap, setMode, place, look, bringBack, choose, explore, sound, get pet() { return pet; }, get marks() { return marks; }, get cfg() { return cfg; }, get mode() { return mode; }, get playing() { return playing; }, get quiz() { return quiz; } };
+if (new URLSearchParams(location.search).has('test')) window.app = { renderOver, photo, THREE, tick, renderer, camera, world, orbit, orbitTo, step, tell, tap, setMode, place, look, bringBack, choose, explore, sound, get pet() { return pet; }, marks, get cfg() { return cfg; }, get mode() { return mode; }, get playing() { return playing; }, get quiz() { return quiz; } };
