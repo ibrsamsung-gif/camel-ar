@@ -1,30 +1,44 @@
-// الراوي والأصوات. صوت الجمل وخطواته يأتيان من مكانه في الغرفة
-const FILES = ['intro', 'hump', 'eye', 'nose', 'foot', 'mouth', 'body', 'quiz', 'quiz2', 'quiz3', 'win', 'wrong', 'camel_1', 'camel_2', 'camel_step_1', 'camel_step_2'];
+// الراوي: عنصر <audio> واحد، لأن iOS يكتم Web Audio حين يكون الهاتف على الصامت ولا يكتم هذا العنصر.
+// صوت الجمل وخطواته: Web Audio، ليأتي من مكانه في الغرفة.
+const TALK = ['intro', 'hump', 'eye', 'nose', 'foot', 'mouth', 'body', 'quiz', 'quiz2', 'quiz3', 'win', 'wrong'];
+const FX = ['camel_1', 'camel_2', 'camel_step_1', 'camel_step_2'];
+const path = f => `assets/audio/${f}.mp3`;
+const SILENCE = 'data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQIAAAAAAA==';
 
 export class Sound {
-  constructor() { this.buf = {}; this.muted = false; this.now = null; }
+  constructor() {
+    this.buf = {}; this.muted = false; this.url = {}; this.token = null;
+    this.el = new Audio(); this.el.preload = 'auto'; this.el.setAttribute('playsinline', '');
+    // نحمّل المقاطع مسبقًا ليبدأ الراوي فور اللمس
+    for (const f of TALK) fetch(path(f)).then(r => r.ok ? r.blob() : Promise.reject(r.status)).then(b => { this.url[f] = URL.createObjectURL(new Blob([b], { type: 'audio/mpeg' })); }).catch(e => console.warn('audio', f, e));
+  }
   // يجب أن يُستدعى من لمسة المستخدم
   start() {
-    if (this.ctx) return this.ctx.resume();
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}
+    if (!this.unlocked) { this.unlocked = true; this.el.src = SILENCE; this.el.play().catch(() => {}); }
+    if (this.ctx) { this.ctx.resume(); return; }
     const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
-    const c = this.ctx = new C(); this.out = c.createGain(); this.out.connect(c.destination); c.resume();
-    this.ready = Promise.all(FILES.map(async f => {
-      try { const b = await (await fetch(`assets/audio/${f}.mp3`)).arrayBuffer(); this.buf[f] = await new Promise((ok, no) => c.decodeAudioData(b, ok, no)); } catch (e) { console.warn('audio', f, e); }
-    }));
+    const c = this.ctx = new C(); this.out = c.createGain(); this.out.connect(c.destination); this.out.gain.value = this.muted ? 0 : 1; c.resume();
+    for (const f of FX) fetch(path(f)).then(r => r.arrayBuffer()).then(b => new Promise((ok, no) => c.decodeAudioData(b, ok, no))).then(d => { this.buf[f] = d; }).catch(e => console.warn('audio', f, e));
     const n = c.createBuffer(1, c.sampleRate * 3, c.sampleRate), d = n.getChannelData(0); let l = 0;
     for (let i = 0; i < d.length; i++) d[i] = l = l * .97 + (Math.random() * 2 - 1) * .06;
     const s = c.createBufferSource(); s.buffer = n; s.loop = true; const f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 520; f.Q.value = .5;
     this.wind = c.createGain(); this.wind.gain.value = 0; s.connect(f).connect(this.wind).connect(this.out); s.start();
   }
-  mute(m) { this.muted = m; if (this.out) this.out.gain.setTargetAtTime(m ? 0 : 1, this.ctx.currentTime, .05); }
+  mute(m) { this.muted = m; this.el.muted = m; if (this.out) this.out.gain.setTargetAtTime(m ? 0 : 1, this.ctx.currentTime, .05); }
   setWind(v) { this.wind?.gain.setTargetAtTime(v, this.ctx.currentTime, .6); }
+  // يعيد 'on' إن بدأ الصوت فعلًا، و'blocked' إن منعه المتصفح، وnull إن حلّ محله مقطع آخر
   async say(name) {
-    this.hush(); if (!this.ctx) return null;
-    const token = this.token = {}; await Promise.race([this.ready, new Promise(r => setTimeout(r, 6000))]);
-    if (token !== this.token || !this.buf[name]) return null;
-    const s = this.ctx.createBufferSource(); s.buffer = this.buf[name]; s.connect(this.out); s.start(); this.now = s; return this.buf[name].duration;
+    const token = this.token = {};
+    this.el.pause(); this.el.src = this.url[name] || path(name); this.el.muted = this.muted;
+    try { await this.el.play(); return token === this.token ? 'on' : null; }
+    catch (e) { if (token !== this.token) return null; console.warn('say', name, e.name); return 'blocked'; }
   }
-  hush() { this.token = null; try { this.now?.stop(); } catch {} this.now = null; }
+  get time() { return this.el.currentTime; }
+  get ended() { return this.el.ended; }
+  // iOS قد يوقف الراوي عند تشغيل فيديو الكاميرا أو بعد مكالمة
+  nudge() { if (this.token && this.el.paused && !this.el.ended) this.el.play().catch(() => {}); }
+  hush() { this.token = null; this.el.pause(); }
   at(name, pos, vol = 1) {
     if (!this.buf[name]) return;
     const c = this.ctx, s = c.createBufferSource(), g = c.createGain(), p = c.createPanner();

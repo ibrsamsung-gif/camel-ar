@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { loadCamel, SPOTS } from './camel.js';
 import { World, label } from './world.js';
-import { Sound } from './sound.js';
+import { Sound } from './sound.js?v=2';
 
 const $ = id => document.getElementById(id);
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -45,20 +45,30 @@ const resize = () => {
 addEventListener('resize', resize); resize();
 
 /* ---------- النص المرافق والرواية ---------- */
-function caption(t) { $('cap').textContent = t || ''; $('cap').hidden = !t; }
+const NAMES = { intro: 'المقدمة', win: 'النتيجة' };
+let lastTold = null;
+// الشريط السفلي: موجة متحركة والنص أثناء الكلام، ثم زر للإعادة بعد انتهائه
+function caption(t) {
+  if (t) { if ($('say').textContent !== t) $('say').textContent = t; } else $('say').textContent = '';
+  $('say').hidden = !t; $('cap').hidden = !t && !lastTold;
+  $('cap').classList.toggle('done', !t);
+  $('again').lastElementChild.textContent = t ? 'إعادة' : `أعد سماع: ${NAMES[lastTold] || SPOTS[lastTold]?.label || 'السؤال'}`;
+}
+function voice(v) { document.body.dataset.voice = v; $('unlock').hidden = v !== 'blocked'; }
 function guide(t) { $('guide').textContent = t || ''; $('guide').hidden = !t; }
 async function tell(name) {
   stopFx();
   const me = playing = { name, t: 0, len: LEN[name], started: false };
   const parts = TEXT[name], total = parts.join('').length; let acc = 0;
   me.cues = parts.map(p => { const at = acc / total; acc += p.length; return { at, p }; });
-  caption(parts[0]);
-  const d = await sound.say(name);
-  if (playing !== me) return;
-  if (d) me.len = d; me.started = true;
+  if (name !== 'wrong') lastTold = name;
+  caption(parts[0]); voice('wait');
+  const r = await sound.say(name);
+  if (playing !== me || !r) return;
+  me.live = r === 'on'; me.started = true; voice(r);
 }
 function stopFx() {
-  playing = null; caption('');
+  playing = null; caption(''); voice('off');
   if (!camel) return;
   Object.assign(camel.fx, { jaw: 0, nostril: 0, ears: 0 }); world.sandTo = 0; sound.setWind(0);
   world.tank.visible = false; $('chip').hidden = !ruler;
@@ -66,7 +76,9 @@ function stopFx() {
 function runStory(dt) {
   const u = camel.u, D = THREE.MathUtils.damp; let glow = 0, hump = 0, heat = 0;
   if (playing) {
-    if (playing.started) playing.t += dt;
+    if (playing.live) {                                   // التوقيت يتبع الصوت الفعلي
+      if (sound.ended) playing.t = playing.len + 1; else { playing.t = Math.min(sound.time, playing.len - .01); if (sound.el.paused) sound.nudge(); }
+    } else if (playing.started) playing.t += dt;
     const k = playing.t / playing.len, n = playing.name;
     if (k < 1) caption(playing.cues.filter(c => c.at <= k + .001).pop().p);
     if (SPOTS[n]) {
@@ -192,7 +204,7 @@ function place(p, yaw) {
   navigator.vibrate?.(30); tell('intro');
 }
 function toHome() {
-  sound.hush(); stopFx(); quiz = null; ruler = false; world.ruler.visible = false; $('rule').setAttribute('aria-pressed', false); world.reticle.visible = false; $('chip').hidden = true;
+  sound.hush(); lastTold = null; stopFx(); quiz = null; ruler = false; world.ruler.visible = false; $('rule').setAttribute('aria-pressed', false); world.reticle.visible = false; $('chip').hidden = true;
   stream?.getTracks().forEach(t => t.stop()); stream = null; $('cam').hidden = true; $('cam').srcObject = null;
   camel.halt(); camel.root.position.set(0, 0, 0); camel.root.rotation.y = 0; camel.root.visible = true; camel.size = camel.sizeTo = 1; floor = 0; placed = true;
   Object.assign(orbitTo, { yaw: .75, pitch: .04, dist: 6.2 }); camera.fov = 38; setMode('home'); resize();
@@ -262,11 +274,14 @@ $('go').onclick = async () => {
 };
 $('live').onclick = () => { sound.start(); note(''); startCamera(); };
 function openQuickLook() {
-  const a = document.createElement('a'); a.rel = 'ar'; a.href = 'assets/camel.usdz#allowsContentScaling=1'; a.append(document.createElement('img')); a.click();
+  const a = document.createElement('a'); a.rel = 'ar'; a.href = 'assets/camel.usdz?v=2#allowsContentScaling=1'; a.append(document.createElement('img')); a.click();
 }
 $('tour').onclick = () => { sound.start(); placed = true; setMode('studio'); orbitTo.dist = innerWidth < innerHeight ? 6.6 : 4.6; tell('intro'); };
 $('close').onclick = () => session ? session.end() : toHome();
-$('mute').onclick = e => { const m = !sound.muted; sound.mute(m); e.currentTarget.setAttribute('aria-pressed', m); e.currentTarget.setAttribute('aria-label', m ? 'تشغيل الصوت' : 'كتم الصوت'); };
+$('mute').onclick = e => { const m = !sound.muted; sound.mute(m); e.currentTarget.setAttribute('aria-pressed', m); e.currentTarget.lastElementChild.textContent = m ? 'مكتوم' : 'الصوت'; };
+$('again').onclick = () => { sound.start(); if (lastTold) tell(lastTold); };
+$('unlock').onclick = () => { sound.start(); if (lastTold) tell(lastTold); };
+document.addEventListener('visibilitychange', () => { if (document.hidden) sound.el.pause(); else sound.nudge(); });
 $('call').onclick = () => { stopIfSpot(); const p = camera.getWorldPosition(V()); p.y = floor; sound.at('camel_1', camel.root.position, .8); camel.walkTo(p, .5 + 2.6 * camel.sizeTo, () => react()); };
 $('rule').onclick = e => { ruler = !ruler; e.currentTarget.setAttribute('aria-pressed', ruler); $('chip').hidden = !ruler; };
 $('size').onclick = () => { camel.halt(); camel.sizeTo = Math.abs(camel.sizeTo - 1) < .03 ? .2 : 1; sizeText(); };
@@ -319,4 +334,4 @@ try {
   scene.add(camel.root); buildMarks(); placed = true;
   $('load').hidden = true; $('go').hidden = $('tour').hidden = false; $('live').hidden = !quickLook;
 } catch (e) { console.error(e); $('load').querySelector('span').textContent = 'تعذّر تحميل الجمل. تحقق من الاتصال ثم أعد فتح الصفحة.'; }
-if (new URLSearchParams(location.search).has('test')) window.app = { THREE, tick, renderer, camera, world, camel, marks, orbit, orbitTo, step, tell, tap, setMode, place, look, get mode() { return mode; }, get playing() { return playing; }, get quiz() { return quiz; } };
+if (new URLSearchParams(location.search).has('test')) window.app = { THREE, tick, renderer, camera, world, camel, marks, orbit, orbitTo, step, tell, tap, setMode, place, look, get mode() { return mode; }, sound, get playing() { return playing; }, get quiz() { return quiz; } };

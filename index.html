@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#3a1d2b">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23b8322a'/><path d='M5 24c1-8 5-8 7-13 2 5 7 4 9 9l3-10 4-1' fill='none' stroke='%23ffc266' stroke-width='3' stroke-linecap='round'/></svg>">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
 </head>
 <body data-mode="home">
@@ -28,6 +28,7 @@
       <button id="tour" class="plain" hidden>استكشفه هنا أولًا</button>
       <button id="live" class="plain" hidden>الكاميرا مع اللمس والشرح</button>
       <p id="note" hidden></p>
+      <p id="loud">التجربة ناطقة. ارفع صوت هاتفك.</p>
       <button id="about" class="link">المصادر والخصوصية</button>
     </div>
   </section>
@@ -36,10 +37,15 @@
     <div id="top">
       <button id="close" aria-label="إنهاء">✕</button>
       <output id="chip" hidden></output>
-      <button id="mute" aria-label="كتم الصوت" aria-pressed="false">الصوت</button>
+      <button id="mute" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg><span>الصوت</span></button>
     </div>
     <p id="guide" role="status" hidden></p>
-    <p id="cap" aria-live="polite" hidden></p>
+    <button id="unlock" hidden>المس هنا لسماع الراوي</button>
+    <div id="cap" hidden>
+      <span id="wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <p id="say" aria-live="polite"></p>
+      <button id="again"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7 7 0 1 0 2.2-5.1M5 4v4h4"/></svg><span>إعادة</span></button>
+    </div>
     <nav id="dock" hidden>
       <button id="call">نادِه</button>
       <button id="rule" aria-pressed="false">قِسه</button>
@@ -59,6 +65,6 @@
     <button id="ok" class="main">حسنًا</button>
   </dialog>
 </div>
-<script type="module" src="app.js"></script>
+<script type="module" src="app.js?v=2"></script>
 </body>
 </html>
