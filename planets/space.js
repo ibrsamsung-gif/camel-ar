@@ -13,16 +13,19 @@ export const BODIES = {
   mercury: { name: 'عطارد', km: 2440, au: .387, year: 88, tilt: 0, turn: .25, o: .25, s: .021, fan: 62, relief: 2.6 },
   venus:   { name: 'الزهرة', km: 6052, au: .723, year: 224.7, tilt: 177.4, turn: .2, o: .37, s: .034, fan: -48, air: [1, .86, .6, .5] },
   earth:   { name: 'الأرض', km: 6378, au: 1, year: 365.2, tilt: 23.4, turn: 1, o: .50, s: .037, fan: 32, relief: 1.1, air: [.32, .6, 1, 1.1] },
+  // تابع للأرض وليس كوكبًا. في عرض المدارات o بُعده عن الأرض
+  moon:    { name: 'القمر', of: 'earth', km: 1737, au: 0, year: 0, tilt: 0, turn: 1, o: .079, s: .0125, fan: 0, relief: 2.2 },
   mars:    { name: 'المريخ', km: 3396, au: 1.524, year: 687, tilt: 25.2, turn: 1, o: .62, s: .028, fan: -36, relief: 2.4, air: [1, .66, .45, .3] },
   jupiter: { name: 'المشتري', km: 71492, au: 5.204, year: 4331, tilt: 3.1, turn: 2, o: .81, s: .084, fan: 25, big: 1.12 },
   saturn:  { name: 'زحل', km: 60268, au: 9.573, year: 10747, tilt: 26.7, turn: 2, o: 1.03, s: .062, fan: -19, big: .56 },
   uranus:  { name: 'أورانوس', km: 25559, au: 19.165, year: 30589, tilt: 97.8, turn: 1.4, o: 1.2, s: .05, fan: 11, air: [.7, .95, 1, .35] },
   neptune: { name: 'نبتون', km: 24764, au: 30.18, year: 59800, tilt: 28.3, turn: 1.4, o: 1.36, s: .048, fan: -4, air: [.45, .7, 1, .45] },
 };
-export const IDS = Object.keys(BODIES), PLANETS = IDS.slice(1);
-const START = { mercury: 2.3, venus: 4.3, earth: 1.05, mars: 5.6, jupiter: .35, saturn: 2.3, uranus: 5.1, neptune: 3.6 };
+export const IDS = Object.keys(BODIES), PLANETS = IDS.filter(id => BODIES[id].au);
+const START = { moon: 5.4, mercury: 2.3, venus: 4.3, earth: 1.05, mars: 5.6, jupiter: .35, saturn: 2.3, uranus: 5.1, neptune: 3.6 };
 
 // صفّ الأحجام: قوس حول المشاهد من اليمين إلى اليسار، والحواف متباعدة 12 سم
+const NEAR = .062;                                          // بُعد القمر عن الأرض في عرضي الأحجام والمسافات: للعرض فقط
 const ARC = 2.1, spots = {};
 { let x = 0, last = 0; for (const id of PLANETS) { const r = BODIES[id].km * KM * (id === 'saturn' ? 2.05 : 1); if (last) x += last + r + .12; spots[id] = x; last = r; } const mid = x / 2; for (const id of PLANETS) spots[id] = (mid - spots[id]) / ARC; }
 
@@ -125,14 +128,19 @@ class Body {
         const g = new THREE.RingGeometry(1.11, 2.332, 180, 1).rotateX(-Math.PI / 2);
         this.ring = new THREE.Mesh(g, new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: RING, uniforms: u, side: THREE.DoubleSide, transparent: true, depthWrite: false })); this.axis.add(this.ring);
       }
-      this.beacon = glow(id === 'mars' ? 0xffa070 : /ura|nep/.test(id) ? 0x9fd4ff : 0xffe2b0, .0); sp.scene.add(this.beacon);
+      if (!this.of) { this.beacon = glow(id === 'mars' ? 0xffa070 : /ura|nep/.test(id) ? 0x9fd4ff : 0xffe2b0, .0); sp.scene.add(this.beacon); }
     }
     this.axis.add(this.ball); sp.scene.add(this.root);
-    this.tag = label(this.name, { size: 44 }); this.tag.center.set(.5, 0); sp.scene.add(this.tag); this.ta = 0;
+    this.tag = label(this.name, { size: 44 }); this.tag.center.set(.5, this.of ? 1 : 0); sp.scene.add(this.tag); this.ta = 0;
     if (id !== 'sun' && this.au) { this.far = label(`${this.name}  ${this.au < 10 ? this.au.toFixed(1) : Math.round(this.au)} م`, { size: 44 }); this.far.center.set(.5, 0); sp.scene.add(this.far); }
   }
   goal(view, out) {
     const s = this.sp;
+    if (this.of) {
+      const e = s.bodies[this.of]; e.goal(view, out);
+      if (view === 'sizes') { const a = spots[this.of] - NEAR / ARC; out.p.set(Math.sin(a) * ARC, 0, -Math.cos(a) * ARC); return this.km * KM; }
+      const d = view === 'orbits' ? this.o : NEAR; out.p.x += Math.cos(this.angle) * d; out.p.z -= Math.sin(this.angle) * d; return view === 'orbits' ? this.s * s.boost : .0095;
+    }
     if (view === 'sizes') {
       if (this.id === 'sun') { out.p.set(0, s.floorLocal() + this.km * KM, -(ARC + 2.7 + this.km * KM)); return this.km * KM; }
       const a = spots[this.id]; out.p.set(Math.sin(a) * ARC, 0, -Math.cos(a) * ARC); return this.km * KM;
@@ -157,10 +165,6 @@ export class Space {
     const stars = fetch(url('stars.bin')).then(r => r.arrayBuffer());
     await Promise.all(names.map(([k, f, s]) => tex(f, s).then(x => { t[k] = x; onProgress(++n / names.length); }))); t.ring.wrapS = THREE.ClampToEdgeWrapping; this.t = t;
     for (const id of IDS) this.bodies[id] = new Body(id, this, t);
-    // القمر يتبع الأرض
-    const e = this.bodies.earth;
-    const mu = { ...e.u, map: { value: t.moon }, hmap: { value: t.moon_h }, relief: { value: 2.2 }, air: { value: new THREE.Vector4() }, rot: { value: new THREE.Matrix3() }, C: { value: V() }, R: { value: 1 } };
-    this.moon = new THREE.Mesh(this.sphere, new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: PLANET, uniforms: mu, defines: { RELIEF: 1 } })); this.scene.add(this.moon);
     this.buildOrbits(); this.buildSky(await stars); this.buildFloor(); this.buildRocks(); this.scatter();
   }
   buildOrbits() {
@@ -168,7 +172,7 @@ export class Space {
     for (let i = 0; i <= N; i++) for (const s of [-1, 1]) { ang.push(i / N * TAU); side.push(s); pos.push(0, 0, 0); }
     for (let i = 0; i < N; i++) idx.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2);
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('ang', new THREE.Float32BufferAttribute(ang, 1)); g.setAttribute('side', new THREE.Float32BufferAttribute(side, 1)); g.setIndex(idx);
-    for (const id of PLANETS) {
+    for (const id of [...PLANETS, 'moon']) {
       const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ vertexShader: ORBIT_V, fragmentShader: ORBIT_F, side: THREE.DoubleSide, transparent: true, depthWrite: false, toneMapped: false,
         uniforms: { rad: { value: 1 }, wide: { value: .0011 }, phase: { value: 0 }, alpha: { value: 0 }, eye: this.eye, color: { value: new THREE.Color(0xffc98a) } } }));
       m.frustumCulled = false; m.renderOrder = -2; this.sys.add(m); this.bodies[id].orbit = m;
@@ -220,7 +224,9 @@ export class Space {
       got.forEach((t, i) => { if (!t) return; t.userData.hi = true; this.renderer.initTexture(t); u[i ? 'xmap' : 'map'].value = t; });
     } catch (e) { console.warn('hi', id, e); }
   }
-  setFocus(id, spot, light, r) { this.focus = id; if (id) { this.spot.copy(spot); this.focusLight.copy(light).normalize(); this.focusR = r; const b = this.bodies[id]; b.turnBy = b.tip = 0; this.sharpen(id); } else this.sharpen(null); }
+  setFocus(id, spot, light, r) { this.focus = id; if (id) { this.spot.copy(spot); this.focusLight.copy(light).normalize(); this.focusR = r; const b = this.bodies[id]; b.turnBy = b.tip = 0;
+    if (b.of) { const d = this.eye.value.clone().sub(spot).applyQuaternion(this.sys.quaternion.clone().invert()); b.turnBy = Math.atan2(-d.z, d.x) - b.angle - Math.PI; }      // يقترب بوجهه الذي نراه من الأرض
+    this.sharpen(id); } else this.sharpen(null); }
 
   update(dt, camera, tagOf) {
     const eye = this.eye.value.setFromMatrixPosition(camera.matrixWorld); this.time.value += dt; const calm = this.calm;
@@ -231,15 +237,19 @@ export class Space {
     this.sky.position.copy(eye); this.sky.visible = this.dark > .01;
     IDS.forEach((id, i) => {
       const b = this.bodies[id], isSun = id === 'sun';
-      if (b.year) b.angle += dt * this.speed * (foc ? .25 : 1) * TAU / 40 * (365.2 / b.year);               // سنة الأرض أربعون ثانية، والنسب بين الكواكب صحيحة
+      if (b.year) b.angle += dt * this.speed * (foc ? .25 : 1) * TAU / 40 * (365.2 / b.year);
+      if (b.of) b.angle += dt * (this.focus === id ? .04 : .42);                                             // أبطأ من الحقيقة كي تتبعه العين
+      // سنة الأرض أربعون ثانية، والنسب بين الكواكب صحيحة
       const R = b.goal(v, out), e = ease((this.k * 1.9 - i * .06) / 1.3); b.local.lerpVectors(b.from, out.p, e); b.r = THREE.MathUtils.lerp(b.rFrom, R, e);
       if (this.k < 1 && !isSun) b.local.y += Math.sin(e * Math.PI) * .12;
       b.f = D(b.f, this.focus === id ? 1 : 0, 4.2, dt); if (b.f < .002) b.f = 0; const f = ease(b.f);
-      b.world.copy(b.local).applyMatrix4(this.sys.matrixWorld).lerp(this.spot, f); b.radius = THREE.MathUtils.lerp(b.r * this.size, this.focusR, f);
+      b.world.copy(b.local).applyMatrix4(this.sys.matrixWorld); b.radius = b.r * this.size;
+      if (b.of) { const e = this.bodies[b.of], g = ease(e.f), d = e.radius * 2.05; if (g) { b.world.lerp(V(Math.cos(b.angle) * d, 0, -Math.sin(b.angle) * d).applyQuaternion(quat).add(e.world), g); b.radius = THREE.MathUtils.lerp(b.radius, e.radius * .2725, g); } }      // يصحب الأرض حين تقترب
+      b.world.lerp(this.spot, f); b.radius = THREE.MathUtils.lerp(b.radius, this.focusR, f);
       b.root.position.copy(b.world); b.root.scale.setScalar(Math.max(b.radius, 1e-4)); b.root.quaternion.copy(quat);
       if (b.tip || b.f) b.root.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(b.tipAxis || V(1, 0, 0), b.tip * f));
-      b.spin += dt * .16 * b.turn * (calm ? .3 : 1); b.ball.rotation.y = b.spin + b.turnBy;
-      b.root.updateMatrixWorld(true); b.dimmed = D(b.dimmed, foc && this.focus !== id ? .16 : 1, 4, dt);
+      b.spin += dt * .16 * b.turn * (calm ? .3 : 1); b.ball.rotation.y = (b.of ? b.angle + Math.PI : b.spin) + b.turnBy;                                  // للقمر وجه واحد نحو الأرض دائمًا
+      b.root.updateMatrixWorld(true); b.dimmed = D(b.dimmed, foc && this.focus !== id && this.focus !== b.of ? .16 : 1, 4, dt);
       const u = b.u; u.dim.value = b.dimmed; u.C.value.copy(b.world); u.R.value = b.radius; u.rot.value.setFromMatrix4(b.ball.matrixWorld);
       if (isSun) { b.glows[0].scale.setScalar(5.2); b.glows[1].scale.setScalar(v === 'sizes' ? 4.2 : 9); for (const s of b.glows) s.material.opacity = s.userData.o * b.dimmed * (v === 'sizes' && f < .5 ? .55 : 1); }
       else {
@@ -247,24 +257,20 @@ export class Space {
         if (v === 'sizes') toSun.copy(toEye).multiplyScalar(.75).add(V(0, .55, 0)).add(V(1, 0, 0).applyQuaternion(quat).multiplyScalar(.75)).normalize();
         u.L.value.copy(toSun).lerp(this.focusLight, f).normalize(); u.fill.value = THREE.MathUtils.lerp(v === 'sizes' ? .10 : .42, .05, f);
         // المدار
-        const o = b.orbit.material.uniforms, want = v === 'orbits' ? b.o : b.au * AU; b.ringR = b.ringR ? D(b.ringR, want, 4, dt) : want;
-        o.rad.value = b.ringR; o.phase.value = v === 'orbits' ? b.angle : Math.atan2(-b.local.z, b.local.x) + .0001; b.orbit.position.y = v === 'distances' ? D(b.orbit.position.y, this.floorLocal() + .01, 4, dt) : D(b.orbit.position.y, 0, 5, dt);
-        o.alpha.value = D(o.alpha.value, v === 'sizes' ? 0 : (foc ? .12 : v === 'orbits' ? .62 : .8) , 4, dt); o.wide.value = v === 'distances' ? .0024 : .0013; b.orbit.visible = o.alpha.value > .01;
+        const o = b.orbit.material.uniforms, want = v === 'orbits' ? b.o : b.of ? NEAR : b.au * AU; b.ringR = b.ringR ? D(b.ringR, want, 4, dt) : want;
+        o.rad.value = b.ringR; if (b.of) { b.orbit.position.x = this.bodies[b.of].local.x; b.orbit.position.z = this.bodies[b.of].local.z; } o.phase.value = v === 'orbits' || b.of ? b.angle : Math.atan2(-b.local.z, b.local.x) + .0001; b.orbit.position.y = v === 'distances' && !b.of ? D(b.orbit.position.y, this.floorLocal() + .01, 4, dt) : D(b.orbit.position.y, 0, 5, dt);
+        o.alpha.value = D(o.alpha.value, v === 'sizes' || (b.of && foc) ? 0 : (foc ? .12 : v === 'orbits' ? .62 : .8) , 4, dt); o.wide.value = v === 'distances' ? .0024 : .0013; b.orbit.visible = o.alpha.value > .01;
         // نقطة ضوء كي تُرى الكواكب البعيدة
-        const dist = eye.distanceTo(b.world), small = b.radius / dist * half; b.beacon.position.copy(b.world); b.beacon.material.opacity = D(b.beacon.material.opacity, v === 'distances' && !foc ? THREE.MathUtils.smoothstep(.03 - small, 0, .02) * .9 : 0, 5, dt); b.beacon.scale.setScalar(dist * view * .055); b.beacon.visible = b.beacon.material.opacity > .01;
+        const dist = eye.distanceTo(b.world), small = b.radius / dist * half; if (b.beacon) { b.beacon.position.copy(b.world); b.beacon.material.opacity = D(b.beacon.material.opacity, v === 'distances' && !foc ? THREE.MathUtils.smoothstep(.03 - small, 0, .02) * .9 : 0, 5, dt); b.beacon.scale.setScalar(dist * view * .055); b.beacon.visible = b.beacon.material.opacity > .01; }
         if (id === 'saturn') u.ringN.value.set(0, 1, 0).applyQuaternion(b.axis.getWorldQuaternion(new THREE.Quaternion()));
-        if (id === 'earth') { u.cloud.value -= dt * .0011; this.moonFrame(b, dt, f); }
+        if (id === 'earth') { u.cloud.value -= dt * .0011; }
       }
       // الاسم فوق الكوكب، بحجم ثابت على الشاشة
-      const on = this.named && !foc && this.k > .75 && !this.quiz, far = v === 'distances' && b.far; b.ta = D(b.ta, on ? 1 : 0, 6, dt);
-      for (const [t, use] of [[b.tag, !far], [b.far, !!far]]) { if (!t) continue; t.visible = use && b.ta > .02; if (!t.visible) continue; const d = eye.distanceTo(b.world), h = d * view * .03; t.position.copy(b.world); t.position.y += b.radius * (id === 'saturn' ? 1.35 : 1.12) + h * .35; if ((far && d > 3) || (v === 'sizes' && i < 5)) t.position.y += h * 1.2 * (i % 2 ? 1 : 0); t.scale.set(h * t.userData.aspect, h, 1); t.material.opacity = b.ta * (v === 'sizes' && isSun ? 0 : .92); }
+      const on = this.named && !foc && !(b.of && eye.distanceTo(b.world) > (v === 'distances' ? 1.6 : 6)) && this.k > .75 && !this.quiz, far = v === 'distances' && b.far; b.ta = D(b.ta, on ? 1 : 0, 6, dt);
+      for (const [t, use] of [[b.tag, !far], [b.far, !!far]]) { if (!t) continue; t.visible = use && b.ta > .02; if (!t.visible) continue; const d = eye.distanceTo(b.world), h = d * view * .03; t.position.copy(b.world); if (b.of) t.position.y -= b.radius + h * .3; else t.position.y += b.radius * (id === 'saturn' ? 1.35 : 1.12) + h * .35; if (((far && d > 3) || (v === 'sizes' && i < 6)) && !b.of) t.position.y += h * 1.2 * ((i > 3 ? i - 1 : i) % 2); t.scale.set(h * t.userData.aspect, h, 1); t.material.opacity = b.ta * (v === 'sizes' && isSun ? 0 : .92); }
     });
     this.rocks.rotation.y += dt * .035; this.rocks.material.opacity = D(this.rocks.material.opacity, v === 'orbits' ? (foc ? .15 : .9) * ease(this.k * 2 - 1) : 0, 6, dt); this.rocks.visible = this.rocks.material.opacity > .02;
     const low = THREE.MathUtils.clamp(1.4 - (sunW.y - this.floor) * .5, 0, 1) * (1 - .8 * Math.abs(Math.sin(this.tilt)));      // يخفت كلما ارتفعت المجموعة
     this.pool.visible = this.warm > 0; if (this.pool.visible) { this.pool.position.set(sunW.x, this.floor + .005, sunW.z); this.pool.scale.setScalar(1.5 * this.size); this.pool.material.opacity = D(this.pool.material.opacity, v === 'sizes' ? 0 : (foc ? .1 : .34) * this.warm * low, 3, dt); }
-  }
-  moonFrame(b, dt, f) {
-    const a = this.time.value * .22, m = this.moon, r = b.radius * .2725, d = b.radius * THREE.MathUtils.lerp(1.9, 2.05, f); m.position.set(Math.cos(a) * d, Math.sin(a) * d * .12, -Math.sin(a) * d).applyQuaternion(this.sys.quaternion).add(b.world); m.scale.setScalar(r); m.quaternion.copy(this.sys.quaternion).multiply(Q.setFromAxisAngle(Y, a - Math.PI / 2)); m.updateMatrixWorld(true);
-    m.material.uniforms.rot.value.setFromMatrix4(m.matrixWorld); m.visible = this.view !== 'distances' || f > .1;
   }
 }

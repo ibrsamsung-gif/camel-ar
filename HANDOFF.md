@@ -118,6 +118,8 @@
 
 **الصوت الحالي:** أرين للأطفال ومالك للصفوف الأساسية من ElevenLabs. التقطيع: `python3 tools/split_recording.py ../tools/planets cut kids <التسجيل> <مجلد>` ثم `python3 tools/planets/build_narration.py <مجلد>`.
 
+**القمر:** جسم مستقل في `planets/space.js` بخاصية `of: 'earth'`، وليس ضمن `PLANETS`، والشاشة والشرح يقولان إنه ليس كوكبًا. يظهر في العروض الثلاثة ويُلمس كغيره. حجمه صحيح في عرض الأحجام، أما بُعده عن الأرض وسرعته فللعرض. **صوته مؤقت (Supertonic)**: النص المشكول في `narration_spoken.json` باسم `moon` للفئتين، وينتظر رصيد ElevenLabs. الاختبار: `tools/planets/tests/moon.cjs`.
+
 **تغيير الصوت:** النص المشكول للنطق في `tools/planets/narration_spoken.json`، ويُفحص بالأمر `python3 tools/check_spoken.py tools/planets`. ولّد منه ملفات باسم مثل `kids_mars.mp3` و`school_intro.mp3` في مجلد، ثم `python3 tools/planets/build_narration.py <المجلد>`، ثم ارفع أرقام `?v=`.
 
 **الحالة:** مُختبر على الحاسوب، وبمحاكاة أندرويد وآيفون. لم يُجرّب على هاتف حقيقي.

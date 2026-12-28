@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import { Space, BODIES, IDS, PLANETS, AU } from './space.js?v=3';
-import { Sound } from './sound.js?v=3';
-import { TEXT, LEN } from './text.js?v=3';
+import { Space, BODIES, IDS, PLANETS, AU } from './space.js?v=4';
+import { Sound } from './sound.js?v=4';
+import { TEXT, LEN } from './text.js?v=4';
 import { Photo, compose, renderOver } from '../photo.js?v=5';
 import * as slam from '../slam.js?v=5';
 
@@ -13,8 +13,8 @@ const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platfor
 const QUIZ = { kids: [['quiz', 'jupiter'], ['quiz2', 'mars'], ['quiz3', 'saturn']], school: [['quiz', 'venus'], ['quiz2', 'mercury'], ['quiz3', 'uranus']] };
 // بطاقة الكوكب. الأرقام من NASA Planetary Fact Sheet، واليوم هنا من ظهر إلى ظهر
 const FACTS = {
-  school: { sun: 'القطر 1,391,400 كم', mercury: 'القطر 4,879 كم · السنة 88 يومًا · اليوم 176 يومًا', venus: 'القطر 12,104 كم · السنة 225 يومًا · الحرارة 464°', earth: 'القطر 12,756 كم · السنة 365 يومًا · اليوم 24 ساعة', mars: 'القطر 6,792 كم · السنة 687 يومًا · اليوم 24.7 ساعة', jupiter: 'القطر 142,984 كم · السنة 12 سنة أرضية · اليوم 9.9 ساعات', saturn: 'القطر 120,536 كم · السنة 29 سنة أرضية · اليوم 10.7 ساعات', uranus: 'القطر 51,118 كم · السنة 84 سنة أرضية · الحرارة 195° تحت الصفر', neptune: 'القطر 49,528 كم · السنة 165 سنة أرضية · الحرارة 200° تحت الصفر' },
-  kids: { sun: 'نجم كبير وساخن', mercury: 'أصغر الكواكب', venus: 'أشد الكواكب حرارة', earth: 'بيتنا، ومعه القمر', mars: 'الكوكب الأحمر', jupiter: 'أكبر الكواكب', saturn: 'صاحب الحلقات', uranus: 'يدور على جنبه', neptune: 'أبعد الكواكب' },
+  school: { sun: 'القطر 1,391,400 كم', mercury: 'القطر 4,879 كم · السنة 88 يومًا · اليوم 176 يومًا', venus: 'القطر 12,104 كم · السنة 225 يومًا · الحرارة 464°', earth: 'القطر 12,756 كم · السنة 365 يومًا · اليوم 24 ساعة', moon: 'ليس كوكبًا، بل تابع للأرض · القطر 3,474 كم · يبعد عنها 384,400 كم', mars: 'القطر 6,792 كم · السنة 687 يومًا · اليوم 24.7 ساعة', jupiter: 'القطر 142,984 كم · السنة 12 سنة أرضية · اليوم 9.9 ساعات', saturn: 'القطر 120,536 كم · السنة 29 سنة أرضية · اليوم 10.7 ساعات', uranus: 'القطر 51,118 كم · السنة 84 سنة أرضية · الحرارة 195° تحت الصفر', neptune: 'القطر 49,528 كم · السنة 165 سنة أرضية · الحرارة 200° تحت الصفر' },
+  kids: { sun: 'نجم كبير وساخن', mercury: 'أصغر الكواكب', venus: 'أشد الكواكب حرارة', earth: 'بيتنا، ومعه القمر', moon: 'ليس كوكبًا، بل رفيق الأرض', mars: 'الكوكب الأحمر', jupiter: 'أكبر الكواكب', saturn: 'صاحب الحلقات', uranus: 'يدور على جنبه', neptune: 'أبعد الكواكب' },
 };
 
 const renderer = new THREE.WebGLRenderer({ canvas: $('view'), antialias: true, alpha: true, powerPreference: 'high-performance' });
@@ -134,7 +134,7 @@ const eyeRay = new THREE.Raycaster();
 function pick(px, py) {
   let best = null, score = 1; const e = camera.getWorldPosition(V());
   for (const id of IDS) {
-    const b = space.bodies[id]; if (space.focus && space.focus !== id) continue; const p = b.world.clone().project(camera); if (p.z > 1) continue;
+    const b = space.bodies[id]; if (space.focus && space.focus !== id && space.focus !== b.of) continue; const p = b.world.clone().project(camera); if (p.z > 1) continue;
     const d = Math.hypot((p.x + 1) / 2 * innerWidth - px, (1 - p.y) / 2 * innerHeight - py), rad = b.radius / e.distanceTo(b.world) * camera.projectionMatrix.elements[5] * innerHeight / 2;
     const s = d / (Math.max(rad, 8) + 26) + (id === 'sun' ? .25 : 0); if (s < score) { score = s; best = id; }
   }
@@ -246,7 +246,7 @@ function place() {
   appear(); const { p, yaw } = anchor(view); space.moveTo(p, yaw, view); space.scatter(); guide(''); navigator.vibrate?.(30); sound.chime([392, 523, 784], .06); chip(); dockFor();
   tell(view);
 }
-function showAll(on) { for (const b of Object.values(space.bodies)) b.root.visible = on; space.sys.visible = on; space.moon.visible = on; space.hiddenAll = !on; if (!on) { space.pool.visible = false; for (const b of Object.values(space.bodies)) { b.tag.visible = false; if (b.far) b.far.visible = false; if (b.beacon) b.beacon.visible = false; } } }
+function showAll(on) { for (const b of Object.values(space.bodies)) b.root.visible = on; space.sys.visible = on; space.hiddenAll = !on; if (!on) { space.pool.visible = false; for (const b of Object.values(space.bodies)) { b.tag.visible = false; if (b.far) b.far.visible = false; if (b.beacon) b.beacon.visible = false; } } }
 function endQuiz() { quiz = null; space.quiz = false; }
 function leaveAR() {
   photo.close(); shot = null; carry = settle = home = null; quiet(); lastTold = null; caption(''); endQuiz(); space.setFocus(null); held = null;
