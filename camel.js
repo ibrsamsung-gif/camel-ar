@@ -1,6 +1,6 @@
 // الجمل: التفات العنق، والوبر، وميل السنام، والعاصفة والحوض وحرارة الجسم. والباقي مشترك في animal.js
 import * as THREE from 'three';
-import { Animal, V } from './animal.js?v=19';
+import { Animal, V } from './animal.js?v=22';
 
 const { clamp, damp } = THREE.MathUtils;
 

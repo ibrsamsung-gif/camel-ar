@@ -1,18 +1,18 @@
 import * as THREE from 'three';
-import { loadAnimal } from './animal.js?v=19';
-import { World } from './world.js?v=19';
-import { Marks } from './marks.js?v=19';
-import { Sound } from './sound.js?v=19';
-import { Photo, compose, renderOver } from './photo.js?v=19';
-import * as slam from './slam.js?v=19';
-import { QR } from './share/qr.js?v=19';
+import { loadAnimal } from './animal.js?v=22';
+import { World } from './world.js?v=22';
+import { Marks } from './marks.js?v=22';
+import { Sound } from './sound.js?v=22';
+import { Photo, compose, renderOver } from './photo.js?v=22';
+import * as slam from './slam.js?v=22';
+import { QR } from './share/qr.js?v=22';
 
 const $ = id => document.getElementById(id);
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
-const data = async f => { const r = await fetch(`animals/${f}?v=19`); if (!r.ok) throw new Error(f + ' ' + r.status); return r.json(); };
+const data = async f => { const r = await fetch(`animals/${f}?v=22`); if (!r.ok) throw new Error(f + ' ' + r.status); return r.json(); };
 const QUIZ = ['quiz', 'quiz2', 'quiz3'];                   // نصوص الأسئلة، وإجاباتها في quiz من ملف الحيوان
 
 const renderer = new THREE.WebGLRenderer({ canvas: $('view'), antialias: true, alpha: true, powerPreference: 'high-performance' });
@@ -101,9 +101,10 @@ function rayAt(px, py) { ray.setFromCamera(new THREE.Vector2(px / innerWidth * 2
 function hitFloor(r) { return r.intersectPlane(new THREE.Plane(V(0, 1, 0), -floor), V()); }
 
 function react() {
+  if (due) return;                                         // ترحيبه عند فتح صفحته قادم بعد لحظة: greet
   pet.halt(); pet.react();
   if (cfg.react?.cues) return;                              // صوته يأتي مع حركة الفم: onCue
-  const c = cfg.sounds.call; if (c.length) sound.at(c[Math.random() * c.length | 0], pet.middle(), 1);
+  const c = cfg.sounds.call; if (c.length) sound.at(c[Math.random() * c.length | 0], pet.middle(), 1, mode === 'home');
 }
 
 function tap(px, py) {
@@ -199,7 +200,7 @@ function sizeText() { $('size').textContent = isReal() ? word(other() > 1 ? 'big
 /* ---------- الأوضاع ---------- */
 function setMode(m) {
   trackingReset(); $('plain').hidden = m !== 'camera';
-  mode = m; document.body.dataset.mode = m; $('home').hidden = m !== 'home'; $('hud').hidden = m === 'home';
+  mode = m; document.body.dataset.mode = m; $('home').hidden = m !== 'home'; if (m !== 'home') $('hear').hidden = true; $('hud').hidden = m === 'home';
   world.setStudio(m === 'home' || m === 'studio'); guide(''); $('dock').hidden = !(m === 'studio' || (placed && m !== 'home'));
   $('call').hidden = $('size').hidden = $('back').hidden = m === 'studio'; $('go').hidden = m !== 'studio'; showShot();
 }
@@ -226,9 +227,38 @@ function toHome() { leaveAR(); orbitTo.dist = cfg.view.home; setMode('home'); no
 // الصفحة: استكشاف كامل للجمل. ومنها ينتقل الزر نفسه إلى الواقع المعزز، ثم يعود إليها
 function explore(l) {
   level = document.body.dataset.level = l; met = hinted = false; sound.start(); sound.load(l, pet.id, Object.keys(TEXT[l])); note('');
-  placed = true; orbitTo.dist = near(); setMode('studio'); tell('intro');
+  placed = true; orbitTo.dist = near(); setMode('studio');
+  if (due && !sound.muted && cfg.sounds.call.length) due = { at: performance.now(), then: () => mode === 'studio' && !playing && !met && tell('intro') };   // نسمع الحيوان أولًا، ثم الراوي
+  else { due = null; tell('intro'); }
   if (isIOS) slam.preload().catch(e => console.warn(e));
 }
+
+/* صوت الحيوان فور فتح صفحته. المتصفح يمنع الصوت قبل أول لمسة إن فُتحت الصفحة من رابط أو رمز QR،
+   فيظهر تلميح صغير، وأول لمسة في أي مكان تُسمعه. الحيوان الصامت يتحرك فقط. */
+let due = null;
+function greet() {
+  if (!due) return;
+  const t = (performance.now() - due.at) / 1000, loud = cfg.sounds.call.length && !sound.muted, late = due.then && t > 3, ok = !loud || (sound.on && sound.fxReady);
+  $('hear').hidden = !(mode === 'home' && loud && !sound.on && t > .5);
+  if (!ok && !late) return;
+  const then = due.then; due = null;
+  if (ok) react();
+  if (then) setTimeout(then, ok ? 2800 : 0);
+}
+for (const ev of ['touchend', 'pointerup', 'click', 'keydown']) addEventListener(ev, () => { if (!sound.on || !sound.unlocked) sound.start(); }, { capture: true, passive: true });
+/* حال الصوت لبقية الموقع، لينخفض صوت الخلفية: 0 لا أحد يتكلم، 1 الحيوان، 2 الراوي، 3 المشهد متوقف */
+let focus = 0;
+function tellFocus() {
+  const n = frozen ? 3 : playing?.live ? 2 : sound.calls.size ? 1 : 0;
+  if (n !== focus) dispatchEvent(new CustomEvent('sound-focus', { detail: { level: focus = n } }));
+}
+// كتم واحد للموقع كله، يبقى محفوظًا
+function setMute(m, say = true) {
+  if (m === sound.muted) return;
+  sound.mute(m); $('mute').setAttribute('aria-pressed', m); $('mute').lastElementChild.textContent = m ? 'مكتوم' : 'الصوت';
+  if (say) { try { localStorage.setItem('muted', m ? 1 : 0); } catch {} dispatchEvent(new CustomEvent('sound-mute', { detail: { on: m } })); }
+}
+addEventListener('sound-mute', e => setMute(!!e.detail?.on, false));
 
 async function startXR() {
   const s = await navigator.xr.requestSession('immersive-ar', { requiredFeatures: ['hit-test'], optionalFeatures: ['dom-overlay', 'light-estimation', 'camera-access'], domOverlay: { root: $('ui') } });
@@ -351,10 +381,11 @@ $('go').onclick = async () => {
 };
 for (const l of ['kids', 'school']) $(l).onclick = () => explore(l);
 $('close').onclick = () => session ? session.end() : mode === 'studio' ? toHome() : leaveAR();
-$('mute').onclick = e => { const m = !sound.muted; sound.mute(m); e.currentTarget.setAttribute('aria-pressed', m); e.currentTarget.lastElementChild.textContent = m ? 'مكتوم' : 'الصوت'; };
+$('mute').onclick = () => setMute(!sound.muted);
+try { setMute(localStorage.getItem('muted') === '1', false); } catch {}
 $('again').onclick = () => { sound.start(); if (lastTold) tell(lastTold); };
 $('unlock').onclick = () => { sound.start(); if (lastTold) tell(lastTold); };
-document.addEventListener('visibilitychange', () => { if (document.hidden) sound.el.pause(); else sound.nudge(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { sound.el.pause(); sound.ctx?.suspend(); } else if (!frozen) { if (sound.unlocked) sound.wake(); sound.nudge(); } });
 $('call').onclick = () => { stopIfSpot(); const p = camera.getWorldPosition(V()); p.y = floor; if (cfg.sounds.call[0] && !cfg.react?.cues) sound.at(cfg.sounds.call[0], pet.middle(), .8); pet.walkTo(p, .5 + 2.6 * pet.extTo, () => react()); };
 $('back').onclick = bringBack;
 $('rule').onclick = e => { ruler = !ruler && !!cfg.ruler; e.currentTarget.setAttribute('aria-pressed', ruler); $('chip').hidden = !ruler; };
@@ -368,6 +399,7 @@ function tick(ms, frame) {
   const t = ms / 1000, dt = Math.min(.05, Math.max(0, t - last)); last = t; step(dt, t, frame);
 }
 function step(dt, t, frame) {
+  tellFocus();
   if (!pet) { camera.position.set(4, 1.4, 4); camera.lookAt(0, 1.3, 0); return renderer.render(scene, camera); }
   if (mode === 'home' || mode === 'studio') {
     for (const k in orbit) orbit[k] = THREE.MathUtils.damp(orbit[k], orbitTo[k], 6, dt);
@@ -394,7 +426,7 @@ function step(dt, t, frame) {
   if (placed && pet && mode !== 'home' && mode !== 'studio') { pet.root.position.y = floor; }
   if (pet?.root.visible) {
     const eye = camera.getWorldPosition(V());
-    pet.update(dt, eye); if (!frozen) runStory(dt); marks.update(dt, camera, { on: marksOn(), quiz: !!quiz }); world.follow(pet.root, pet.ext, cfg.hover);
+    greet(); pet.update(dt, eye); if (!frozen) runStory(dt); marks.update(dt, camera, { on: marksOn(), quiz: !!quiz }); world.follow(pet.root, pet.ext, cfg.hover);
     world.ruler.visible = ruler; if (ruler) { world.ruler.scale.setScalar(pet.size); world.ruler.position.set(cfg.ruler.x, 0, cfg.ruler.z || 0).multiplyScalar(pet.size).applyQuaternion(pet.root.quaternion).add(pet.root.position); world.ruler.rotation.y = pet.root.rotation.y; }
     if (ruler && !SPOTS[playing?.name] && t - chipT > .25) { chipT = t; showChip(measure(eye)); }
     if (cfg.real && mode !== 'home' && !ruler) showChip(isReal() ? `حجمه الحقيقي: ${cfg.real}` : `${pet.sizeTo > 1 ? 'مكبّر' : 'مصغّر'} ×${+pet.sizeTo.toFixed(1)}. الحقيقي ${cfg.real}`);
@@ -438,7 +470,7 @@ let turn = 0;
 async function choose(id) {
   const me = ++turn, L = $('load'), bar = L.firstElementChild;
   for (const b of $('pick').children) { b.setAttribute('aria-checked', b.dataset.id === id); if (b.dataset.id === id) b.scrollIntoView({ inline: 'center', block: 'nearest' }); }
-  L.hidden = false; $('levels').hidden = true; bar.style.transform = 'scaleX(0)'; L.lastElementChild.textContent = 'لحظة…';
+  L.hidden = false; $('levels').hidden = true; due = null; $('hear').hidden = true; bar.style.transform = 'scaleX(0)'; L.lastElementChild.textContent = 'لحظة…';
   try {
     const [c, text] = await Promise.all([data(`${id}/animal.json`), data(`${id}/text.json`)]);
     if (me !== turn) return;
@@ -446,13 +478,13 @@ async function choose(id) {
     const next = await loadAnimal(id, c, k => { if (me === turn) bar.style.transform = `scaleX(${k})`; });
     if (me !== turn) return next.dispose();
     pet?.dispose(); pet = next; cfg = c; SPOTS = c.spots; TEXT = text.TEXT; LEN = text.LEN; lastTold = playing = null;
-    pet.onCue = n => sound.at(n, pet.middle(), 1);
+    pet.onCue = n => sound.at(n, pet.middle(), 1, mode === 'home');
     pet.onStep = i => { const s = cfg.sounds.step; if (s.length) sound.at(s[i % s.length], pet.root.position, .7 * Math.min(1, pet.size)); };
     qr.set('#' + id, c.name); photo.name = id; photo.title = c.photo; $('rule').hidden = !c.ruler; $('call').textContent = word('call'); $('go').textContent = word('go');
     world.setScene(c.scene); world.setRuler(c.ruler); world.reticle.scale.setScalar(c.print); sound.effects(id, c.sounds);
     scene.add(pet.root); marks.build(pet); placed = true;
     Object.assign(orbitTo, { yaw: .75, pitch: .04, dist: c.view.home, ty: c.view.y }); Object.assign(orbit, orbitTo, { dist: c.view.home * 1.25 });
-    L.hidden = true; $('levels').hidden = false; history.replaceState(null, '', location.pathname + location.search + (id === list[0] ? '' : '#' + id));   // المسار كامل، لأن <base> يرد '#' وحدها إلى الجذر
+    L.hidden = true; $('levels').hidden = false; due = { at: performance.now() }; history.replaceState(null, '', location.pathname + location.search + (id === list[0] ? '' : '#' + id));   // المسار كامل، لأن <base> يرد '#' وحدها إلى الجذر
   } catch (e) { console.error(e); if (me === turn) L.lastElementChild.textContent = 'تعذّر التحميل. تحقق من الاتصال ثم أعد فتح الصفحة.'; }
 }
 let list = [];
@@ -463,7 +495,7 @@ try {
   const cards = await Promise.all(list.map(async id => [id, await data(`${id}/animal.json`)]));
   for (const [id, c] of cards) {
     const b = document.createElement('button'), i = new Image(), s = document.createElement('span');
-    b.dataset.id = id; b.setAttribute('role', 'radio'); i.src = `animals/${id}/card.jpg?v=19`; i.alt = ''; s.textContent = c.short; b.append(i, s);
+    b.dataset.id = id; b.setAttribute('role', 'radio'); i.src = `animals/${id}/card.jpg?v=22`; i.alt = ''; s.textContent = c.short; b.append(i, s);
     b.onclick = () => { if (b.getAttribute('aria-checked') !== 'true') choose(id); }; $('pick').append(b);
   }
   const want = decodeURIComponent(location.hash.slice(1));
@@ -472,4 +504,4 @@ try {
   addEventListener('hashchange', () => { const id = decodeURIComponent(location.hash.slice(1)) || list[0]; if (mode === 'home' && list.includes(id) && id !== pet?.id) choose(id); });   // مُسح رمز آخر والصفحة مفتوحة
 } catch (e) { console.error(e); $('load').lastElementChild.textContent = 'تعذّر التحميل. تحقق من الاتصال ثم أعد فتح الصفحة.'; }
 $('view').addEventListener('webglcontextlost', e => { e.preventDefault(); location.reload(); });   // نفدت ذاكرة الرسوم: نعيد الصفحة بدل شاشة سوداء
-if (new URLSearchParams(location.search).has('test')) window.app = { renderOver, photo, THREE, tick, renderer, camera, world, orbit, orbitTo, step, tell, tap, setMode, place, look, bringBack, choose, explore, sound, get pet() { return pet; }, marks, get cfg() { return cfg; }, get mode() { return mode; }, get frozen() { return frozen; }, watch, react, get playing() { return playing; }, get quiz() { return quiz; } };
+if (new URLSearchParams(location.search).has('test')) window.app = { renderOver, photo, THREE, tick, renderer, camera, world, orbit, orbitTo, step, tell, tap, setMode, place, look, bringBack, choose, explore, sound, get pet() { return pet; }, marks, get cfg() { return cfg; }, get mode() { return mode; }, get frozen() { return frozen; }, get due() { return due; }, watch, react, get playing() { return playing; }, get quiz() { return quiz; } };
