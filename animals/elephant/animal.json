@@ -69,21 +69,21 @@
     "pull": 0.3
   },
   "scene": {
-    "sky": [
-      "#fff0cf",
-      "#9cc3d2",
-      "#3d7ea6"
-    ],
+    "sky": ["#fff0cf", "#9cc3d2", "#3d7ea6"],
     "ground": "#b8955a",
     "dunes": 0.35,
     "fog": "#e3dcc0",
     "sun": "#ffe9c4",
-    "grass": {
-      "color": "#c9a04e",
-      "tip": "#f0d58a",
-      "n": 5200,
-      "h": 0.42,
-      "from": 3.4
+    "grass": {"color": "#c9a04e", "tip": "#f0d58a", "n": 5200, "h": 0.42, "from": 3.4},
+    "habitat": {
+      "far": {"kind": "bare", "color": "#7f8a80", "top": "#a9ad98", "h": 7, "haze": 0.62, "s": 4.2, "layers": 1},
+      "pool": {"at": [21, 13, 5.5]},
+      "put": [
+        {"kind": "baobab", "at": [[36, -20, 1.05], [58, 17, 1]]},
+        {"kind": "acacia", "at": [[34, -9, 1.05], [27, 15, 0.9], [42, 24, 1.2], [46, -24, 1.1]], "n": 13, "from": 26, "to": 64, "gap": 12},
+        {"kind": "shrub", "leaf": "#8a8a45", "n": 26, "from": 12, "to": 40, "size": 1.3},
+        {"kind": "tuft", "leaf": "#c69a48", "h": 0.9, "n": 90, "from": 7, "to": 26}
+      ]
     }
   },
   "ruler": {

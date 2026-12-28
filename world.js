@@ -1,23 +1,34 @@
 // المشهد: صحراء الغروب للعرض ثلاثي الأبعاد، والإضاءة والظل وأدوات القياس لكل الأوضاع
 import * as THREE from 'three';
+import { Habitat, height, TIME, CLEAR } from './habitat.js?v=23';
 
 const NOISE = `
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn(p);p=p*2.03+7.1;a*=.5;}return s;}`;
-const SKY = { lo: { value: new THREE.Color() }, mid: { value: new THREE.Color() }, hi: { value: new THREE.Color() } }, WET = { value: 0 }, TIME = { value: 0 };   // WET: مشهد تحت الماء   // ألوان الأفق والوسط والأعلى
+const SKY = { lo: { value: new THREE.Color() }, mid: { value: new THREE.Color() }, hi: { value: new THREE.Color() } }, WET = { value: 0 }, NIGHT = { value: 0 };   // WET: مشهد تحت الماء   // ألوان الأفق والوسط والأعلى
 const DESERT = { sky: [[1, .46, .17], [.52, .13, .12], [.09, .035, .10]], ground: '#d9955a', dunes: 1, fog: '#e08a55', sun: '#ffb877' };
 const SUN = new THREE.Vector3(-1.2, .34, .12).normalize();
 
 function skyMaterial() {
   return new THREE.ShaderMaterial({
-    side: THREE.BackSide, depthWrite: false, uniforms: { sun: { value: SUN }, wet: WET, t: TIME, ...SKY },
+    side: THREE.BackSide, depthWrite: false, uniforms: { sun: { value: SUN }, wet: WET, night: NIGHT, t: TIME, ...SKY },
     vertexShader: 'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader: `varying vec3 d;uniform vec3 sun,lo,mid,hi;uniform float wet,t;${NOISE}
+    fragmentShader: `varying vec3 d;uniform vec3 sun,lo,mid,hi;uniform float wet,night,t;${NOISE}
     void main(){vec3 n=normalize(d);float h=max(n.y,0.);
       vec3 c=mix(lo,mid,smoothstep(0.,.22,h));c=mix(c,hi,smoothstep(.10,.55,h));
       if(wet>.5){float a=atan(n.x,n.z)*7.,ray=pow(vn(vec2(a+t*.12,t*.18))*vn(vec2(a*1.9-t*.1,3.)),1.4);
         c+=vec3(.55,.9,.85)*ray*smoothstep(.02,.6,h)*.8;c+=vec3(.6,.95,.9)*pow(h,5.)*(.7+.6*vn(n.xz*14.+t*.6));gl_FragColor=vec4(c,1.);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+        return;}
+      if(night>.5){                                          // قمر ونجوم
+        vec3 md=normalize(vec3(-.74,.40,-.62));float m=max(dot(n,md),0.);
+        vec2 g=vec2(atan(n.x,n.z)*46.,n.y*52.),q=floor(g);float k=h21(q),b=smoothstep(.09*k+.05,0.,length(fract(g)-.2-.6*vec2(h21(q+3.),h21(q+9.))));
+        c+=vec3(.9,.95,1.1)*b*step(.72,k)*smoothstep(.06,.35,h)*(.6+.4*sin(t*1.7+k*60.))*1.3;
+        c+=vec3(.55,.62,.8)*(pow(m,60.)*.25+pow(m,900.)*.5);float disc=smoothstep(.99935,.99955,m);
+        c=mix(c,vec3(1.25,1.2,1.08)*(.8+.28*fbm(n.xy*60.)),disc);
+        gl_FragColor=vec4(c,1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
         return;}
@@ -35,9 +46,7 @@ function dunes() {
   const g = new THREE.PlaneGeometry(160, 160, 220, 220); g.rotateX(-Math.PI / 2);
   const p = g.attributes.position;
   for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i), z = p.getZ(i), r = Math.hypot(x, z), k = THREE.MathUtils.smoothstep(r, 7, 40);
-    const a = Math.sin(x * .09 + Math.sin(z * .05) * 1.6), b = Math.sin(z * .11 + x * .04 + 1);
-    p.setY(i, k * ((1 - Math.abs(a)) * 4.2 + b * 1.6 - .6) + Math.sin(x * .7 + z * .3) * .015);
+    p.setY(i, height(p.getX(i), p.getZ(i)));
   }
   g.computeVertexNormals();
   const m = new THREE.MeshStandardMaterial({ color: 0xd9955a, roughness: 1 });
@@ -60,7 +69,7 @@ function dunes() {
 }
 
 // عشب بعيد عن الأقدام: خصل من ثلاث شفرات تتمايل مع الريح
-function grass({ color, tip, n, h, from }) {
+function grass({ color, tip, n, h, from }, dy) {
   const v = [], up = [];
   for (let b = 0; b < 5; b++) { const a = b * 2.4, x = Math.cos(a) * .06, z = Math.sin(a) * .06, l = .7 + .3 * ((b * 7) % 5) / 4, dx = Math.cos(a + 1) * .012, dz = Math.sin(a + 1) * .012; v.push(x - dx, 0, z - dz, x + dx, 0, z + dz, x * 3.2, l, z * 3.2); up.push(0, 0, 1); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.setAttribute('up1', new THREE.Float32BufferAttribute(up, 1)); g.computeVertexNormals();
@@ -70,10 +79,10 @@ function grass({ color, tip, n, h, from }) {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float up1;varying float vUp;uniform float t;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvUp=up1;vec2 at=vec2(instanceMatrix[3][0],instanceMatrix[3][2]);transformed.xz+=up1*vec2(sin(t*1.6+at.x*.7+at.y*.4),cos(t*1.2+at.y*.8))*.09;')
       .replace('#include <beginnormal_vertex>', 'vec3 objectNormal=vec3(0.,1.,0.);');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vUp;uniform vec3 tipC,lowC;').replace('#include <color_fragment>', 'diffuseColor.rgb=mix(lowC*.55,tipC,vUp);');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vUp;uniform vec3 tipC,lowC;').replace('#include <color_fragment>', 'diffuseColor.rgb=mix(lowC*.45,tipC*.8,vUp);').replace('#include <normal_fragment_begin>', 'vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;');
   };
   const mesh = new THREE.InstancedMesh(g, m, n), o = new THREE.Object3D(); let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-  for (let i = 0; i < n; i++) { const r = from + (rnd() ** 1.7) * 26, a = rnd() * 6.283, k = h * (.55 + rnd() * .9) * Math.min(1, .35 + (r - from) / (from * .8)); o.position.set(Math.cos(a) * r, 0, Math.sin(a) * r); o.rotation.y = rnd() * 6; o.scale.set(k * 1.2, k, k * 1.2); o.updateMatrix(); mesh.setMatrixAt(i, o.matrix); }
+  for (let i = 0; i < n; i++) { const r = from + (rnd() ** 1.7) * 26, a = rnd() * 6.283, k = h * (.55 + rnd() * .9) * Math.min(1, .35 + (r - from) / (from * .8)); o.position.set(Math.cos(a) * r, height(Math.cos(a) * r, Math.sin(a) * r) * dy, Math.sin(a) * r); o.rotation.y = rnd() * 6; o.scale.set(k * 1.2, k, k * 1.2); o.updateMatrix(); mesh.setMatrixAt(i, o.matrix); }
   mesh.frustumCulled = false; mesh.userData.t = t; return mesh;
 }
 
@@ -118,13 +127,14 @@ export class World {
 
   // المكان في صفحة الاستكشاف: ألوان السماء والأرض وارتفاع التلال والعشب
   setScene(s) {
-    s = { ...DESERT, ...s }; WET.value = s.water ? 1 : 0; const at = this.at = JSON.stringify(s);
+    s = { ...DESERT, ...s }; WET.value = s.water ? 1 : 0; NIGHT.value = s.night ? 1 : 0; const at = this.at = JSON.stringify(s);
     ['lo', 'mid', 'hi'].forEach((k, i) => { const c = s.sky[i]; Array.isArray(c) ? SKY[k].value.setRGB(...c) : SKY[k].value.set(c); });
     this.land.material.color.set(s.ground); this.land.scale.y = s.dunes; this.fogColor = s.fog; this.sunColor = s.sun; this.duskGround.color.set(s.ground).multiplyScalar(.7);
     this.envDusk?.dispose(); this.envDusk = this.pm.fromScene(this.duskScene, .02).texture;
     if (this.grass) { this.grass.removeFromParent(); this.grass.geometry.dispose(); this.grass.material.dispose(); this.grass.dispose(); this.grass = null; }
-    if (s.grass) this.studio.add(this.grass = grass(s.grass));
-    this.haze = s.haze || [22, 95]; this.bubbles.visible = false;
+    if (s.grass) this.studio.add(this.grass = grass(s.grass, s.dunes));
+    this.habitat?.dispose(); this.habitat = s.habitat ? new Habitat(s.habitat, s) : null; if (this.habitat) this.studio.add(this.habitat.group);
+    this.power = s.power || 4.2; this.haze = s.haze || [22, 95]; this.bubbles.visible = false;
     if (this.on) this.setStudio(true);
   }
 
@@ -134,7 +144,7 @@ export class World {
     this.scene.environment = on ? this.envDusk : this.envRoom;
     this.scene.environmentIntensity = on ? 1.15 : .85;
     this.scene.fog = on ? new THREE.Fog(this.fogColor, ...this.haze) : null;
-    this.sun.color.set(on ? this.sunColor : 0xfff4e6); this.sun.intensity = on ? 4.2 : 2.4;
+    this.sun.color.set(on ? this.sunColor : 0xfff4e6); this.sun.intensity = on ? this.power : 2.4;
     this.sunDir = on ? new THREE.Vector3(-.8, .62, .55).normalize() : new THREE.Vector3(.35, 1, .45).normalize();
     this.fill.intensity = on ? .35 : .5;
   }
@@ -216,8 +226,9 @@ export class World {
     this.sand = new THREE.Points(g, m); this.sand.frustumCulled = false; this.sand.visible = false; this.sand.renderOrder = 10; this.scene.add(this.sand); this.sandTo = 0;
   }
 
-  update(dt, center) {
-    TIME.value += dt; if (this.grass) this.grass.userData.t.value += dt;
+  // eye: موضع الكاميرا في صفحة الاستكشاف. ما بينها وبين الحيوان من نبات يشفّ
+  update(dt, center, eye) {
+    TIME.value += dt; CLEAR.value = eye && this.on ? eye.distanceTo(center) : 0; if (this.on) this.habitat?.update(TIME.value, this.sandU.px.value); if (this.grass) this.grass.userData.t.value += dt;
     this.sandU.t.value += dt; this.sandU.amt.value = THREE.MathUtils.damp(this.sandU.amt.value, this.sandTo, 1.8, dt);
     this.sandU.c.value.copy(center); this.sand.visible = this.sandU.amt.value > .01;
   }

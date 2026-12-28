@@ -73,15 +73,22 @@
     "z": 0.05
   },
   "scene": {
-    "sky": [
-      "#f2e6e0",
-      "#a9bccb",
-      "#4f6d8c"
-    ],
+    "sky": ["#f2e6e0", "#a9bccb", "#4f6d8c"],
     "ground": "#e6ebf0",
     "dunes": 0.5,
     "fog": "#dfe6ec",
-    "sun": "#ffe9d6"
+    "sun": "#ffe9d6",
+    "shade": "#3a5070",
+    "shadeK": 0.42,
+    "habitat": {
+      "far": {"kind": "snow", "color": "#5b6b7c", "top": "#f4f8fc", "h": 26, "haze": 0.12, "s": 5.1},
+      "snowfall": {"n": 420},
+      "put": [
+        {"kind": "conifer", "at": [[17, -11, 0.85], [21, -7, 1], [16, 14, 0.8], [22, 18, 1.1], [26, 10, 0.9]], "n": 70, "from": 19, "to": 52},
+        {"kind": "rock", "color": "#6f7680", "snow": 1, "at": [[6, 12, 0.5]], "n": 9, "from": 6, "to": 18, "size": 0.6},
+        {"kind": "tuft", "leaf": "#b09a68", "h": 0.5, "n": 40, "from": 2.4, "to": 12}
+      ]
+    }
   },
   "ruler": {
     "h": 0.8,

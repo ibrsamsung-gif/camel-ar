@@ -59,28 +59,24 @@
   "pull": 0.1
  },
  "scene": {
-  "water": true,
-  "haze": [
-   1.6,
-   17
-  ],
-  "sky": [
-   "#4fb3bf",
-   "#1c7f9c",
-   "#0b4f78"
-  ],
-  "ground": "#cdbb8a",
-  "dunes": 0.5,
-  "fog": "#3a9fb0",
-  "sun": "#d9fff4",
-  "grass": {
-   "color": "#0f4f4a",
-   "tip": "#5fae7c",
-   "n": 2300,
-   "h": 0.85,
-   "from": 1.5
-  }
- },
+    "water": true,
+    "haze": [1.6, 17],
+    "sky": ["#4fb3bf", "#1c7f9c", "#0b4f78"],
+    "ground": "#cdbb8a",
+    "dunes": 0.5,
+    "fog": "#3a9fb0",
+    "sun": "#d9fff4",
+    "grass": {"color": "#0f4f4a", "tip": "#5fae7c", "n": 2300, "h": 0.85, "from": 1.5},
+    "habitat": {
+      "fish": {},
+      "put": [
+        {"kind": "seagrass", "n": 120, "from": 0.55, "to": 5.5, "near": 1.4},
+        {"kind": "rock", "color": "#7a8a80", "top": "#9fae8c", "at": [[2.3, 10, 0.42], [3, -13, 0.55]], "n": 7, "from": 2.6, "to": 7, "size": 0.5},
+        {"kind": "seafan", "at": [[1.9, 8, 1.1], [2.5, -10, 1.4]], "n": 10, "from": 2, "to": 6, "size": 1.2},
+        {"kind": "sponge", "at": [[1.7, 12, 1]], "n": 9, "from": 1.8, "to": 5}
+      ]
+    }
+  },
  "sounds": {
   "call": [],
   "step": []
