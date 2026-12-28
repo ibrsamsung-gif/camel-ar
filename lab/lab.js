@@ -11,8 +11,8 @@
 //   grab(ray) / drag(p) / drop()       اختياري: إمساك قطعة بالإصبع
 //   update(dt, t), focus(id), onSlide(v), tap(ray)
 import * as THREE from 'three';
-import { Stage, V, damp as D, clamp, wrap } from './stage.js?v=6';
-import { Sound } from './sound.js?v=6';
+import { Stage, V, damp as D, clamp, wrap } from './stage.js?v=7';
+import { Sound } from './sound.js?v=7';
 import { Photo, compose, renderOver } from '../photo.js?v=17';
 import { QR } from '../share/qr.js';
 import * as slam from '../slam.js?v=17';

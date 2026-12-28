@@ -1,9 +1,9 @@
 import * as THREE from 'three';
-import { Space, SCALES, metres } from './space.js?v=8';
-import { BODIES, IDS, PLANETS, FACTS } from './data.js?v=8';
-import { Trio, STAGES } from './trio.js?v=8';
-import { Sound } from './sound.js?v=8';
-import { TEXT, LEN } from './text.js?v=8';
+import { Space, SCALES, metres } from './space.js?v=9';
+import { BODIES, IDS, PLANETS, FACTS } from './data.js?v=9';
+import { Trio, STAGES } from './trio.js?v=9';
+import { Sound } from './sound.js?v=9';
+import { TEXT, LEN } from './text.js?v=9';
 import { Photo, compose, renderOver } from '../photo.js?v=5';
 import { QR } from '../share/qr.js';
 import * as slam from '../slam.js?v=5';
@@ -435,7 +435,7 @@ photo.button.id = 'shot'; photo.button.hidden = true; $('hud').append(photo.butt
 
 /* ---------- الأرض والقمر والشمس ---------- */
 const lab = space.lab = new Trio(space, { eye: $('eye'), state: $('state'), sub: $('sub'), move: $('move'), tilt: $('tilt'), level: () => level, tell, turn: () => { if (inPage() && view === 'trio') Object.assign(orbitTo, wide()); }, dock: () => { if (mode !== 'home') { dockFor(); chip(); } },
-  cheer: () => { quiet(); sound.chime([523, 659, 784, 1047], .08); navigator.vibrate?.([20, 40, 20]); guide(level === 'kids' ? 'أحسنتم!' : 'أحسنت!', 1800); } });
+  cheer: () => { quiet(); sound.chime([523, 659, 784, 1047], .08); navigator.vibrate?.([20, 40, 20]); guide('أحسنتم!', 1800); } });
 
 /* ---------- البداية ---------- */
 renderer.setAnimationLoop(tick); Object.assign(orbit, homeCam(), { yaw: .2 }); Object.assign(orbitTo, homeCam());
@@ -443,5 +443,5 @@ try {
   await Promise.all([document.fonts.load('600 44px Alexandria', 'الأرض 2'), document.fonts.load('700 40px Ruqaa', 'زحل')]).catch(() => {});
   await space.load(k => { $('load').firstElementChild.style.transform = `scaleX(${k})`; }); lab.face(space.t.moon.image); ready = placed = true; setMode('home');
   $('load').hidden = true; $('levels').hidden = false;
-} catch (e) { console.error(e); (await import('./flat.js?v=8')).start('load'); }
+} catch (e) { console.error(e); (await import('./flat.js?v=9')).start('load'); }
 if (new URLSearchParams(location.search).has('test')) window.app = { THREE, space, renderer, camera, step, tick, bring, release, setView, tap, orbit, orbitTo, first, firstTo, photo, sound, lab, explore, lift, drop, drag, shift, zoom, track3, get lost() { return lost; }, get fit() { return fit; }, get carry() { return carry; }, get mode() { return mode; }, get view() { return view; }, get quiz() { return quiz; }, get playing() { return playing; } };

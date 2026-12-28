@@ -1,7 +1,7 @@
 // ملح الطعام: ينقل الطالب إلكترونًا من الصوديوم إلى الكلور، فيتجاذب الأيونان وتنمو البلورة، ثم يذوب الملح في الماء.
 // المقياس: كل نانومتر = متر. المسافة بين أيونين متجاورين 0.282 نانومتر، وأنصاف الأقطار Na⁺ 0.102 وCl⁻ 0.181.
 import * as THREE from 'three';
-import { V, damp, clamp, lerp, ease, random, letter, glowMap, bubble } from '../lab/stage.js?v=6';
+import { V, damp, clamp, lerp, ease, random, letter, glowMap, bubble } from '../lab/stage.js?v=7';
 
 const A = .282, NA = 0x9a63d8, CL = 0x58c24f, GOLD = 0xffc04a, RED = 0xd42a1f, WHITE = 0xf4f1ea, rNa = .102, rCl = .181;
 const HALF = 104.5 / 2 * Math.PI / 180, SITE = [V(-Math.sin(HALF), Math.cos(HALF), 0), V(Math.sin(HALF), Math.cos(HALF), 0)].map(v => v.multiplyScalar(.0958));
@@ -126,7 +126,7 @@ class Salt {
     this.soak(); return 'water';
   }
   quizzed(q) { if (q.view === 'water') this.clock = 12; }
-  guide(v) { return { build: this.given ? '' : 'اسحب الإلكترون الذهبي من الصوديوم إلى الكلور', crystal: 'حرّك الشريط لترى داخل البلورة', water: '' }[v]; }
+  guide(v, level) { return { build: this.given ? '' : level === 'kids' ? 'اسحب النقطة الذهبية الكبيرة من الصوديوم إلى الكلور' : 'اسحب الإلكترون الذهبي من الصوديوم إلى الكلور', crystal: 'حرّك الشريط لترى داخل البلورة', water: '' }[v]; }
   placed(v) { return { build: this.given ? 'grow' : 'intro', crystal: 'crystal', water: 'water' }[v]; }
   chip(level, size, ar) {
     const x = size * (this.view === 'build' && !this.grown ? 1000 : 300), big = ar ? `مكبّر ${x >= 950 ? `${(x / 1000).toFixed(1).replace('.0', '')} مليار`.replace(/^1 /, '') : `${Math.round(x / 10) * 10} مليون`} مرة` : 'نموذج مبسّط، بألوان للتوضيح';
