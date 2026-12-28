@@ -1,7 +1,7 @@
 // نقاط اللمس: نقطة صغيرة على الجسم، وخط رفيع، والاسم خارج حدود الحيوان على الشاشة كي لا يحجبه
 import * as THREE from 'three';
-import { label } from './world.js?v=15';
-import { V } from './animal.js?v=15';
+import { label } from './world.js?v=16';
+import { V } from './animal.js?v=16';
 
 const { damp, clamp } = THREE.MathUtils;
 const PILL = 26, GAP = 9, TURNS = 24, STEP = 14, REACH = 420;   // كلها ببكسل الشاشة
