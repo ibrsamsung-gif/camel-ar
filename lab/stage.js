@@ -46,10 +46,10 @@ export class Stage {
   update(dt, t, renderer) { if (!this.page.visible) return; const u = this.dome.material.uniforms; u.t.value = t; renderer.getDrawingBufferSize(u.res.value); this.dust.rotation.y = t * .012; this.dust.position.y = Math.sin(t * .1) * .1; }
 }
 // فقاعة زجاجية: تشف من الوسط ويظهر حدّها. u.ar يزيد وضوحها فوق صورة الكاميرا
-export function bubble(color, { rim = 2.2, base = .1 } = {}) {
+export function bubble(color, { rim = 2.2, base = .1, side = THREE.FrontSide, instanced = false } = {}) {
   return new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, uniforms: { color: { value: new THREE.Color(color) }, ar: { value: 0 }, fade: { value: 1 } },
-    vertexShader: 'varying vec3 N;varying vec3 W;void main(){vec4 w=modelMatrix*vec4(position,1.);W=w.xyz;N=mat3(modelMatrix)*normal;gl_Position=projectionMatrix*viewMatrix*w;}',
+    transparent: true, depthWrite: false, side, uniforms: { color: { value: new THREE.Color(color) }, ar: { value: 0 }, fade: { value: 1 } },
+    vertexShader: `varying vec3 N;varying vec3 W;void main(){mat4 m=modelMatrix${instanced ? '*instanceMatrix' : ''};vec4 w=m*vec4(position,1.);W=w.xyz;N=mat3(m)*normal;gl_Position=projectionMatrix*viewMatrix*w;}`,
     fragmentShader: `uniform vec3 color;uniform float ar,fade;varying vec3 N;varying vec3 W;
       void main(){vec3 n=normalize(N),v=normalize(cameraPosition-W);float f=pow(1.-abs(dot(n,v)),${rim.toFixed(2)});vec3 r=reflect(-v,n);
       float s=pow(max(0.,dot(r,normalize(vec3(-.45,.8,.45)))),60.)+.35*smoothstep(.93,.97,dot(r,normalize(vec3(.75,.35,.55))));

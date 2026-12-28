@@ -1,7 +1,7 @@
 // القلب: مجسم منحوت بالحساب (tools/lab/heart/sculpt.py)، ينقبض بالمظلِّل، وتتحرك صماماته ودمه مع النبضة نفسها.
 // الوحدة داخل inner سنتيمتر، فالحجم 1 في الغرفة هو الحجم الحقيقي. يسار القلب على يمين المشاهد.
 import * as THREE from 'three';
-import { V, damp, clamp, lerp, ease, random, bubble } from '../lab/stage.js?v=3';
+import { V, damp, clamp, lerp, ease, random, bubble } from '../lab/stage.js?v=4';
 
 const at = a => V(...a), BLUE = new THREE.Color(.16, .22, .68), RED = new THREE.Color(.78, .035, .03);
 // حركة العضلة: البطينان يضيقان ويلتفّان وتنزل قاعدتهما، والأذينان ينقبضان قبلهما، والشرايين تتسع
@@ -12,7 +12,7 @@ const MOVE = `uniform float cV,cA,cP;uniform vec3 axA,axB;attribute vec4 w;varyi
   q+=n*cP*.05*clamp(1.-w.x-w.y,0.,1.)*(1.-2.*w.z);return q;}`;
 
 export async function load(lab) {
-  const [buf, info] = await Promise.all([fetch('biology/heart.bin?v=3').then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }), fetch('biology/heart.json?v=3').then(r => r.json())]);
+  const [buf, info] = await Promise.all([fetch('biology/heart.bin?v=4').then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }), fetch('biology/heart.json?v=4').then(r => r.json())]);
   return new Heart(lab, buf, info);
 }
 

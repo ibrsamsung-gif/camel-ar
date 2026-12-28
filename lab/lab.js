@@ -3,6 +3,7 @@
 // lab({ title, lead, base, tint, models, text, len, v })
 //   models  { id: { name, card, load: async lab => نموذج } }. الرابط المباشر لأي نموذج: #id
 // والنموذج كائن فيه:
+//   rise(v)                  صحيح إن كان المستخدم يدخل النموذج في هذا العرض، فيرتفع إلى مستوى عينه
 //   group, radius            المجسم ونصف قطره بالأمتار (قد يتغير مع العرض)
 //   views [{ id, label }]    الأزرار. setView(id) يبدّل، ويعيد اسم مقطع الشرح
 //   parts { id: { label, at(v), r } }   نقاط اللمس. at تكتب الموضع بإحداثيات المجسم، وتعيد false لإخفائه
@@ -10,8 +11,8 @@
 //   grab(ray) / drag(p) / drop()       اختياري: إمساك قطعة بالإصبع
 //   update(dt, t), focus(id), onSlide(v), tap(ray)
 import * as THREE from 'three';
-import { Stage, V, damp as D, clamp, wrap } from './stage.js?v=3';
-import { Sound } from './sound.js?v=3';
+import { Stage, V, damp as D, clamp, wrap } from './stage.js?v=4';
+import { Sound } from './sound.js?v=4';
 import { Photo, compose, renderOver } from '../photo.js?v=17';
 import { QR } from '../share/qr.js';
 import * as slam from '../slam.js?v=17';
@@ -97,7 +98,9 @@ export async function lab(cfg) {
   function buildViews() { $('views').replaceChildren(...model.views.map(v => { const b = document.createElement('button'); b.textContent = v.label; b.dataset.view = v.id; b.onclick = () => setView(v.id); b.addEventListener('beforexrselect', e => e.preventDefault()); return b; })); }
   function setView(v, say = true) {
     setFocus(null, false); view = v; zoomed = 1; spin = 0; const clip = model.setView(v), a = model.look?.[v] || [model.yaw ?? .4, model.pitch ?? .12]; orbitTo.yaw = orbit.yaw + wrap(a[0] - orbit.yaw); orbitTo.pitch = a[1]; dockFor(); chip(); guide('');
-    if (say && !quiz) { if (clip) tell(clip); const g = model.guide?.(v, level); if (g) guide(g, 6500); }
+    if (say && !quiz) { if (clip) tell(clip); const g = model.guide?.(v, level, !inPage()); if (g) guide(g, 6500); }
+    // نموذج ندخله: يرتفع إلى مستوى العين، ثم يعود إلى مكانه
+    if (!inPage() && placed) { if (model.rise?.(v)) { low ??= pose.p.y; pose.p.y = Math.max(low, camera.getWorldPosition(V()).y - .35); } else if (low !== null) { pose.p.y = low; low = null; } }
   }
   let chipHtml = '';
   function chip() {
@@ -196,7 +199,7 @@ export async function lab(cfg) {
 
   /* ---------- وضع النموذج في الغرفة ---------- */
   // يتبع النموذج الهاتف حتى يلمس المستخدم الشاشة، فيثبت في الهواء أو على سطح
-  const pose = { p: V(), q: new THREE.Quaternion(), size: 1 }; let carry = null;
+  const pose = { p: V(), q: new THREE.Quaternion(), size: 1 }; let carry = null, low = null;
   const WHERE = { wall: 'على الحائط', ceiling: 'تحت السقف', table: 'فوق السطح' };
   function aim() {
     const eye = camera.getWorldPosition(V()), fw = V(0, 0, -1).applyQuaternion(camera.getWorldQuaternion(new THREE.Quaternion())), f = flat(), h = carry.hit, R = model.radius * pose.size; let p, yaw = Math.atan2(-f.x, -f.z);
@@ -217,7 +220,7 @@ export async function lab(cfg) {
     const a = 1 - Math.exp(-(carry ? 9 : 14) * dt); root.position.lerp(pose.p, a); root.quaternion.slerp(pose.q, a); root.scale.setScalar(D(root.scale.x, pose.size, 8, dt));
   }
   function drop() {
-    if (!carry) return; carry = null; api.buzz(30); sound.chime([392, 523, 784], .06); chip(); dockFor(); const g = model.guide?.(view, level, true); guide(g || 'إصبع واحد يديره، وإصبعان يحرّكانه ويكبّرانه', 6000); tell(model.placed?.(view) || lastTold || 'intro');
+    if (!carry) return; carry = null; low = null; api.buzz(30); sound.chime([392, 523, 784], .06); chip(); dockFor(); const g = model.guide?.(view, level, true); guide(g || 'إصبع واحد يديره، وإصبعان يحرّكانه ويكبّرانه', 6000); tell(model.placed?.(view) || lastTold || 'intro');
   }
   $('fix').onclick = drop; $('lift').onclick = () => { if (placed && !carry) lift(); };
   $('snap').onclick = e => { if (!carry) return; carry.snap = !carry.snap; e.currentTarget.setAttribute('aria-pressed', carry.snap); };
@@ -240,7 +243,7 @@ export async function lab(cfg) {
   }
   function toHome() { quiet(); lastTold = null; endQuiz(); setFocus(null, false); setMode('home'); note(''); view = model.views[0].id; model.setView(view, true); spin = 1; zoomed = 1; }
   function explore(l) { level = document.body.dataset.level = l; sound.start(); sound.load(`${cfg.base}/audio/${id}/${l}`, Object.keys(T()), cfg.v); note(''); setMode('studio'); setView(model.views[0].id); if (isIOS) slam.preload().catch(e => console.warn(e)); }
-  function enterAR(m) { placed = false; carry = null; wait = 0; endQuiz(); setFocus(null, false); setMode(m); root.visible = false; renderer.setClearAlpha(0); model.inAR?.(true); }
+  function enterAR(m) { placed = false; low = null; carry = null; wait = 0; endQuiz(); setFocus(null, false); setMode(m); root.visible = false; renderer.setClearAlpha(0); model.inAR?.(true); }
   async function startXR() {
     const s = await navigator.xr.requestSession('immersive-ar', { optionalFeatures: ['hit-test', 'dom-overlay', 'camera-access'], domOverlay: { root: $('ui') } }); session = s; enterAR('xr'); floor = -1.4; s.addEventListener('end', () => { session = null; xrHit = null; leaveAR(); });
     await renderer.xr.setSession(s); guide('وجّه هاتفك إلى مساحة خالية أمامك');

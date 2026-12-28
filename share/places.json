@@ -6,5 +6,6 @@
   {"link": "planets/#trio", "title": "الأرض والقمر والشمس", "note": "الليل والنهار، وأطوار القمر، والكسوف والخسوف", "img": "planets/img/cards/trio.jpg"},
   {"link": "chemistry/#water", "title": "جزيء الماء", "note": "موسوعة الكيمياء التفاعلية", "img": "chemistry/water.jpg"},
   {"link": "chemistry/#salt", "title": "بلورة الملح", "note": "موسوعة الكيمياء التفاعلية", "img": "chemistry/salt.jpg"},
+  {"link": "biology/#cell", "title": "الخلية", "note": "موسوعة الأحياء التفاعلية", "img": "biology/cell.jpg"},
   {"link": "biology/#heart", "title": "القلب النابض", "note": "موسوعة الأحياء التفاعلية", "img": "biology/heart.jpg"}
 ]
