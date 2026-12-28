@@ -207,6 +207,7 @@ function zoom(k) {
   else if (placed && view !== 'distances') { space.sizeTo = clamp(space.sizeTo * k, .12, 3); if (free(view)) sized = true; }
 }
 for (const ev of ['pointerup', 'pointercancel']) T.addEventListener(ev, e => { const had = pts.delete(e.pointerId); startTwo(); if (ev === 'pointerup' && had && !pts.size && moved < 14) tap(e.clientX, e.clientY); });
+T.addEventListener('touchend', e => e.preventDefault(), { passive: false });   // وإلا نقل المتصفح النقرة إلى أقرب زر
 T.addEventListener('wheel', e => { e.preventDefault(); zoom(Math.exp(-e.deltaY * .001)); }, { passive: false });
 
 /* ---------- حمل المجموعة ووضعها في أي مكان ---------- */

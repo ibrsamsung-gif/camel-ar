@@ -200,6 +200,7 @@ function bringBack() {
   const { p, yaw } = inFront(); stopIfSpot(); pet.halt(); pet.root.position.copy(p); pet.root.rotation.y = yaw; navigator.vibrate?.(20);
 }
 for (const ev of ['pointerup', 'pointercancel']) T.addEventListener(ev, e => { const had = pts.delete(e.pointerId); startTwo(); if (ev === 'pointerup' && had && !pts.size && moved < SLIP) tap(e.clientX, e.clientY); });
+T.addEventListener('touchend', e => e.preventDefault(), { passive: false });   // وإلا نقل المتصفح النقرة إلى أقرب زر، فأغلق العرض أو غيّر الحجم
 T.addEventListener('wheel', e => { e.preventDefault(); zoom(Math.exp(-e.deltaY * .001)); }, { passive: false });
 function zoom(k) {
   if (mode === 'studio') orbitTo.dist = THREE.MathUtils.clamp(orbitTo.dist / k, cfg.view.min, cfg.view.max);
@@ -538,7 +539,7 @@ $('view').addEventListener('webglcontextlost', e => { e.preventDefault(); locati
 // ?log: حال التتبع والصوت مكتوبة على الشاشة، لتشخيص هاتف لا نملكه
 if (new URLSearchParams(location.search).has('log')) {
   const p = document.createElement('pre'); p.dir = 'ltr'; p.style.cssText = 'position:fixed;left:8px;top:35%;z-index:9;margin:0;padding:6px 8px;font:11px/1.5 monospace;color:#fff;background:#000a;pointer-events:none'; $('ui').append(p);
-  let hit = '-'; const was = marks.pick.bind(marks); marks.pick = (x, y) => hit = was(x, y) ?? 'none';
+  let hit = '-'; const was = marks.pick.bind(marks); marks.pick = (x, y) => { const r = was(x, y); hit = r ?? 'none'; return r; };
   setInterval(() => { p.textContent = `v27 ${mode} ok:${still} lost:${lostT.toFixed(1)}${frozen ? ' FROZEN' : ''}${gaveUp ? ' GAVEUP' : ''}\nctx:${sound.ctx?.state} el:${sound.el.paused ? 'paused' : 'playing'} ${sound.time.toFixed(1)}s ${sound.alt ? 'ALT' : ''} ${sound.el.error?.code ?? ''}\nsay:${playing?.name ?? '-'} ${document.body.dataset.voice} quiz:${quiz ? quiz.i : '-'}\ntouch:${hit} moved:${moved.toFixed(0)} mute:${sound.muted}`; }, 250);
 }
 if (new URLSearchParams(location.search).has('test')) window.app = { renderOver, photo, THREE, tick, renderer, camera, world, orbit, orbitTo, step, tell, tap, setMode, place, look, bringBack, choose, explore, sound, get pet() { return pet; }, marks, get cfg() { return cfg; }, get mode() { return mode; }, get frozen() { return frozen; }, get due() { return due; }, watch, react, get playing() { return playing; }, get quiz() { return quiz; } };

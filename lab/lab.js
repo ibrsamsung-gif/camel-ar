@@ -185,6 +185,7 @@ export async function lab(cfg) {
     else if (pts.size === 2 && pinch) { const n = two(), was = pinch; pinch = n; if (!kind.size && Math.abs(Math.log(n.d / first.d)) > .1) kind.size = true; if (!kind.move && Math.hypot(n.x - first.x, n.y - first.y) > 14) kind.move = true; if (kind.size) zoom(n.d / (was.d || n.d)); if (kind.move && !inPage()) shift(n.x - was.x, n.y - was.y); }
   });
   for (const ev of ['pointerup', 'pointercancel']) P.addEventListener(ev, e => { const had = pts.delete(e.pointerId), held = hold && moved >= 14; letGo(); startTwo(); if (ev === 'pointerup' && had && !pts.size && moved < 14 && !held) tap(e.clientX, e.clientY); });
+  P.addEventListener('touchend', e => e.preventDefault(), { passive: false });   // وإلا نقل المتصفح النقرة إلى أقرب زر
   P.addEventListener('wheel', e => { e.preventDefault(); zoom(Math.exp(-e.deltaY * .001)); }, { passive: false });
   const flat = () => { const e = camera.matrixWorld.elements, f = Math.abs(e[9]) > .8 ? V(e[4], 0, e[6]).multiplyScalar(e[9] > 0 ? 1 : -1) : V(-e[8], 0, -e[10]); return f.normalize(); };
   const Q = (axis, a) => new THREE.Quaternion().setFromAxisAngle(axis, a);
