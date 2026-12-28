@@ -1,17 +1,17 @@
 import * as THREE from 'three';
-import { loadAnimal } from './animal.js?v=13';
-import { World } from './world.js?v=13';
-import { Marks } from './marks.js?v=13';
-import { Sound } from './sound.js?v=13';
-import { Photo, compose, renderOver } from './photo.js?v=13';
-import * as slam from './slam.js?v=13';
+import { loadAnimal } from './animal.js?v=14';
+import { World } from './world.js?v=14';
+import { Marks } from './marks.js?v=14';
+import { Sound } from './sound.js?v=14';
+import { Photo, compose, renderOver } from './photo.js?v=14';
+import * as slam from './slam.js?v=14';
 
 const $ = id => document.getElementById(id);
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
-const data = async f => { const r = await fetch(`animals/${f}?v=13`); if (!r.ok) throw new Error(f + ' ' + r.status); return r.json(); };
+const data = async f => { const r = await fetch(`animals/${f}?v=14`); if (!r.ok) throw new Error(f + ' ' + r.status); return r.json(); };
 const QUIZ = ['quiz', 'quiz2', 'quiz3'];                   // نصوص الأسئلة، وإجاباتها في quiz من ملف الحيوان
 
 const renderer = new THREE.WebGLRenderer({ canvas: $('view'), antialias: true, alpha: true, powerPreference: 'high-performance' });
@@ -24,7 +24,7 @@ const world = new World(renderer), { scene } = world, sound = new Sound();
 let pet, cfg, SPOTS = {}, TEXT, LEN, mode = 'home', placed = false, playing = null, quiz = null, xrHit = null, session = null, stream = null, track = null, floor = 0, stall = 0, ruler = false, level = 'school', met = false;
 const orbit = { yaw: .75, pitch: .04, dist: 6.2, tx: 0, ty: 1.15, tz: 0 }, orbitTo = { ...orbit };
 const look = { yaw: 0, pitch: -.06, q: null, base: null };
-const word = k => cfg.words?.[k] || { call: 'نادِه', small: 'صغّره', big: 'كبّره', real: 'حجمه الحقيقي', size: 'حجمه' }[k];
+const word = k => cfg.words?.[k] || { call: 'نادِه', small: 'صغّره', big: 'كبّره', real: 'حجمه الحقيقي', size: 'حجمه', go: 'ضعه في غرفتك' }[k];
 
 const resize = () => {
   if (renderer.xr.isPresenting) return;
@@ -350,7 +350,8 @@ function step(dt, t, frame) {
     for (const k in orbit) orbit[k] = THREE.MathUtils.damp(orbit[k], orbitTo[k], 6, dt);
     if (mode === 'home' && !calm) orbitTo.yaw += dt * .02 * Math.cos(t * .12);
     // على شاشة عمودية يبتعد المشهد ليظهر الحيوان كاملًا
-    const portrait = camera.aspect < 1, far = mode === 'home' && portrait ? 1.42 : 1, foc = playing && mode === 'studio' && SPOTS[playing.name]?.zoom ? pet.spotWorld(playing.name) : null;
+    const portrait = camera.aspect < 1, far = mode === 'home' && portrait ? 1.42 : 1, foc = playing && mode === 'studio' && SPOTS[playing.name]?.zoom ? pet.spotWorld(playing.name) : null, aim = foc && SPOTS[playing.name].aim;
+    if (aim) foc.add(V(...aim).multiplyScalar(pet.size).applyQuaternion(pet.root.quaternion));   // aim: نوسّط ما أمام الجزء، مثل الذبابة أمام اللسان
     orbitTo.tx = foc ? foc.x : 0; orbitTo.ty = foc ? Math.max(Math.min(.5, cfg.view.y * .45), foc.y - .1 * pet.ext) : cfg.view.y; orbitTo.tz = foc ? foc.z : cfg.view.z ?? (portrait ? .15 : .1);
     if (foc && cfg.view.pull) { const c = cfg.view.pull; orbitTo.tx *= 1 - c; orbitTo.ty += (cfg.view.y - orbitTo.ty) * c * .5; orbitTo.tz += ((cfg.view.z || 0) - orbitTo.tz) * c; }
     const d = orbit.dist * far * (foc ? SPOTS[playing.name].zoom : 1), cp = Math.cos(orbit.pitch);
@@ -417,7 +418,7 @@ async function choose(id) {
     if (me !== turn) return next.dispose();
     pet?.dispose(); pet = next; cfg = c; SPOTS = c.spots; TEXT = text.TEXT; LEN = text.LEN; lastTold = playing = null;
     pet.onStep = i => { const s = cfg.sounds.step; if (s.length) sound.at(s[i % s.length], pet.root.position, .7 * Math.min(1, pet.size)); };
-    photo.name = id; photo.title = c.photo; $('rule').hidden = !c.ruler; $('call').textContent = word('call');
+    photo.name = id; photo.title = c.photo; $('rule').hidden = !c.ruler; $('call').textContent = word('call'); $('go').textContent = word('go');
     world.setScene(c.scene); world.setRuler(c.ruler); world.reticle.scale.setScalar(c.print); sound.effects(id, c.sounds);
     scene.add(pet.root); marks.build(pet); placed = true;
     Object.assign(orbitTo, { yaw: .75, pitch: .04, dist: c.view.home, ty: c.view.y }); Object.assign(orbit, orbitTo, { dist: c.view.home * 1.25 });
@@ -432,9 +433,11 @@ try {
   const cards = await Promise.all(list.map(async id => [id, await data(`${id}/animal.json`)]));
   for (const [id, c] of cards) {
     const b = document.createElement('button'), i = new Image(), s = document.createElement('span');
-    b.dataset.id = id; b.setAttribute('role', 'radio'); i.src = `animals/${id}/card.jpg?v=13`; i.alt = ''; s.textContent = c.short; b.append(i, s);
+    b.dataset.id = id; b.setAttribute('role', 'radio'); i.src = `animals/${id}/card.jpg?v=14`; i.alt = ''; s.textContent = c.short; b.append(i, s);
     b.onclick = () => { if (b.getAttribute('aria-checked') !== 'true') choose(id); }; $('pick').append(b);
   }
-  const want = decodeURIComponent(location.hash.slice(1)); await choose(list.includes(want) ? want : list[0]);
+  const want = decodeURIComponent(location.hash.slice(1));
+  if (/[?&]preview\b/.test(location.search) && /^[a-z]+$/.test(want) && !list.includes(want)) list.push(want);   // معاينة حيوان قبل ظهوره للزوار
+  await choose(list.includes(want) ? want : list[0]);
 } catch (e) { console.error(e); $('load').lastElementChild.textContent = 'تعذّر التحميل. تحقق من الاتصال ثم أعد فتح الصفحة.'; }
 if (new URLSearchParams(location.search).has('test')) window.app = { renderOver, photo, THREE, tick, renderer, camera, world, orbit, orbitTo, step, tell, tap, setMode, place, look, bringBack, choose, explore, sound, get pet() { return pet; }, marks, get cfg() { return cfg; }, get mode() { return mode; }, get playing() { return playing; }, get quiz() { return quiz; } };

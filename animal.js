@@ -24,7 +24,7 @@ export async function loadAnimal(id, cfg, onProgress = () => {}) {
   let gltf;
   try { gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(bytes, ''); } finally { self.createImageBitmap = cib; }
   // driver: ملف اختياري لحيوان يحتاج إلى حركات خاصة. من دونه تكفي البيانات
-  const Kind = cfg.driver ? (await import(`./${cfg.driver}?v=13`)).default : Animal;
+  const Kind = cfg.driver ? (await import(`./${cfg.driver}?v=14`)).default : Animal;
   return new Kind(gltf, cfg, id);
 }
 
@@ -39,6 +39,7 @@ export class Animal {
     this.bones = {}; this.bind = {};
     model.traverse(o => {
       if (o.isBone) this.bones[this.boneName(o.name)] ??= o;
+      if (o.isSkinnedMesh) this.skin ??= o.skeleton;
       if (o.isSkinnedMesh) o.skeleton.bones.forEach((b, i) => { this.bind[b.name] ??= V().setFromMatrixPosition(o.skeleton.boneInverses[i].clone().invert()); });
       if (o.isMesh) {
         o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false;
@@ -83,7 +84,13 @@ export class Animal {
   get extTo() { return this.sizeTo * this.cfg.unit; }
 
   spotWorld(id, out = V()) {
-    const s = this.spots[id]; this.bone(this.sideBone(id)).getWorldPosition(out);
+    const s = this.spots[id];
+    // at: موضع على سطح المجسم نفسه (atR للجهة اليمنى)، فتتبع النقطة الجزء حين يتحرك. ومن دونه: العظمة مع إزاحة
+    if (s.at) {
+      const b = this.bone(this.sideBone(id)); if (this.flip[id] && s.atR) out.set(...s.atR); else { out.set(...s.at); if (this.flip[id]) out[s.mirror || 'x'] *= -1; }
+      return out.applyMatrix4(this.skin.boneInverses[this.skin.bones.indexOf(b)]).applyMatrix4(b.matrixWorld);
+    }
+    this.bone(this.sideBone(id)).getWorldPosition(out);
     return out.add(V(...s.off).multiply(this.sideOf(id)).multiplyScalar(this.size).applyQuaternion(this.facing(id)));
   }
   spotNormal(id) { return V(...this.spots[id].n).normalize().multiply(this.sideOf(id)).applyQuaternion(this.facing(id)); }

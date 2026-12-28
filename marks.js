@@ -1,7 +1,7 @@
 // نقاط اللمس: نقطة صغيرة على الجسم، وخط رفيع، والاسم خارج حدود الحيوان على الشاشة كي لا يحجبه
 import * as THREE from 'three';
-import { label } from './world.js?v=13';
-import { V } from './animal.js?v=13';
+import { label } from './world.js?v=14';
+import { V } from './animal.js?v=14';
 
 const { damp, clamp } = THREE.MathUtils;
 const PILL = 26, GAP = 9, TURNS = 24, STEP = 14, REACH = 420;   // كلها ببكسل الشاشة
@@ -91,7 +91,7 @@ export class Marks {
       const s = pet.spots[m.id];
       if (!s.top && on && m.a < .1) {                                                                          // الجزء مخفي عن المشاهد: هل يراه من الجهة الأخرى؟
         const seen = () => eye.clone().sub(pet.spotWorld(m.id, m.p)).normalize().dot(pet.spotNormal(m.id)), was = seen();
-        if (was < -.05) { pet.flip[m.id] = !pet.flip[m.id]; if (seen() < .05) pet.flip[m.id] = !pet.flip[m.id]; else { m.at = m.to = null; m.a = 0; } }
+        if (was < -.05 && !pet.spots[m.id].one) { pet.flip[m.id] = !pet.flip[m.id]; if (seen() < .05) pet.flip[m.id] = !pet.flip[m.id]; else { m.at = m.to = null; m.a = 0; } }
       }
       pet.spotWorld(m.id, m.p); pet.root.worldToLocal(m.p);
       if (m.at && dt < .2) m.at.lerp(m.p, 1 - Math.exp(-5 * dt)); else m.at = m.p.clone();                     // لا ترتجف النقطة مع خفقة الجناح

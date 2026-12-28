@@ -1,6 +1,6 @@
 // حصان البحر: رفرفة الزعانف، وحركة العينين، والتفاف الذيل، والصغار الخارجون من الجيب. والباقي مشترك في animal.js
 import * as THREE from 'three';
-import { Animal, V } from './animal.js?v=13';
+import { Animal, V } from './animal.js?v=14';
 
 const { damp, smoothstep } = THREE.MathUtils;
 
@@ -11,7 +11,7 @@ export default class Seahorse extends Animal {
     this.kept = [...new Set([...this.kept, this.head, ...this.tail])]; this.saved = this.kept.map(b => b.quaternion.clone());
     this.fx = { curl: 0, nod: 0, slow: 0, young: 0 }; this.to = { ...this.fx }; this.spin = 0; this.eyeT = 0; this.eyeTo = [0, 0, 0, 0];
     // الصغار: نسخ ثابتة من المجسم نفسه
-    let body; this.model.traverse(o => { if (o.isSkinnedMesh) body = o; }); this.skin = body.skeleton;
+    let body; this.model.traverse(o => { if (o.isSkinnedMesh) body = o; });
     const m = body.material.clone(); m.color.set('#ffd9b0'); this.young = Array.from({ length: 7 }, () => { const b = new THREE.Mesh(body.geometry, m); b.visible = false; b.castShadow = true; this.model.add(b); return b; });
   }
 
@@ -29,12 +29,6 @@ export default class Seahorse extends Animal {
     };
   }
 
-  // at: موضع النقطة على المجسم نفسه، فتتبع الرأس حين يلتفت
-  spotWorld(id, out = V()) {
-    const s = this.spots[id], b = this.bone(s.bone); if (!s.at) return super.spotWorld(id, out);
-    const k = this.skin.bones.indexOf(b); out.set(...s.at); if (this.flip[id]) out.x *= -1;
-    return out.applyMatrix4(this.skin.boneInverses[k]).applyMatrix4(b.matrixWorld);
-  }
   react() { this.spin = 1; }
 
   story(id, k, t) {
