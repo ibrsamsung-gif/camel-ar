@@ -129,15 +129,15 @@ let heard = '', still = 0; function hum(dt) {
   const near = Math.round(s), k = s.toFixed(1); still = Math.abs(s - near) < .05 ? still + dt : 0; if (k === heard && !(still > .5 && still - dt <= .5)) return; heard = k;
   ambient.mix(Object.fromEntries(SECTIONS.map((c, i) => [c.id, still > .5 && i === near ? 1 : Math.max(0, .6 - Math.abs(i - s))])));
 }
-function step(dt) {
+function step(dt, real = dt) {
   time += dt; if (leaving) leaving = Math.min(1, leaving + dt / .6);
   if (tween) { tween.t += dt / tween.d; const k = Math.min(1, tween.t), e = k < .5 ? 4 * k * k * k : 1 - (2 - 2 * k) ** 3 / 2; s = lerp(tween.from, tween.to, e); if (k >= 1) { s = tween.to; tween = null; rest = 0; } }
   else if (wait != null && worlds[wait]) go(wait);
-  else stroll(dt);
+  else stroll(real);
   if (!drag || drag.axis !== 'x') for (let i = 0; i < N; i++) { yaw[i] += spinV[i] * dt; spinV[i] = damp(spinV[i], 0, 3, dt); }
   if (wait == null) show(Math.round(s)); hum(dt); scale(); draw(dt);
 }
-let last = 0; function tick(t) { const dt = Math.min(.05, (t - last) / 1000 || .016); last = t; step(dt); }
+let last = 0; function tick(t) { const real = Math.min(1.5, (t - last) / 1000 || .016); last = t; step(Math.min(.05, real), real); }   // الثواني الأربع حقيقية حتى على جهاز بطيء
 
 async function start() {
   // ‎./#animals‎: الرجوع من قسم يفتح الصفحة عند محطته
