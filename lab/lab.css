@@ -36,3 +36,5 @@ body.quiz #marks{display:none}
 #names[aria-pressed=false]{color:#fff3dfa6}
 body[data-mode=home] #qr{bottom:auto;top:calc(16px + var(--t))}body.quiz #qr{display:none}
 @media(min-width:800px){h1{white-space:nowrap;font-size:58px}}
+/* اسم القسم طويل، فنصغّره على الهاتف ليبقى زر الصوت بعيدًا عنه */
+@media(max-width:799px){body{--h1:9.4vw}}

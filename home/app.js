@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { makeSpace } from './space.js?v=1';
 import { QR } from '../share/qr.js?v=19';
+import { ambient } from '../share/ambient.js?v=1';
 
 // لإضافة قسم: سطر هنا وفي share/nav.js، وعالمه في BUILD، وصورته في home/img. soon: true يعرضه «قريبًا». m: الحجم الحقيقي بالمتر، وترتيب الأقسام من الأكبر إلى الأصغر
 const SECTIONS = [
@@ -45,11 +46,11 @@ function stopTour() { tour = 0; }
 function go(i, sec) {
   i = clamp(i, 0, N - 1); wait = null;
   if (renderer && !worlds[i]) { wait = i; show(i); $('enter').classList.toggle('load', true); return; }
-  $('enter').classList.remove('load'); if (!renderer) { s = i; show(i); scale(); return; }
+  $('enter').classList.remove('load'); if (!renderer) { s = i; show(i); ambient.mix({ [SECTIONS[i].id]: 1 }); scale(); return; }
   const n = Math.abs(i - s); if (n < .001) { show(i); return; }
   tween = { from: s, to: i, t: 0, d: calm ? .35 : sec || .9 + 1.0 * n };
 }
-function enter() { const c = SECTIONS[shown]; if (c.soon || leaving) return; if (!renderer || calm) { location.href = c.href; return; } leaving = .001; document.body.style.setProperty('--next', c.bg); document.body.classList.add('leave'); setTimeout(() => { location.href = c.href; }, 620); }
+function enter() { const c = SECTIONS[shown]; if (c.soon || leaving) return; if (!renderer || calm) { location.href = c.href; return; } leaving = .001; ambient.leave(); document.body.style.setProperty('--next', c.bg); document.body.classList.add('leave'); setTimeout(() => { location.href = c.href; }, 620); }
 $('enter').onclick = e => { e.preventDefault(); stopTour(); enter(); };
 addEventListener('pageshow', e => { if (e.persisted) { leaving = 0; document.body.classList.remove('leave'); } });
 const qr = new QR({ link: '', title: 'الموسوعة العلمية التفاعلية' }), asking = () => !!document.querySelector('dialog[open]'); document.querySelector('main').append(qr.el); qr.el.addEventListener('click', stopTour);
@@ -105,13 +106,18 @@ function draw(dt) {
     if (k < 1) { const u = veil.m.uniforms, asp = innerWidth / innerHeight; u.asp.value = asp; u.c.value.set(stage.x / innerWidth, 1 - stage.y / innerHeight); u.r.value = k * (Math.hypot(Math.min(asp, 1), 1 / Math.max(asp, 1)) * .75 + .34); renderer.autoClear = false; renderer.render(veil.sc, veil.cam); renderer.autoClear = true; }
   }
 }
+// صوت القسم الذي نقف عنده، ويمتزج بصوت جاره أثناء الغوص
+let heard = '', still = 0; function hum(dt) {
+  const near = Math.round(s), k = s.toFixed(1); still = Math.abs(s - near) < .05 ? still + dt : 0; if (k === heard && !(still > .5 && still - dt <= .5)) return; heard = k;
+  ambient.mix(Object.fromEntries(SECTIONS.map((c, i) => [c.id, still > .5 && i === near ? 1 : Math.max(0, .6 - Math.abs(i - s))])));
+}
 function step(dt) {
   time += dt; if (leaving) leaving = Math.min(1, leaving + dt / .6);
   if (tween) { tween.t += dt / tween.d; const k = Math.min(1, tween.t), e = k < .5 ? 4 * k * k * k : 1 - (2 - 2 * k) ** 3 / 2; s = lerp(tween.from, tween.to, e); if (k >= 1) { s = tween.to; tween = null; rest = 0; } }
   else if (wait != null && worlds[wait]) go(wait);
   else if (tour && document.visibilityState === 'visible') { rest += dt; if (rest > 5.2) { const n = tour < N ? tour : 0; if (worlds[n]) { go(n, n ? 2.6 : 4.2); tour = n ? tour + 1 : 0; } } }
   if (!drag || drag.axis !== 'x') for (let i = 0; i < N; i++) { yaw[i] += spinV[i] * dt; spinV[i] = damp(spinV[i], 0, 3, dt); }
-  if (wait == null) show(Math.round(s)); scale(); draw(dt);
+  if (wait == null) show(Math.round(s)); hum(dt); scale(); draw(dt);
 }
 // جهاز بطيء: نخفض الدقة بدل أن تتقطع الحركة
 let last = 0, slow = 0; function tick(t) { const dt = Math.min(.05, (t - last) / 1000 || .016); if (t - last > 34 && t - last < 400) slow++; else slow = Math.max(0, slow - 1); last = t; if (slow > 40 && renderer.getPixelRatio() > 1) { slow = 0; renderer.setPixelRatio(Math.max(1, renderer.getPixelRatio() - .4)); layout(); } step(dt); }

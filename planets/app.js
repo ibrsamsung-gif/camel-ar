@@ -1,9 +1,9 @@
 import * as THREE from 'three';
-import { Space, SCALES, metres } from './space.js?v=6';
-import { BODIES, IDS, PLANETS, FACTS } from './data.js?v=6';
-import { Trio } from './trio.js?v=6';
-import { Sound } from './sound.js?v=6';
-import { TEXT, LEN } from './text.js?v=6';
+import { Space, SCALES, metres } from './space.js?v=7';
+import { BODIES, IDS, PLANETS, FACTS } from './data.js?v=7';
+import { Trio } from './trio.js?v=7';
+import { Sound } from './sound.js?v=7';
+import { TEXT, LEN } from './text.js?v=7';
 import { Photo, compose, renderOver } from '../photo.js?v=5';
 import { QR } from '../share/qr.js';
 import * as slam from '../slam.js?v=5';
@@ -270,7 +270,7 @@ function leaveAR() {
   photo.close(); shot = null; carry = settle = home = null; quiet(); lastTold = null; caption(''); endQuiz(); space.setFocus(null); held = null;
   stream?.getTracks().forEach(t => t.stop()); stream = null; $('cam').hidden = true; $('cam').srcObject = null;
   if (track) { track.stop(); track = null; $('feed').hidden = true; renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setAnimationLoop(tick); }
-  lost = false; placed = true; showAll(true); camera.fov = 45; space.setScale('hall'); setMode('studio'); resize(); setView(view, false);
+  lost = false; document.body.removeAttribute('data-hush'); placed = true; showAll(true); camera.fov = 45; space.setScale('hall'); setMode('studio'); resize(); setView(view, false);
 }
 function toHome() { quiet(); lastTold = null; endQuiz(); if (space.focus) release(false); setMode('home'); note(''); setView('orbits', false); guide(''); Object.assign(orbitTo, homeCam()); $('chip').hidden = true; }
 const homeCam = () => tall() ? { yaw: orbit.yaw, pitch: .46, dist: 3.5, tx: 0, ty: .02, tz: 0 } : { yaw: orbit.yaw, pitch: .3, dist: 2.7, tx: 0, ty: -.05, tz: 0 };
@@ -301,10 +301,10 @@ function xrFrame(frame, dt) {
 // فقدان التتبع: نخفي المشهد ونوقف الشرح حتى يعرف الهاتف مكانه، فلا تنجرف الكواكب في الغرفة
 let solid = 0;
 function track3(ok, dt) {
-  if (ok) { lostT = 0; solid = Math.min(1, solid + dt); if (lost) { lost = false; showAll(true); sound.nudge(); navigator.vibrate?.(20); guide(carry ? '' : 'عاد التتبع. إن تغيّر المكان فافتح «أدوات»', 4000); if (carry) carry.said = null; } return; }
+  if (ok) { lostT = 0; solid = Math.min(1, solid + dt); if (lost) { lost = false; document.body.removeAttribute('data-hush'); showAll(true); sound.nudge(); navigator.vibrate?.(20); guide(carry ? '' : 'عاد التتبع. إن تغيّر المكان فافتح «أدوات»', 4000); if (carry) carry.said = null; } return; }
   if (!placed) { if ((lostT += dt) > 2.5) guide('حرّك هاتفك ببطء يمينًا ويسارًا، ووجّهه إلى مكان مضيء فيه تفاصيل'); return; }
   if (solid < 1 || lost || (lostT += dt) < .8) return;      // لا نحكم بفقدان التتبع قبل أن يعمل ثانية كاملة
-  lost = true; showAll(false); sound.el.pause(); guide('فقد الهاتف مكانه. وجّهه ببطء إلى المكان الذي بدأت منه'); navigator.vibrate?.([30, 60, 30]);
+  lost = true; document.body.setAttribute('data-hush', ''); showAll(false); sound.el.pause(); guide('فقد الهاتف مكانه. وجّهه ببطء إلى المكان الذي بدأت منه'); navigator.vibrate?.([30, 60, 30]);
 }
 let still = 0;
 async function startSlam() {
@@ -359,7 +359,10 @@ $('go').onclick = async () => {
 };
 for (const l of ['kids', 'school']) $(l).onclick = () => { explore(l); direct(); };
 $('close').onclick = () => { if (quiz) { endQuiz(); if (space.focus) release(false); quiet(); chip(); dockFor(); } else if (space.focus) release(); else if (session) session.end(); else if (mode === 'studio' && view === 'trio') { lab.task = null; setView('orbits', false); quiet(); dockFor(); } else if (mode === 'studio') toHome(); else leaveAR(); };
-$('mute').onclick = e => { const m = !sound.muted; sound.mute(m); e.currentTarget.setAttribute('aria-pressed', m); e.currentTarget.lastElementChild.textContent = m ? 'مكتوم' : 'الصوت'; };
+// كتم واحد للراوي والخلفية، من هنا أو من زر شاشة البداية
+const muteTo = m => { sound.mute(m); $('mute').setAttribute('aria-pressed', m); $('mute').lastElementChild.textContent = m ? 'مكتوم' : 'الصوت'; };
+$('mute').onclick = () => dispatchEvent(new CustomEvent('sound-mute', { detail: { on: !sound.muted } }));
+addEventListener('sound-mute', e => muteTo(!!e.detail?.on)); muteTo(sound.muted);
 $('again').onclick = $('unlock').onclick = () => { sound.start(); if (lastTold) tell(lastTold); };
 document.addEventListener('visibilitychange', () => { if (document.hidden) sound.el.pause(); else sound.nudge(); });
 for (const b of document.querySelectorAll('[data-view]')) b.onclick = () => { setView(b.id); dockFor(); };
@@ -440,5 +443,5 @@ try {
   await Promise.all([document.fonts.load('600 44px Alexandria', 'الأرض 2'), document.fonts.load('700 40px Ruqaa', 'زحل')]).catch(() => {});
   await space.load(k => { $('load').firstElementChild.style.transform = `scaleX(${k})`; }); lab.face(space.t.moon.image); ready = placed = true; setMode('home');
   $('load').hidden = true; $('levels').hidden = false;
-} catch (e) { console.error(e); (await import('./flat.js?v=6')).start('load'); }
+} catch (e) { console.error(e); (await import('./flat.js?v=7')).start('load'); }
 if (new URLSearchParams(location.search).has('test')) window.app = { THREE, space, renderer, camera, step, tick, bring, release, setView, tap, orbit, orbitTo, first, firstTo, photo, sound, lab, explore, lift, drop, drag, shift, zoom, track3, get lost() { return lost; }, get fit() { return fit; }, get carry() { return carry; }, get mode() { return mode; }, get view() { return view; }, get quiz() { return quiz; }, get playing() { return playing; } };

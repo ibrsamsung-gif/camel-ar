@@ -1,7 +1,13 @@
 // الراوي: عنصر <audio> واحد لأن iOS يكتم Web Audio على الوضع الصامت. والمؤثرات: نغمات مولّدة هنا، بلا ملفات.
 const SILENCE = 'data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQIAAAAAAA==';
 export class Sound {
-  constructor() { this.muted = false; this.url = {}; this.token = null; this.el = new Audio(); this.el.preload = 'auto'; this.el.setAttribute('playsinline', ''); }
+  constructor() {
+    this.muted = false; try { this.muted = localStorage.getItem('muted') === '1'; } catch {}
+    this.url = {}; this.token = null; this.el = new Audio(); this.el.preload = 'auto'; this.el.setAttribute('playsinline', '');
+    // تخفت الخلفية (share/ambient.js) ما دام الراوي يتكلم
+    const focus = level => dispatchEvent(new CustomEvent('sound-focus', { detail: { level } }));
+    this.el.addEventListener('playing', () => { if (this.token) focus(2); }); for (const e of ['pause', 'ended']) this.el.addEventListener(e, () => focus(0));
+  }
   // dir: مجلد المقاطع، مثل chemistry/audio/water/kids
   load(dir, clips, v) {
     this.dir = dir; this.v = v;

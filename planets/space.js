@@ -1,8 +1,8 @@
 // الكواكب والشمس والنجوم: البيانات والأسطح والمدارات. كل الأطوال بالمتر.
 import * as THREE from 'three';
 import { label } from '../world.js?v=5';
-import { TRIO, EDGES } from './trio.js?v=6';
-import { BODIES, IDS, PLANETS } from './data.js?v=6';
+import { TRIO, EDGES } from './trio.js?v=7';
+import { BODIES, IDS, PLANETS } from './data.js?v=7';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), TAU = Math.PI * 2;
 // مقاس المكان. au: كم مترًا يساوي بُعد الأرض عن الشمس في عرض المسافات، q: حجم الأجسام فيه، size وsizes: حجم عرضي المدارات والأحجام

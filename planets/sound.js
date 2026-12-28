@@ -2,10 +2,16 @@
 const path = f => `planets/audio/${f}.mp3`;
 const SILENCE = 'data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQIAAAAAAA==';
 export class Sound {
-  constructor() { this.muted = false; this.url = {}; this.token = null; this.el = new Audio(); this.el.preload = 'auto'; this.el.setAttribute('playsinline', ''); }
+  constructor() {
+    this.muted = false; try { this.muted = localStorage.getItem('muted') === '1'; } catch {}
+    this.url = {}; this.token = null; this.el = new Audio(); this.el.preload = 'auto'; this.el.setAttribute('playsinline', '');
+    // تخفت الخلفية (share/ambient.js) ما دام الراوي يتكلم
+    const focus = level => dispatchEvent(new CustomEvent('sound-focus', { detail: { level } }));
+    this.el.addEventListener('playing', () => { if (this.token) focus(2); }); for (const e of ['pause', 'ended']) this.el.addEventListener(e, () => focus(0));
+  }
   load(level, clips) {
     this.level = level;
-    for (const f of clips) { const k = `${level}/${f}`; if (this.url[k] === undefined) { this.url[k] = ''; fetch(path(k) + '?v=6').then(r => r.ok ? r.blob() : Promise.reject(r.status)).then(b => { this.url[k] = URL.createObjectURL(new Blob([b], { type: 'audio/mpeg' })); }).catch(e => console.warn('audio', k, e)); } }
+    for (const f of clips) { const k = `${level}/${f}`; if (this.url[k] === undefined) { this.url[k] = ''; fetch(path(k) + '?v=7').then(r => r.ok ? r.blob() : Promise.reject(r.status)).then(b => { this.url[k] = URL.createObjectURL(new Blob([b], { type: 'audio/mpeg' })); }).catch(e => console.warn('audio', k, e)); } }
   }
   start() {                                                 // يُستدعى من لمسة المستخدم
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}

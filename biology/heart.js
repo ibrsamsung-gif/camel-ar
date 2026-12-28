@@ -1,7 +1,7 @@
 // القلب: مجسم منحوت بالحساب (tools/lab/heart/sculpt.py)، ينقبض بالمظلِّل، وتتحرك صماماته ودمه مع النبضة نفسها.
 // الوحدة داخل inner سنتيمتر، فالحجم 1 في الغرفة هو الحجم الحقيقي. يسار القلب على يمين المشاهد.
 import * as THREE from 'three';
-import { V, damp, clamp, lerp, ease, random, bubble } from '../lab/stage.js?v=5';
+import { V, damp, clamp, lerp, ease, random, bubble } from '../lab/stage.js?v=6';
 
 const at = a => V(...a), BLUE = new THREE.Color(.16, .22, .68), RED = new THREE.Color(.78, .035, .03);
 // حركة العضلة: البطينان يضيقان ويلتفّان وتنزل قاعدتهما، والأذينان ينقبضان قبلهما، والشرايين تتسع
@@ -12,7 +12,7 @@ const MOVE = `uniform float cV,cA,cP;uniform vec3 axA,axB;attribute vec4 w;varyi
   q+=n*cP*.05*clamp(1.-w.x-w.y,0.,1.)*(1.-2.*w.z);return q;}`;
 
 export async function load(lab) {
-  const [buf, info] = await Promise.all([fetch('biology/heart.bin?v=5').then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }), fetch('biology/heart.json?v=5').then(r => r.json())]);
+  const [buf, info] = await Promise.all([fetch('biology/heart.bin?v=6').then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }), fetch('biology/heart.json?v=6').then(r => r.json())]);
   return new Heart(lab, buf, info);
 }
 
@@ -106,7 +106,7 @@ class Heart {
 
   /* ---------- ما يطلبه المحرّك ---------- */
   setView(v, idle) {
-    this.view = v; this.openTo = v === 'open' ? 1 : 0; this.audible = !idle; this.said = false; if (idle) { this.bpm = this.slide = 75; this.radius = .088; return ''; } this.radius = v === 'open' ? .076 : .086; if (v === 'pulse') { this.taps = []; this.mine = 0; } else this.bpm = this.slide; return { beat: 'intro', open: 'open', pulse: 'pulse' }[v];
+    this.view = v; this.openTo = v === 'open' ? 1 : 0; this.audible = !idle; document.body.toggleAttribute('data-hush', !idle); this.said = false; if (idle) { this.bpm = this.slide = 75; this.radius = .088; return ''; } this.radius = v === 'open' ? .076 : .086; if (v === 'pulse') { this.taps = []; this.mine = 0; } else this.bpm = this.slide; return { beat: 'intro', open: 'open', pulse: 'pulse' }[v];
   }
   guide(v, level, ar) { return v === 'pulse' ? 'ضع إصبعيك على معصمك أو رقبتك، والمس الشاشة مع كل نبضة' : v === 'beat' ? (ar ? 'هذا حجمه الحقيقي. باعد بإصبعيك لتكبّره' : 'حرّك شريط النبض') : ''; }
   placed(v) { return { beat: 'intro', open: 'open', pulse: 'pulse' }[v]; }

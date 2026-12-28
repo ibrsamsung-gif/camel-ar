@@ -1,0 +1,9 @@
+/* زر الصوت في الصفحة الرئيسية وشاشات البداية، تحت زر الرمز */
+#hush-all{position:fixed;z-index:3;left:12px;top:calc(62px + var(--t));width:44px;height:44px;display:none;place-items:center;padding:0;border:0;border-radius:14px;background:#2b1420b3;color:var(--cream);cursor:pointer}
+#hush-all svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#hush-all .off,#hush-all[aria-pressed=true] .on{display:none}#hush-all[aria-pressed=true] .off{display:inline}#hush-all[aria-pressed=true]{background:var(--red)}
+body:not([data-mode]) #hush-all,body:is([data-mode=home],[data-mode=flat]) #hush-all{display:grid}
+@media(min-width:800px){body:not([data-mode]) #hush-all{left:174px;top:auto;bottom:24px}
+body #site #hush-all{position:static;flex:none;width:40px;height:auto;min-height:0;border-radius:11px}#site #hush-all:not([aria-pressed=true]){background:none}}
+@media(hover:hover){#hush-all:not([aria-pressed=true]):hover{background:#5a2f3c}}
+/* الهاتف: زر الصوت داخل التجربة أيقونة بلا كلمة، ليبقى للعنوان مكانه بعد إضافة البيت */
+@media(max-width:479px){#mute{width:46px;justify-content:center}#mute span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}

@@ -11,8 +11,8 @@
 //   grab(ray) / drag(p) / drop()       اختياري: إمساك قطعة بالإصبع
 //   update(dt, t), focus(id), onSlide(v), tap(ray)
 import * as THREE from 'three';
-import { Stage, V, damp as D, clamp, wrap } from './stage.js?v=5';
-import { Sound } from './sound.js?v=5';
+import { Stage, V, damp as D, clamp, wrap } from './stage.js?v=6';
+import { Sound } from './sound.js?v=6';
 import { Photo, compose, renderOver } from '../photo.js?v=17';
 import { QR } from '../share/qr.js';
 import * as slam from '../slam.js?v=17';
@@ -283,7 +283,10 @@ export async function lab(cfg) {
   };
   for (const l of ['kids', 'school']) $(l).onclick = () => { if (!busy) explore(l); };
   $('close').onclick = () => { if (quiz) { endQuiz(); setFocus(null, false); quiet(); } else if (session) session.end(); else if (mode === 'studio') toHome(); else leaveAR(); };
-  $('mute').onclick = e => { const m = !sound.muted; sound.mute(m); e.currentTarget.setAttribute('aria-pressed', m); e.currentTarget.lastElementChild.textContent = m ? 'مكتوم' : 'الصوت'; };
+  // كتم واحد للراوي والخلفية، من هنا أو من زر شاشة البداية
+  const muteTo = m => { sound.mute(m); $('mute').setAttribute('aria-pressed', m); $('mute').lastElementChild.textContent = m ? 'مكتوم' : 'الصوت'; };
+  $('mute').onclick = () => dispatchEvent(new CustomEvent('sound-mute', { detail: { on: !sound.muted } }));
+  addEventListener('sound-mute', e => muteTo(!!e.detail?.on)); muteTo(sound.muted);
   $('again').onclick = $('unlock').onclick = () => { sound.start(); if (lastTold) tell(lastTold); };
   $('quiz').onclick = () => { setFocus(null, false); guide(''); quiz = { i: 0 }; chip(); ask(); };
   document.addEventListener('visibilitychange', () => { if (document.hidden) sound.el.pause(); else sound.nudge(); });
