@@ -1,0 +1,16 @@
+const {chromium,devices}=require('playwright-core');(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+const c=await b.newContext({viewport:{width:360,height:640},hasTouch:true,isMobile:true});const p=await c.newPage();p.on('pageerror',e=>console.log('ERR',e.message));
+await p.goto('http://127.0.0.1:8102/home/');await p.waitForFunction('window.app',null,{timeout:40000});await p.evaluate(()=>app.stop());await p.waitForFunction('[0,1,2,3].every(i=>app.worlds[i])',null,{timeout:60000});
+const at=()=>p.evaluate(()=>[document.querySelector('#name').textContent,document.querySelector('#size').textContent,document.querySelector('#enter').textContent,document.querySelector('#enter').className,document.querySelector('#enter').getAttribute('href')].join(' | '));
+const run=n=>p.evaluate(n=>{const r=app.renderer.render;app.renderer.render=()=>{};for(let i=0;i<n*20;i++)app.step(.05);app.renderer.render=r},n);
+const seen=[];for(let i=0;i<30;i++){await run(1);const a=(await at()).split(' | ')[0];if(seen.at(-1)!==a)seen.push(a)}console.log('tour',seen.join(' > '));
+await p.evaluate(()=>app.set(0));
+const drag=async(x0,y0,x1,y1)=>p.evaluate(([x0,y0,x1,y1])=>{const t=document.querySelector('#touch');t.setPointerCapture=()=>{};const f=(n,x,y)=>t.dispatchEvent(new PointerEvent(n,{pointerId:5,clientX:x,clientY:y,bubbles:true}));f('pointerdown',x0,y0);for(let i=1;i<=8;i++)f('pointermove',x0+(x1-x0)*i/8,y0+(y1-y0)*i/8);f('pointerup',x1,y1)},[x0,y0,x1,y1]);
+await drag(180,380,180,260);await run(4);console.log('up',await at());await drag(180,380,180,260);await run(4);console.log('up',await at());await drag(180,260,180,380);await run(4);console.log('down',await at());
+const y0=await p.evaluate(()=>app.yaw[1]);await drag(120,300,240,305);await run(1);console.log('yaw',y0,await p.evaluate(()=>app.yaw[1]));
+await p.locator('#cards button').nth(3).tap({timeout:20000});await run(5);console.log('card',await at());
+const over=await p.evaluate(()=>{const r=e=>document.querySelector(e).getBoundingClientRect();return [r('#ruler').bottom,r('#panel').top,r('#credit').bottom,innerHeight,r('#head').bottom,r('#ruler').top]});console.log('geom',over.map(Math.round).join(' '));
+await p.locator('.qr').tap({timeout:20000});await p.waitForTimeout(800);await p.evaluate(()=>app.step(.02));await p.screenshot({path:'/tmp/f_qr.jpg',type:'jpeg',timeout:60000});await p.evaluate(()=>document.querySelector('dialog').close());
+await p.locator('#cards button').nth(0).tap({timeout:20000});await run(5);await p.locator('#enter').tap({timeout:20000});await p.waitForURL('**/planets/',{timeout:15000,waitUntil:'commit'});console.log('entered',p.url());
+await b.close();
+const b2=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--disable-gpu','--disable-3d-apis']});const q=await b2.newPage({viewport:{width:390,height:844}});await q.goto('http://127.0.0.1:8102/home/');await q.waitForTimeout(1500);await q.locator('#cards button').nth(1).click();await q.waitForTimeout(700);await q.screenshot({path:'/tmp/f_no.jpg',type:'jpeg'});await b2.close()})().catch(e=>{console.log(e.message.slice(0,600));process.exit(1)})
