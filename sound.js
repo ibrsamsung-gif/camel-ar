@@ -1,6 +1,6 @@
 // الراوي: عنصر <audio> واحد، لأن iOS يكتم Web Audio حين يكون الهاتف على الصامت ولا يكتم هذا العنصر.
 // صوت الحيوان وخطواته: Web Audio، ليأتي من مكانه في الغرفة.
-const path = (id, f) => `animals/${id}/audio/${f}.mp3?v=11`;
+const path = (id, f) => `animals/${id}/audio/${f}.mp3?v=12`;
 const SILENCE = 'data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQIAAAAAAA==';
 
 export class Sound {
