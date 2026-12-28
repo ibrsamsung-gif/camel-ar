@@ -95,7 +95,7 @@ function onTold(n) {
 
 /* ---------- نقاط اللمس ---------- */
 const marks = new Marks(scene, () => ['top', 'go-home', 'chip', 'shot', 'dots', 'guide', 'unlock', 'cap', 'dock'].map(i => $(i)).filter(e => e && !e.hidden && e.offsetParent).map(e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }));
-const marksOn = () => placed && pet && !pet.goal && mode !== 'home' && !(mode === 'studio' && playing && SPOTS[playing.name]) && playing?.name !== 'win';
+const marksOn = () => placed && pet && !pet.goal && mode !== 'home' && !((mode === 'studio' || mode === 'xr') && playing && SPOTS[playing.name]) && playing?.name !== 'win';
 const pick = (x, y) => marks.pick(x, y);
 const ray = new THREE.Raycaster();
 function rayAt(px, py) { ray.setFromCamera(new THREE.Vector2(px / innerWidth * 2 - 1, 1 - py / innerHeight * 2), camera); return ray.ray; }
