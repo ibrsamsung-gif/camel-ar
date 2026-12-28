@@ -328,7 +328,7 @@ async function startSlam() {
       draw: () => mode === 'slam' && tick(performance.now()),
       lost: () => { leaveAR(); note('توقف تتبّع الحركة. ابدأ من جديد.'); },
     });
-    note(''); still = 0; session = null; renderer.setAnimationLoop(null); renderer.setPixelRatio(Math.min(devicePixelRatio, 1.6)); enterAR('slam'); sound.renew(); space.floor = 0; resize(); guide('حرّك هاتفك ببطء، ووجّهه إلى مساحة خالية أمامك');
+    note(''); still = 0; session = null; renderer.setAnimationLoop(null); renderer.setPixelRatio(Math.min(devicePixelRatio, 1.6)); enterAR('slam'); sound.renew(); met = false; space.floor = 0; resize(); guide('حرّك هاتفك ببطء، ووجّهه إلى مساحة خالية أمامك');
   } catch (e) {
     $('feed').hidden = true; console.error(e);
     if (e.name === 'NotAllowedError') note('لم يُسمح باستخدام الكاميرا. اسمح بها من إعدادات المتصفح، ثم أعد المحاولة.'); else { note(''); await startCamera(); }

@@ -1,7 +1,7 @@
 // نقاط اللمس: نقطة صغيرة على الجسم، وخط رفيع، والاسم خارج حدود الحيوان على الشاشة كي لا يحجبه
 import * as THREE from 'three';
-import { label } from './world.js?v=28';
-import { V } from './animal.js?v=28';
+import { label } from './world.js?v=29';
+import { V } from './animal.js?v=29';
 
 const { damp, clamp } = THREE.MathUtils;
 const PILL = 26, GAP = 9, TURNS = 24, STEP = 14, REACH = 420;   // كلها ببكسل الشاشة
@@ -96,7 +96,7 @@ export class Marks {
       pet.spotWorld(m.id, m.p); pet.root.worldToLocal(m.p);
       if (m.at && dt < .2) m.at.lerp(m.p, 1 - Math.exp(-5 * dt)); else m.at = m.p.clone();                     // لا ترتجف النقطة مع خفقة الجناح
       pet.root.localToWorld(m.p.copy(m.at));
-      const v = px(m.p.clone()); m.sx = v.x; m.sy = v.y; m.u = 2 * v.z / P.elements[5] / H;                    // m.u: طول البكسل الواحد عند هذا البعد
+      const v = px(m.p.clone()); m.sx = v.x; m.sy = v.y; (m.trail ||= []).push([m.sx, m.sy, m.age = (m.age || 0) + dt]); while (m.age - m.trail[0][2] > .35) m.trail.shift(); m.u = 2 * v.z / P.elements[5] / H;                    // m.u: طول البكسل الواحد عند هذا البعد
       const to = eye.clone().sub(m.p), face = s.top ? .86 - Math.cos(Math.atan2(eye.x - pet.root.position.x, eye.z - pet.root.position.z) - pet.root.rotation.y) : to.normalize().dot(pet.spotNormal(m.id));
       const far = s.near && !quiz && m.u * H > 3 * pet.ext;                                                    // تفاصيل الوجه تظهر عند الاقتراب
       const live = on && m.id !== busy && (quiz || !this.off) && !far && face > -.05 && v.z > 0 && v.x > 0 && v.x < W && v.y > 0 && v.y < H;
@@ -119,12 +119,13 @@ export class Marks {
   }
   // هل يمكن لمس هذه النقطة الآن؟ وبلا اسم: هل يمكن لمس أي نقطة؟
   seen(id) { const bars = this.blocks(); return Object.values(this.list).some(m => (!id || m.id === id) && m.a >= .4 && (m.tag.visible || !bars.some(b => overlap([m.sx - 6, m.sy - 6, m.sx + 6, m.sy + 6], b)))); }
+  // ونقبل موضعها في آخر ثلث ثانية، فالإصبع يصل بعد أن يحرّك الحيوان رأسه
   // اللمس: النقطة أو الاسم، بمساحة واسعة لإصبع الطفل
   pick(x, y) {
     let best = null, near = 1e9;
     for (const m of Object.values(this.list)) {
       if (m.a < .4) continue;
-      let d = Math.hypot(m.sx - x, m.sy - y) - (this.off || !m.tag.visible ? 56 : 40);
+      let d = Math.min(...m.trail.map(p => Math.hypot(p[0] - x, p[1] - y))) - (this.off || !m.tag.visible ? 56 : 40);
       if (m.tag.visible) d = Math.min(d, Math.hypot(Math.max(0, Math.abs(m.sx + m.x - x) - m.w / 2), Math.max(0, Math.abs(m.sy + m.y - y) - PILL / 2)) - 16);
       if (d < 0 && d < near) { near = d; best = m.id; }
     }

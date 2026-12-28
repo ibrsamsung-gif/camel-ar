@@ -1,5 +1,5 @@
 // الراوي في share/voice.js. والمؤثرات: نغمات مولّدة هنا، بلا ملفات.
-import { Voice } from '../share/voice.js?v=28';
+import { Voice } from '../share/voice.js?v=29';
 const path = f => `planets/audio/${f}.mp3`;
 export class Sound extends Voice {
   constructor() {

@@ -11,7 +11,7 @@ const SECTIONS = [
   { id: 'biology', name: 'موسوعة الأحياء التفاعلية', short: 'الأحياء', href: 'biology/', m: 2e-5, size: '0.02 ملم', what: 'خلية', lead: 'خلية لا تراها عينك، تكبر أمامك حتى ترى ما بداخلها.', bg: '#3b0f20' },
   { id: 'chemistry', name: 'موسوعة الكيمياء التفاعلية', short: 'الكيمياء', href: 'chemistry/', m: 2.8e-10, size: '0.28 نانومتر', what: 'جزيء ماء', lead: 'في كل قطرة ماء ما لا يُعدّ من هذا الجزيء. أمسك واحدًا وأدره.', bg: '#06282c' },
 ];
-const BUILD = [null, () => import('./desert.js?v=8').then(m => m.makeDesert(renderer)), () => import('./small.js?v=1').then(m => m.makeCell()), () => import('./small.js?v=1').then(m => m.makeMolecule(renderer))];
+const BUILD = [null, () => import('./desert.js?v=9').then(m => m.makeDesert(renderer)), () => import('./small.js?v=1').then(m => m.makeCell()), () => import('./small.js?v=1').then(m => m.makeMolecule(renderer))];
 
 const $ = id => document.getElementById(id), { clamp, damp, lerp, smoothstep } = THREE.MathUtils, N = SECTIONS.length, calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const TOP = 8, LOW = -10;                                   // طرفا المسطرة: قوى العشرة بالمتر

@@ -1,18 +1,18 @@
 import * as THREE from 'three';
-import { loadAnimal } from './animal.js?v=28';
-import { World } from './world.js?v=28';
-import { Marks } from './marks.js?v=28';
-import { Sound } from './sound.js?v=28';
-import { Photo, compose, renderOver } from './photo.js?v=28';
-import * as slam from './slam.js?v=28';
-import { QR } from './share/qr.js?v=28';
+import { loadAnimal } from './animal.js?v=29';
+import { World } from './world.js?v=29';
+import { Marks } from './marks.js?v=29';
+import { Sound } from './sound.js?v=29';
+import { Photo, compose, renderOver } from './photo.js?v=29';
+import * as slam from './slam.js?v=29';
+import { QR } from './share/qr.js?v=29';
 
 const $ = id => document.getElementById(id);
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
-const data = async f => { const r = await fetch(`animals/${f}?v=28`); if (!r.ok) throw new Error(f + ' ' + r.status); return r.json(); };
+const data = async f => { const r = await fetch(`animals/${f}?v=29`); if (!r.ok) throw new Error(f + ' ' + r.status); return r.json(); };
 const QUIZ = ['quiz', 'quiz2', 'quiz3'];                   // نصوص الأسئلة، وإجاباتها في quiz من ملف الحيوان
 
 const renderer = new THREE.WebGLRenderer({ canvas: $('view'), antialias: true, alpha: true, powerPreference: 'high-performance' });
@@ -113,7 +113,7 @@ function tap(px, py) {
     if (world.reticle.visible) { place(world.reticle.position, world.reticle.rotation.y); if (mode === 'slam') howTo(); }
     return;
   }
-  const id = pick(px, py);
+  const id = pick(px, py) || aimed; aimed = null;           // aimed: ما كان تحت الإصبع لحظة نزوله
   if (quiz && id) {
     if (id === cfg.quiz[quiz.i]) { quiz.i++; if (quiz.i < QUIZ.length) tell(QUIZ[quiz.i]); else { endQuiz(); react(); tell('win'); } }
     else tell('wrong');
@@ -138,12 +138,12 @@ function seek(dt) {
 const stopIfSpot = () => { if (playing && SPOTS[playing.name]) { sound.hush(); stopFx(); } };
 
 /* ---------- الإيماءات: إصبع يلفّ الحيوان، وإصبعان يحرّكانه على الأرض أو يلفّانه أو يغيّران حجمه ---------- */
-const pts = new Map(), SLIP = 14; let moved = 0, down = [0, 0], pinch = null, first = null, kind = {};
+const pts = new Map(), SLIP = 14; let moved = 0, down = [0, 0], aimed = null, pinch = null, first = null, kind = {};
 const T = $('touch');
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 const two = () => { const [a, b] = [...pts.values()], x = b[0] - a[0], y = b[1] - a[1]; return { d: Math.hypot(x, y), a: Math.atan2(y, x), x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2 }; };
 const startTwo = () => { pinch = first = pts.size === 2 ? two() : null; kind = { lock: !!pet && pet.sizeTo === 1 }; };   // الحجم الحقيقي لا يتغير بالأصابع، بل بالزر وحده
-T.addEventListener('pointerdown', e => { T.setPointerCapture?.(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); if (pts.size === 1) { moved = 0; down = [e.clientX, e.clientY]; } else { startTwo(); moved = 99; } });
+T.addEventListener('pointerdown', e => { T.setPointerCapture?.(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); if (pts.size === 1) { moved = 0; down = [e.clientX, e.clientY]; aimed = placed && pet ? pick(...down) : null; } else { startTwo(); moved = 99; } });
 T.addEventListener('pointermove', e => {
   const p = pts.get(e.pointerId); if (!p) return;
   const dx = e.clientX - p[0], dy = e.clientY - p[1]; pts.set(e.pointerId, [e.clientX, e.clientY]);
@@ -525,7 +525,7 @@ try {
   const cards = await Promise.all(list.map(async id => [id, await data(`${id}/animal.json`)]));
   for (const [id, c] of cards) {
     const b = document.createElement('button'), i = new Image(), s = document.createElement('span');
-    b.dataset.id = id; b.setAttribute('role', 'radio'); i.src = `animals/${id}/card.jpg?v=28`; i.alt = ''; s.textContent = c.short; b.append(i, s);
+    b.dataset.id = id; b.setAttribute('role', 'radio'); i.src = `animals/${id}/card.jpg?v=29`; i.alt = ''; s.textContent = c.short; b.append(i, s);
     b.onclick = () => { if (b.getAttribute('aria-checked') !== 'true') choose(id); }; $('pick').append(b);
   }
   const want = decodeURIComponent(location.hash.slice(1));
@@ -538,6 +538,6 @@ $('view').addEventListener('webglcontextlost', e => { e.preventDefault(); locati
 if (new URLSearchParams(location.search).has('log')) {
   const p = document.createElement('pre'); p.dir = 'ltr'; p.style.cssText = 'position:fixed;left:8px;top:35%;z-index:9;margin:0;padding:6px 8px;font:11px/1.5 monospace;color:#fff;background:#000a;pointer-events:none'; $('ui').append(p);
   let hit = '-'; const was = marks.pick.bind(marks); marks.pick = (x, y) => { const r = was(x, y); hit = r ?? 'none'; return r; };
-  setInterval(() => { p.textContent = `v28 ${mode} ok:${still} lost:${lostT.toFixed(1)}${frozen ? ' FROZEN' : ''}${gaveUp ? ' GAVEUP' : ''}\nctx:${sound.ctx?.state} el:${sound.el.paused ? 'paused' : 'playing'} ${sound.time.toFixed(1)}s ${sound.alt ? 'ALT' : ''} ${sound.el.error?.code ?? ''}\nsay:${playing?.name ?? '-'} ${document.body.dataset.voice} quiz:${quiz ? quiz.i : '-'}\ntouch:${hit} moved:${moved.toFixed(0)} mute:${sound.muted}`; }, 250);
+  setInterval(() => { p.textContent = `v29 ${mode} ok:${still} lost:${lostT.toFixed(1)}${frozen ? ' FROZEN' : ''}${gaveUp ? ' GAVEUP' : ''}\nctx:${sound.ctx?.state} el:${sound.el.paused ? 'paused' : 'playing'} ${sound.time.toFixed(1)}s ${sound.alt ? 'ALT' : ''} ${sound.el.error?.code ?? ''}\nsay:${playing?.name ?? '-'} ${document.body.dataset.voice} quiz:${quiz ? quiz.i : '-'}\ntouch:${hit} moved:${moved.toFixed(0)} mute:${sound.muted}`; }, 250);
 }
 if (new URLSearchParams(location.search).has('test')) window.app = { renderOver, photo, THREE, tick, renderer, camera, world, orbit, orbitTo, step, tell, tap, setMode, place, look, bringBack, choose, explore, sound, get pet() { return pet; }, marks, get cfg() { return cfg; }, get mode() { return mode; }, get frozen() { return frozen; }, get due() { return due; }, watch, react, get playing() { return playing; }, get quiz() { return quiz; } };

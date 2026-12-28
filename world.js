@@ -1,6 +1,6 @@
 // المشهد: صحراء الغروب للعرض ثلاثي الأبعاد، والإضاءة والظل وأدوات القياس لكل الأوضاع
 import * as THREE from 'three';
-import { Habitat, height, TIME, CLEAR } from './habitat.js?v=28';
+import { Habitat, height, TIME, CLEAR } from './habitat.js?v=29';
 
 const NOISE = `
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
