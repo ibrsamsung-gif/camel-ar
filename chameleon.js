@@ -1,6 +1,6 @@
 // الحرباء: عينان مستقلتان، ولسان يصيد ذبابة، ولون يتغيّر، وأقدام ثابتة على الغصن. كل حركتها محسوبة هنا، لأن المجسم الأصلي ثابت
 import * as THREE from 'three';
-import { Animal, V } from './animal.js?v=14';
+import { Animal, V } from './animal.js?v=15';
 
 const { clamp, damp, smoothstep } = THREE.MathUtils, UP = V(0, 1, 0), Q = () => new THREE.Quaternion();
 const LEGS = [['arm_L', 'fore_L', 'hand_L'], ['arm_R', 'fore_R', 'hand_R'], ['thigh_L', 'shin_L', 'foot_L'], ['thigh_R', 'shin_R', 'foot_R']];
