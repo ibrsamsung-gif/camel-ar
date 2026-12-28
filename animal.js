@@ -25,7 +25,7 @@ export async function loadAnimal(id, cfg, onProgress = () => {}) {
   let gltf;
   try { gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(bytes, ''); } finally { self.createImageBitmap = cib; }
   // driver: ملف اختياري لحيوان يحتاج إلى حركات خاصة. من دونه تكفي البيانات
-  const Kind = cfg.driver ? (await import(`./${cfg.driver}?v=27`)).default : Animal;
+  const Kind = cfg.driver ? (await import(`./${cfg.driver}?v=28`)).default : Animal;
   return new Kind(gltf, cfg, id);
 }
 
@@ -45,7 +45,6 @@ export class Animal {
       if (o.isMesh) {
         o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false;
         if (!o.material.userData.patched) { o.material.userData.patched = true; this.patch(o.material); }
-        if (o.material.alphaTest && (o.geometry.index?.count || 0) > 60000) this.comb(o);
         for (const t of ['map', 'normalMap', 'roughnessMap']) if (o.material[t]) o.material[t].anisotropy = 8;
       }
     });
@@ -56,24 +55,6 @@ export class Animal {
   }
   boneName(n) { return n; }
 
-  // الفرو أثقل ما في المشهد. نرتّب خصله ترتيبًا مبعثرًا، فيكون أي جزء من أول القائمة موزعًا على الجسم كله:
-  // الظل يكتفي بثلثها، والأجهزة البطيئة ترسم أغلبها
-  comb(o) {
-    const g = o.geometry, ix = g.index.array, n = ix.length, up = new Uint32Array(g.attributes.position.count).map((_, i) => i);
-    const top = i => { while (up[i] !== i) i = up[i] = up[up[i]]; return i; };
-    for (let i = 0; i < n; i += 3) { const a = top(ix[i]); up[top(ix[i + 1])] = a; up[top(ix[i + 2])] = a; }
-    const B = 20, bin = new Uint8Array(n / 3), size = new Uint32Array(B + 1);
-    for (let t = 0; t < bin.length; t++) size[(bin[t] = (Math.imul(top(ix[t * 3]), 2654435761) >>> 16) % B) + 1]++;
-    for (let i = 0; i < B; i++) size[i + 1] += size[i];
-    const out = new ix.constructor(n), ends = size.slice(1);
-    for (let t = 0; t < bin.length; t++) { const k = 3 * size[bin[t]]++; out[k] = ix[t * 3]; out[k + 1] = ix[t * 3 + 1]; out[k + 2] = ix[t * 3 + 2]; }
-    g.setIndex(new THREE.BufferAttribute(out, 1));
-    const cut = k => ends[Math.max(0, Math.round(k * B) - 1)] * 3;
-    o.onBeforeShadow = () => { g.drawRange.count = cut(.35); }; o.onAfterShadow = () => { g.drawRange.count = cut(this.fur); };
-    (this.coats ??= []).push(() => { g.drawRange.count = cut(this.fur); }); this.fur = 1;
-  }
-  // k: نصيب الفرو المرسوم، من 0 إلى 1
-  thin(k) { this.fur = k; this.coats?.forEach(f => f()); }
   bone(n) { return this.bones[n] || this.bones[clean(n)]; }
   bindAt(bone, off = [0, 0, 0]) { return this.bind[clean(bone)].clone().add(V(...off)); }
 

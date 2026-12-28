@@ -19,7 +19,7 @@ export class Voice {
   // نستدعي renew() بعد فتح الكاميرا وبعد إغلاقها، فتُبنى المخارج من جديد مع أول لمسة، ويكمل الراوي من موضعه.
   renew() { this.stale = true; dispatchEvent(new CustomEvent('sound-renew')); }
   rebuild() {
-    this.stale = false; const t = this.time, src = this.speaking ? this.src : null;
+    this.stale = false; const t = this.time, src = this.token && !this.ended ? this.src : null;
     try { if (navigator.audioSession) { navigator.audioSession.type = 'auto'; navigator.audioSession.type = 'playback'; } } catch {}
     const old = this.el, ctx = this.ctx; if (this.alt?.node) this.alt.node.onended = null; this.alt = null; this.make(); old.pause(); old.removeAttribute('src'); old.load();
     if (ctx) { this.ctx = null; ctx.close().catch(() => {}); }
@@ -33,9 +33,9 @@ export class Voice {
   }
   // يعيد 'on' إن بدأ الصوت فعلًا، و'blocked' إن تعذّر بكل الطرق، وnull إن حلّ محله مقطع آخر
   async speak(src) {
-    this.hush(); const token = this.token = {}; this.src = src; this.el.src = src; this.el.muted = this.muted;
+    this.hush(); const token = this.token = {}, el = this.el; this.src = src; this.el.src = src; this.el.muted = this.muted;
     const r = await Promise.race([this.el.play().then(() => 'on', e => e.name), after(2000).then(() => this.el.readyState > 2 ? 'hang' : after(5000, 'hang'))]);   // جاهز ولم يبدأ: علق. لم يصل بعد: ننتظر الشبكة
-    if (token !== this.token) return null; if (r === 'on') return r;
+    if (token !== this.token) return null; if (r === 'on' || el !== this.el) return 'on';   // بُني المخرج من جديد أثناء البدء: rebuild يكمل
     console.warn('say', src, r); return this.rescue(0) ? 'on' : 'blocked';
   }
   // يكمل المقطع عبر Web Audio من الثانية t. يعيد false إن لم يكن ذلك ممكنًا، أو جُرّب ولم ينفع
