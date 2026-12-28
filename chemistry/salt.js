@@ -1,7 +1,7 @@
 // ملح الطعام: ينقل الطالب إلكترونًا من الصوديوم إلى الكلور، فيتجاذب الأيونان وتنمو البلورة، ثم يذوب الملح في الماء.
 // المقياس: كل نانومتر = متر. المسافة بين أيونين متجاورين 0.282 نانومتر، وأنصاف الأقطار Na⁺ 0.102 وCl⁻ 0.181.
 import * as THREE from 'three';
-import { V, damp, clamp, lerp, ease, random, letter, glowMap, bubble } from '../lab/stage.js?v=4';
+import { V, damp, clamp, lerp, ease, random, letter, glowMap, bubble } from '../lab/stage.js?v=5';
 
 const A = .282, NA = 0x9a63d8, CL = 0x58c24f, GOLD = 0xffc04a, RED = 0xd42a1f, WHITE = 0xf4f1ea, rNa = .102, rCl = .181;
 const HALF = 104.5 / 2 * Math.PI / 180, SITE = [V(-Math.sin(HALF), Math.cos(HALF), 0), V(Math.sin(HALF), Math.cos(HALF), 0)].map(v => v.multiplyScalar(.0958));

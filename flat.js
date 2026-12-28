@@ -25,7 +25,7 @@ export async function start() {
   const mark = () => { for (const b of levels.children) b.setAttribute('aria-pressed', b.dataset.level === level); };
   const choose = async (next, play) => {
     const [c, t, f] = await Promise.all([get(`${next}/animal.json`), get(`${next}/text.json`), get(`${next}/flat.json`)]);
-    id = next; cfg = c; text = t; name.textContent = c.name; document.title = c.name; history.replaceState(null, '', location.search + '#' + id); qr?.set('#' + id, c.name);
+    id = next; cfg = c; text = t; name.textContent = c.name; document.title = c.name; history.replaceState(null, '', location.pathname + location.search + '#' + id); qr?.set('#' + id, c.name);
     pic.replaceChildren(make('img', { src: `animals/${id}/flat.jpg?v=19`, alt: c.name }));
     parts.replaceChildren(make('button', { textContent: 'تعرّف إليه' })); parts.firstChild.dataset.key = 'intro'; parts.firstChild.onclick = () => tell('intro');
     if (c.words?.size === 'حجمها') parts.firstChild.textContent = 'تعرّف إليها';

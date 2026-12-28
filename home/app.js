@@ -1,16 +1,16 @@
 // الصفحة الرئيسية: أربعة عوالم على مسطرة واحدة، من كوكب إلى جزيء. s موضعنا عليها: 0 الفلك، 1 الحيوانات، 2 الأحياء، 3 الكيمياء
 import * as THREE from 'three';
 import { makeSpace } from './space.js?v=1';
-import { QR } from '../share/qr.js?v=18';
+import { QR } from '../share/qr.js?v=19';
 
-// لإضافة قسم: سطر هنا، وعالمه في BUILD، وصورته في home/img. m: الحجم الحقيقي بالمتر، وترتيب الأقسام من الأكبر إلى الأصغر
+// لإضافة قسم: سطر هنا وفي share/nav.js، وعالمه في BUILD، وصورته في home/img. soon: true يعرضه «قريبًا». m: الحجم الحقيقي بالمتر، وترتيب الأقسام من الأكبر إلى الأصغر
 const SECTIONS = [
   { id: 'astro', name: 'موسوعة الفلك التفاعلية', short: 'الفلك', href: 'planets/', m: 12742000, size: '12,742 كم', what: 'الأرض', lead: 'كواكب أكبر من أن نحيط بها، تدور هنا بين يديك وفي غرفتك.', bg: '#0b060b' },
-  { id: 'animals', name: 'موسوعة الحيوانات التفاعلية', short: 'الحيوانات', href: './', m: 2.15, size: '2.15 م', what: 'الجمل', lead: 'حيوانات تتنفس وتلتفت إليك، وتقف في غرفتك بحجمها الحقيقي.', bg: '#3a1d2b', credit: 'مجسم الجمل: eb78، ‏CC BY 4.0' },
-  { id: 'biology', name: 'موسوعة الأحياء التفاعلية', short: 'الأحياء', href: 'biology/', m: 2e-5, size: '0.02 ملم', what: 'خلية', lead: 'خلية لا تراها عينك، تكبر أمامك حتى ترى ما بداخلها.', bg: '#3b0f20', check: true },
-  { id: 'chemistry', name: 'موسوعة الكيمياء التفاعلية', short: 'الكيمياء', href: 'chemistry/', m: 2.8e-10, size: '0.28 نانومتر', what: 'جزيء ماء', lead: 'في كل قطرة ماء ما لا يُعدّ من هذا الجزيء. أمسك واحدًا وأدره.', bg: '#06282c', check: true },
+  { id: 'animals', name: 'موسوعة الحيوانات التفاعلية', short: 'الحيوانات', href: 'animals/', m: 2.15, size: '2.15 م', what: 'الجمل', lead: 'حيوانات تتنفس وتلتفت إليك، وتقف في غرفتك بحجمها الحقيقي.', bg: '#3a1d2b', credit: 'مجسم الجمل: eb78، ‏CC BY 4.0' },
+  { id: 'biology', name: 'موسوعة الأحياء التفاعلية', short: 'الأحياء', href: 'biology/', m: 2e-5, size: '0.02 ملم', what: 'خلية', lead: 'خلية لا تراها عينك، تكبر أمامك حتى ترى ما بداخلها.', bg: '#3b0f20' },
+  { id: 'chemistry', name: 'موسوعة الكيمياء التفاعلية', short: 'الكيمياء', href: 'chemistry/', m: 2.8e-10, size: '0.28 نانومتر', what: 'جزيء ماء', lead: 'في كل قطرة ماء ما لا يُعدّ من هذا الجزيء. أمسك واحدًا وأدره.', bg: '#06282c' },
 ];
-const BUILD = [null, () => import('./desert.js?v=1').then(m => m.makeDesert(renderer)), () => import('./small.js?v=1').then(m => m.makeCell()), () => import('./small.js?v=1').then(m => m.makeMolecule(renderer))];
+const BUILD = [null, () => import('./desert.js?v=2').then(m => m.makeDesert(renderer)), () => import('./small.js?v=1').then(m => m.makeCell()), () => import('./small.js?v=1').then(m => m.makeMolecule(renderer))];
 
 const $ = id => document.getElementById(id), { clamp, damp, lerp, smoothstep } = THREE.MathUtils, N = SECTIONS.length, calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const TOP = 8, LOW = -10;                                   // طرفا المسطرة: قوى العشرة بالمتر
@@ -21,9 +21,8 @@ let s = 0, shown = -1, tween = null, wait = null, tour = calm ? 0 : 1, rest = 0,
 SECTIONS.forEach((c, i) => {
   const b = document.createElement('button'); b.innerHTML = `<img src="home/img/${c.id}.jpg?v=1" alt="" width="240" height="180"><span>${c.short}</span>`; b.setAttribute('aria-label', c.name);
   b.onclick = () => { stopTour(); if (i === shown && !tween && !c.soon) enter(); else go(i); }; $('cards').append(b); c.card = b;
-  if (c.check) { setSoon(c, true); fetch(c.href, { method: 'HEAD', cache: 'no-cache' }).then(r => r.ok && setSoon(c, false)).catch(() => {}); }
+  c.card.classList.toggle('soon', !!c.soon);
 });
-function setSoon(c, on) { c.soon = on; c.card.classList.toggle('soon', on); if (SECTIONS[shown] === c) { shown = -1; show(SECTIONS.indexOf(c)); } }
 function show(i) {
   if (i === shown) return; shown = i; const c = SECTIONS[i];
   $('name').textContent = c.name; $('lead').textContent = c.lead; $('credit').textContent = c.credit || '';
@@ -118,15 +117,18 @@ function step(dt) {
 let last = 0, slow = 0; function tick(t) { const dt = Math.min(.05, (t - last) / 1000 || .016); if (t - last > 34 && t - last < 400) slow++; else slow = Math.max(0, slow - 1); last = t; if (slow > 40 && renderer.getPixelRatio() > 1) { slow = 0; renderer.setPixelRatio(Math.max(1, renderer.getPixelRatio() - .4)); layout(); } step(dt); }
 
 async function start() {
-  show(0); scale();
+  // ‎./#animals‎: الرجوع من قسم يفتح الصفحة عند محطته
+  const from = Math.max(0, SECTIONS.findIndex(c => c.id === location.hash.slice(1))); if (from) { tour = 0; s = from; }
+  show(from); scale();
   try {
     renderer = new THREE.WebGLRenderer({ canvas: $('view'), antialias: true, powerPreference: 'high-performance' });
   } catch (e) { renderer = null; document.body.classList.add('noweb'); tour = 0; return; }        // بلا رسم ثلاثي الأبعاد: صور ثابتة وروابط تعمل
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
   camera = new THREE.PerspectiveCamera(34, 1, .02, 400); veil = makeVeil(); layout(); addEventListener('resize', layout); document.fonts.ready.then(layout);
   try { worlds[0] = await makeSpace(() => {}); } catch (e) { console.warn(e); renderer = null; document.body.classList.add('noweb'); tour = 0; return; }
+  if (from) try { const w = await BUILD[from](); await warm(w); worlds[from] = w; } catch (e) { console.warn('world', from, e); s = 0; show(0); }
   layout(); window.app = { step, go, stop: () => renderer.setAnimationLoop(null), look: v => { stage = v; }, set: v => { tween = null; tour = 0; s = v; }, worlds, yaw, renderer }; renderer.setAnimationLoop(tick); document.body.classList.add('ready');
-  for (const i of [2, 3, 1]) try { await new Promise(r => setTimeout(r, 350)); const w = await BUILD[i](); await warm(w, i); worlds[i] = w; } catch (e) { console.warn('world', i, e); }
+  for (const i of [2, 3, 1]) if (!worlds[i]) try { await new Promise(r => setTimeout(r, 350)); const w = await BUILD[i](); await warm(w, i); worlds[i] = w; } catch (e) { console.warn('world', i, e); }
 }
 // نجهّز المظلِّلات مسبقًا كي لا تتوقف الحركة عند أول انتقال
 async function warm(w) { try { await renderer.compileAsync(w.scene, camera); } catch (e) { /* يُجهَّز عند أول رسم */ } }

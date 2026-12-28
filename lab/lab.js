@@ -11,8 +11,8 @@
 //   grab(ray) / drag(p) / drop()       اختياري: إمساك قطعة بالإصبع
 //   update(dt, t), focus(id), onSlide(v), tap(ray)
 import * as THREE from 'three';
-import { Stage, V, damp as D, clamp, wrap } from './stage.js?v=4';
-import { Sound } from './sound.js?v=4';
+import { Stage, V, damp as D, clamp, wrap } from './stage.js?v=5';
+import { Sound } from './sound.js?v=5';
 import { Photo, compose, renderOver } from '../photo.js?v=17';
 import { QR } from '../share/qr.js';
 import * as slam from '../slam.js?v=17';
@@ -20,7 +20,7 @@ import * as slam from '../slam.js?v=17';
 const PAGE = `<video id="cam" playsinline muted hidden></video><canvas id="feed" hidden></canvas><canvas id="view"></canvas>
 <div id="ui"><div id="touch" role="application" aria-label="نموذج ثلاثي الأبعاد. اسحب لتديره، وقرّب بإصبعين، والمس أجزاءه"></div>
 <div id="marks" hidden><svg aria-hidden="true"></svg></div>
-<section id="home"><header><a id="up" href="./">‹ الموسوعة العلمية</a><h1></h1><p id="lead"></p></header>
+<section id="home"><header><h1></h1><p id="lead"></p></header>
 <div id="start"><div id="load" role="progressbar" aria-label="تحميل النموذج"><i></i><span>نجهّز المختبر…</span></div>
 <div id="pick" role="radiogroup" aria-label="اختر النموذج" hidden></div>
 <div id="levels" hidden><p id="who">لمن الشرح؟</p><button id="kids" class="main"><b>للأطفال</b><span>جمل قصيرة ولعب</span></button><button id="school" class="main"><b>للصفوف الأساسية</b><span>معلومات وأرقام</span></button></div></div></section>

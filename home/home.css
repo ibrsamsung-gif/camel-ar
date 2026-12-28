@@ -1,3 +1,4 @@
+@view-transition{navigation:auto}
 @font-face{font-family:Ruqaa;src:url(../assets/fonts/aref-ruqaa-arabic-700-normal.woff2);font-weight:700;font-display:swap}
 @font-face{font-family:Alexandria;src:url(../assets/fonts/alexandria-arabic-wght-normal.woff2);font-weight:100 900;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
 @font-face{font-family:Alexandria;src:url(../assets/fonts/alexandria-latin-wght-normal.woff2);font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+2000-200B,U+2010-206F}

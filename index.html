@@ -1,76 +1,46 @@
 <!DOCTYPE html>
 <!--
   Camel model: "Camel" by eb78 (E.A.Cornell), CC BY 4.0, modified. https://sketchfab.com/3d-models/camel-99af7daa5baf450ea7b809937937e6d5
-  Elephant, hummingbird, Fennec Fox, African Lion, Reticulated Giraffe, Akhal-Teke Horse, Gray Wolf models by AnimalAnimator.com (https://animalanimator.com), CC BY 4.0, modified.
-  Seahorse model: "Seahorse Sf" by kenchoo, based on "Sea Horse" by all of life, CC BY 4.0, modified. https://skfb.ly/oFtvA
-  Chameleon model: "Chameleon" by Trouvaille, CC BY 4.0, modified. https://sketchfab.com/3d-models/chameleon-3877371976754df68d2b93a181bd4893
-  This product includes the XR Engine software developed by Niantic Spatial, Inc. Copyright (c) 2026 Niantic Spatial, Inc. All rights reserved.
-  Licensed under the XR Engine License Agreement, provided "as is" without warranties: vendor/xr8/LICENSE
   Full credits: CREDITS.md
 -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<title>موسوعة الحيوانات التفاعلية</title>
-<meta name="claude:search" content="تجربة واقع معزز تعليمية تضع حيوانات متحركة بحجمها الحقيقي في مكان المشاهد (الجمل والفيل والطائر الطنّان والحرباء وحصان البحر والذئب الرمادي والحصان والزرافة والأسد وثعلب الفنك)، مع شرح صوتي عربي ونقاط لمس واختبار قصير. AR animals, camel, elephant, hummingbird, fennec fox, lion, giraffe, horse, gray wolf, seahorse, chameleon, WebXR, 3D animal encyclopedia.">
+<script>
+/* الروابط القديمة والملصقات المطبوعة مثل ‎/#lion‎ تفتح الحيوان في قسمه. لا تحذف هذا. */
+(function go(first){var h=location.hash.slice(1);if(/^[a-z]+$/.test(h)&&!/^(astro|animals|biology|chemistry)$/.test(h))location.replace('animals/'+location.search+'#'+h);else if(first)addEventListener('hashchange',function(){go()})})(1);
+</script>
+<title>الموسوعة العلمية التفاعلية</title>
+<meta name="description" content="موسوعة علمية تفاعلية بالواقع المعزز: الفلك والحيوانات والأحياء والكيمياء، من حجم كوكب إلى حجم جزيء.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#3a1d2b">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23b8322a'/><path d='M5 24c1-8 5-8 7-13 2 5 7 4 9 9l3-10 4-1' fill='none' stroke='%23ffc266' stroke-width='3' stroke-linecap='round'/></svg>">
-<link rel="stylesheet" href="style.css?v=19">
+<meta name="theme-color" content="#0b060b">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%232b1420'/><g fill='%23fff3df'><rect x='13' y='4' width='6' height='24' rx='2'/></g><g fill='%23b8322a'><rect x='13' y='10' width='6' height='6'/><rect x='13' y='22' width='6' height='6' rx='1'/></g><circle cx='16' cy='13' r='5' fill='%23ffc266'/></svg>">
+<link rel="stylesheet" href="home/home.css?v=2">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
 </head>
-<body data-mode="home">
-<video id="cam" playsinline muted hidden></video>
-<canvas id="feed" hidden></canvas>
-<canvas id="view"></canvas>
+<body>
+<div id="flat"></div>
+<canvas id="view" aria-hidden="true"></canvas>
+<div id="touch" aria-hidden="true"></div>
 
-<div id="ui">
-  <div id="touch" role="application" aria-label="حيوان ثلاثي الأبعاد. اسحب لتدويره، وحرّكه بإصبعين، والمس النقاط المضيئة"></div>
+<main>
+  <header id="head">
+    <h1>الموسوعة العلمية <br><span>التفاعلية</span></h1>
+    <p id="how">اسحب للأعلى، وانزل من الكواكب إلى الجزيئات.</p>
+  </header>
 
-  <section id="home">
-    <header>
-      <h1 id="name">الجمل العربي</h1>
-      <p id="lead">أدره والمس جسمه هنا، ثم اعرضه بالواقع المعزز بحجمه الحقيقي وامشِ حوله.</p>
-    </header>
-    <div id="start">
-      <div id="pick" role="radiogroup" aria-label="اختر حيوانًا"></div>
-      <div id="load" role="progressbar" aria-label="التحميل"><i></i><span>لحظة…</span></div>
-      <div id="levels" hidden>
-        <p id="who">لمن الشرح؟</p>
-        <button id="kids" class="main"><b>للأطفال</b><span>جمل قصيرة ولعب</span></button>
-        <button id="school" class="main"><b>للصفوف الأساسية</b><span>معلومات وأرقام</span></button>
-      </div>
-      <a id="credit" href="https://github.com/ibrsamsung-gif/camel-ar/blob/main/CREDITS.md">مجسم الجمل: eb78، ‏CC BY 4.0</a>
-    </div>
+  <div id="ruler" aria-hidden="true"><div id="stick"></div><div id="mark"><div><span id="what"></span><b id="size"></b></div></div></div>
+
+  <section id="panel">
+    <div id="about" aria-live="polite"><h2 id="name"></h2><p id="lead"></p></div>
+    <a id="enter" class="main"></a>
+    <nav id="cards" aria-label="أقسام الموسوعة"></nav>
+    <p id="credit"></p>
   </section>
 
-  <p id="note" role="status" hidden></p>
-  <section id="hud" hidden>
-    <div id="top">
-      <button id="close" aria-label="إنهاء">✕</button>
-      <output id="chip" hidden></output>
-      <button id="mute" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg><span>الصوت</span></button>
-    </div>
-    <button id="dots" aria-pressed="true" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg><span>أخفِ النقاط</span></button>
-    <p id="plain" hidden>عرض فوق الكاميرا: يلتفت معك، ولا يتتبّع مشيك</p>
-    <p id="guide" role="status" hidden></p>
-    <button id="unlock" hidden>المس هنا لسماع الراوي</button>
-    <div id="cap" hidden>
-      <span id="wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-      <p id="say" aria-live="polite"></p>
-      <button id="again"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7 7 0 1 0 2.2-5.1M5 4v4h4"/></svg><span>إعادة</span></button>
-    </div>
-    <nav id="dock" hidden>
-      <button id="go">عرض بالواقع المعزز</button>
-      <button id="call">نادِه</button>
-      <button id="back">أمامي</button>
-      <button id="rule" aria-pressed="false">قِسه</button>
-      <button id="size">صغّره</button>
-      <button id="quiz">اختبرني</button>
-    </nav>
-  </section>
+</main>
+<div id="fade"></div>
 
-</div>
-<script type="module" src="boot.js?v=19"></script>
+<script type="module" src="home/app.js?v=2"></script>
 </body>
 </html>

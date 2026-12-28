@@ -1,0 +1,9 @@
+// شريط الموسوعة في أعلى كل قسم: الرئيسية والأقسام الأخرى. يظهر في شاشة البداية، ويختفي أثناء التجربة والواقع المعزز.
+// لإضافة قسم: سطر هنا، وسطر في home/app.js
+const SECTIONS = [['astro', 'planets/', 'الفلك'], ['animals', 'animals/', 'الحيوانات'], ['biology', 'biology/', 'الأحياء'], ['chemistry', 'chemistry/', 'الكيمياء']];
+const root = new URL('..', import.meta.url), here = SECTIONS.find(([, path]) => location.pathname.startsWith(new URL(path, root).pathname)), bar = document.createElement('nav');
+bar.id = 'site'; bar.setAttribute('aria-label', 'أقسام الموسوعة العلمية');
+const link = (href, html, label) => { const a = document.createElement('a'); a.href = new URL(href, root).href; a.innerHTML = html; if (label) a.setAttribute('aria-label', label); bar.append(a); return a; };
+link(here ? './#' + here[0] : './', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4.5l8 7M6.5 10v9h11v-9"/></svg><span>الموسوعة</span>', 'الصفحة الرئيسية للموسوعة').className = 'root';
+for (const s of SECTIONS) { const a = link(s[1], s[2]); if (s === here) { a.setAttribute('aria-current', 'page'); a.onclick = e => e.preventDefault(); } }
+document.body.append(bar);

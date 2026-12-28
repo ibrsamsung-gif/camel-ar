@@ -1,5 +1,6 @@
 [
   {"link": "", "title": "الموسوعة العلمية التفاعلية", "note": "كل الأقسام"},
+  {"link": "animals/", "title": "موسوعة الحيوانات", "note": "عشرة حيوانات بحجمها الحقيقي", "img": "home/img/animals.jpg"},
   {"link": "planets/", "title": "مختبر الكواكب", "note": "الشمس والكواكب والقمر", "img": "planets/img/cards/planets.jpg"},
   {"link": "planets/#sizes", "title": "أحجام الكواكب", "note": "كل كوكب بحجمه الصحيح إلى جانب غيره", "img": "planets/img/cards/sizes.jpg"},
   {"link": "planets/#distances", "title": "المسافات بين الكواكب", "note": "على طاولة أو في غرفة أو قاعة", "img": "planets/img/cards/distances.jpg"},

@@ -452,7 +452,7 @@ async function choose(id) {
     world.setScene(c.scene); world.setRuler(c.ruler); world.reticle.scale.setScalar(c.print); sound.effects(id, c.sounds);
     scene.add(pet.root); marks.build(pet); placed = true;
     Object.assign(orbitTo, { yaw: .75, pitch: .04, dist: c.view.home, ty: c.view.y }); Object.assign(orbit, orbitTo, { dist: c.view.home * 1.25 });
-    L.hidden = true; $('levels').hidden = false; history.replaceState(null, '', id === list[0] ? location.pathname + location.search : '#' + id);
+    L.hidden = true; $('levels').hidden = false; history.replaceState(null, '', location.pathname + location.search + (id === list[0] ? '' : '#' + id));   // المسار كامل، لأن <base> يرد '#' وحدها إلى الجذر
   } catch (e) { console.error(e); if (me === turn) L.lastElementChild.textContent = 'تعذّر التحميل. تحقق من الاتصال ثم أعد فتح الصفحة.'; }
 }
 let list = [];
