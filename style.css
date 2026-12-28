@@ -1,0 +1,39 @@
+@font-face{font-family:Ruqaa;src:url(assets/fonts/aref-ruqaa-arabic-700-normal.woff2);font-weight:700;font-display:swap}
+@font-face{font-family:Alexandria;src:url(assets/fonts/alexandria-arabic-wght-normal.woff2);font-weight:100 900;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
+@font-face{font-family:Alexandria;src:url(assets/fonts/alexandria-latin-wght-normal.woff2);font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+2000-200B,U+2010-206F}
+:root{--red:#b8322a;--gold:#ffc266;--night:#2b1420;--cream:#fff3df;--teal:#0f5c4c;--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--night);color:var(--cream);font:400 16px/1.7 Alexandria,"Segoe UI",Tahoma,sans-serif;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+#view,#cam,#ui,#touch{position:fixed;inset:0;width:100%;height:100%}
+#cam{object-fit:cover}#touch{touch-action:none}
+button{font:600 16px/1.2 Alexandria,Tahoma,sans-serif;color:inherit;border:0;cursor:pointer;min-height:48px;border-radius:14px;padding:12px 18px}
+button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.main{background:var(--red);color:#fff;font-size:18px;min-height:58px;width:100%;box-shadow:0 10px 30px #0006}
+.main:active{background:#98261f}
+.plain{background:#2b1420cc;width:100%}
+.link{background:none;font-weight:400;font-size:14px;text-decoration:underline;text-underline-offset:4px;min-height:44px;padding:8px}
+#home{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:calc(24px + var(--t)) 22px calc(14px + var(--b));pointer-events:none}
+#home>*{max-width:440px;width:100%}#home button{pointer-events:auto}
+h1{font:700 clamp(46px,14vw,84px)/1.25 Ruqaa,serif;margin:0;color:#fff3df;text-shadow:0 2px 24px #4a1b2880}
+header p{margin:4px 0 0;max-width:22em;font-size:17px;text-shadow:0 1px 10px #4a1b28}
+#start{display:grid;gap:10px;justify-items:center;text-align:center}
+#note{margin:0;font-size:14px;line-height:1.6;background:#2b1420cc;padding:8px 14px;border-radius:12px}
+#load{width:100%;height:58px;border-radius:14px;background:#2b1420cc;position:relative;overflow:hidden;display:grid;place-items:center}
+#load i{position:absolute;inset:0;background:var(--red);transform:scaleX(0);transform-origin:right;transition:transform .2s}#load span{position:relative}
+#hud{position:absolute;inset:0;pointer-events:none}
+#hud button{pointer-events:auto}
+#top{position:absolute;inset:calc(12px + var(--t)) 14px auto;display:flex;justify-content:space-between;align-items:start;gap:10px}
+#top button,#dock button{background:#2b1420d9;padding:10px 14px}
+#top button[aria-pressed=true]{color:#fff9;text-decoration:line-through}
+#chip{background:var(--cream);color:var(--night);border-radius:14px;padding:9px 14px;font-weight:600;font-size:14px;line-height:1.5;text-align:center;font-variant-numeric:tabular-nums}
+#guide{position:absolute;inset:auto 20px 34%;margin:auto;width:fit-content;max-width:330px;text-align:center;background:var(--cream);color:var(--night);padding:12px 18px;border-radius:16px;font-weight:600}
+#cap{position:absolute;inset:auto 14px calc(88px + var(--b));margin:auto;width:fit-content;max-width:520px;text-align:center;background:#2b1420d9;padding:10px 16px;border-radius:14px;font-size:17px}
+#dock{position:absolute;inset:auto 14px calc(16px + var(--b));display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:520px;margin:auto}
+#dock button{padding:10px 2px;min-height:56px;font-size:15px}
+#dock button[aria-pressed=true]{background:var(--gold);color:var(--night)}
+#call{background:var(--red)!important}
+dialog{border:0;border-radius:20px;background:var(--cream);color:var(--night);max-width:460px;width:calc(100% - 28px);max-height:86%;overflow:auto;padding:22px;font-size:15px;user-select:text;-webkit-user-select:text}
+dialog::backdrop{background:#2b1420b3}dialog h2{margin:0;font:700 30px/1.4 Ruqaa,serif}dialog p{margin:10px 0}dialog a{color:var(--red)}
+@media(min-width:800px){#home{padding:48px 64px 36px}}
+@media(max-height:520px){#home header p{display:none}h1{font-size:40px}#guide{bottom:26%}}
