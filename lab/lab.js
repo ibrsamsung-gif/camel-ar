@@ -10,11 +10,11 @@
 //   grab(ray) / drag(p) / drop()       اختياري: إمساك قطعة بالإصبع
 //   update(dt, t), focus(id), onSlide(v), tap(ray)
 import * as THREE from 'three';
-import { Stage, V, damp as D, clamp, wrap } from './stage.js?v=1';
-import { Sound } from './sound.js?v=1';
-import { Photo, compose, renderOver } from '../photo.js?v=17';
+import { Stage, V, damp as D, clamp, wrap } from './stage.js?v=2';
+import { Sound } from './sound.js?v=2';
+import { Photo, compose, renderOver } from '../photo.js?v=2';
 import { QR } from '../share/qr.js';
-import * as slam from '../slam.js?v=17';
+import * as slam from '../slam.js?v=2';
 
 const PAGE = `<video id="cam" playsinline muted hidden></video><canvas id="feed" hidden></canvas><canvas id="view"></canvas>
 <div id="ui"><div id="touch" role="application" aria-label="نموذج ثلاثي الأبعاد. اسحب لتديره، وقرّب بإصبعين، والمس أجزاءه"></div>
@@ -59,7 +59,7 @@ export async function lab(cfg) {
   const ASK = ['quiz', 'quiz2', 'quiz3'], T = () => cfg.text[id][level];
   function caption(t) {
     if (!t && quiz && !quiz.done) t = T()[ASK[quiz.i]].at(-1);   // السؤال يبقى مكتوبًا حتى يُجاب عنه
-    if ($('say').textContent !== (t || '')) $('say').textContent = t || ''; $('say').hidden = !t; $('cap').hidden = !t && !lastTold; $('cap').classList.toggle('done', !t);
+    if ($('say').textContent !== (t || '')) $('say').textContent = t || ''; $('say').hidden = !t; $('cap').hidden = !t && !lastTold; $('cap').classList.toggle('done', !t); document.body.style.setProperty('--cap', `${$('cap').offsetHeight}px`);
     $('again').lastElementChild.textContent = t ? 'إعادة' : 'أعد الشرح';
   }
   const voice = v => { document.body.dataset.voice = v; $('unlock').hidden = v !== 'blocked'; };

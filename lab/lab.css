@@ -10,8 +10,8 @@ h1{font-size:clamp(34px,9.4vw,66px);line-height:1.45}
 #dock button{font-size:13.5px}#go{font-size:14px!important;line-height:1.35!important}
 #fix{background:var(--red)!important;grid-column:span 2}
 #shot{top:calc(84px + var(--t))}
-#guide{inset:auto 20px calc(172px + var(--b));font-size:15px;line-height:1.6;pointer-events:none}
-#hud.slid #cap{bottom:calc(160px + var(--b))}#hud.slid #guide{bottom:calc(238px + var(--b))}
+#guide{inset:auto 20px calc(100px + var(--cap,60px) + var(--b));font-size:15px;line-height:1.6;pointer-events:none}
+#hud.slid #cap{bottom:calc(160px + var(--b))}#hud.slid #guide{bottom:calc(172px + var(--cap,60px) + var(--b))}
 /* شريط الحرارة أو النبض */
 #slide{position:absolute;inset:auto 14px calc(84px + var(--b));margin:auto;max-width:560px;height:64px;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;background:#2b1420d9;border-radius:14px;padding:4px 14px;font-size:13.5px;font-weight:600;pointer-events:auto}
 #slide output{min-width:3.6em;text-align:center;font-variant-numeric:tabular-nums;direction:ltr}
