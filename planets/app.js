@@ -270,7 +270,7 @@ function showAll(on) { for (const b of Object.values(space.bodies)) b.root.visib
 function endQuiz() { quiz = null; space.quiz = false; }
 function leaveAR() {
   photo.close(); shot = null; carry = settle = home = null; quiet(); lastTold = null; caption(''); endQuiz(); space.setFocus(null); held = null;
-  stream?.getTracks().forEach(t => t.stop()); stream = null; $('cam').hidden = true; $('cam').srcObject = null;
+  if (isIOS && (track || stream)) sound.renew(); stream?.getTracks().forEach(t => t.stop()); stream = null; $('cam').hidden = true; $('cam').srcObject = null;
   if (track) { track.stop(); track = null; $('feed').hidden = true; renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setAnimationLoop(tick); }
   lost = false; document.body.removeAttribute('data-hush'); placed = true; showAll(true); camera.fov = 45; space.setScale('hall'); setMode('studio'); resize(); setView(view, false);
 }
@@ -325,7 +325,7 @@ async function startSlam() {
       draw: () => mode === 'slam' && tick(performance.now()),
       lost: () => { leaveAR(); note('توقف تتبّع الحركة. ابدأ من جديد.'); },
     });
-    note(''); still = 0; session = null; renderer.setAnimationLoop(null); renderer.setPixelRatio(Math.min(devicePixelRatio, 1.6)); enterAR('slam'); space.floor = 0; resize(); guide('حرّك هاتفك ببطء، ووجّهه إلى مساحة خالية أمامك');
+    note(''); still = 0; session = null; renderer.setAnimationLoop(null); renderer.setPixelRatio(Math.min(devicePixelRatio, 1.6)); enterAR('slam'); sound.renew(); space.floor = 0; resize(); guide('حرّك هاتفك ببطء، ووجّهه إلى مساحة خالية أمامك');
   } catch (e) {
     $('feed').hidden = true; console.error(e);
     if (e.name === 'NotAllowedError') note('لم يُسمح باستخدام الكاميرا. اسمح بها من إعدادات المتصفح، ثم أعد المحاولة.'); else { note(''); await startCamera(); }
@@ -337,7 +337,7 @@ async function startCamera() {
   try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 } }, audio: false }); }
   catch (e) { return note(e.name === 'NotAllowedError' ? 'لم يُسمح باستخدام الكاميرا. اسمح بها من إعدادات المتصفح، أو افتح الرابط في Chrome أو Safari.' : 'لم نجد كاميرا على هذا الجهاز. يمكنك متابعة استكشاف الكواكب هنا.'); }
   await motion; note('هاتفك لا يدعم تثبيت الأجسام في المكان. ستلتفت الكواكب معك، لكنها لا تبقى في مكانها إذا مشيت.'); const v = $('cam'); v.srcObject = stream; v.hidden = false; v.play().catch(() => {});
-  look.q = look.base = null; look.yaw = 0; look.pitch = -.06; enterAR('camera'); space.floor = 0; resize(); v.onloadedmetadata = resize;
+  look.q = look.base = null; look.yaw = 0; look.pitch = -.06; enterAR('camera'); if (isIOS) sound.renew(); space.floor = 0; resize(); v.onloadedmetadata = resize;
 }
 addEventListener('deviceorientation', e => {
   if (e.beta == null || mode !== 'camera') return; const r = Math.PI / 180, o = (screen.orientation?.angle ?? window.orientation ?? 0) * r;

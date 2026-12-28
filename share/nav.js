@@ -1,6 +1,6 @@
 // شريط الموسوعة في أعلى كل قسم: الرئيسية والأقسام الأخرى. يظهر في شاشة البداية، ويختفي أثناء التجربة والواقع المعزز.
 // لإضافة قسم: سطر هنا، وسطر في home/app.js
-import './ambient.js?v=1';
+import './ambient.js?v=2';
 const SECTIONS = [['astro', 'planets/', 'الفلك'], ['animals', 'animals/', 'الحيوانات'], ['biology', 'biology/', 'الأحياء'], ['chemistry', 'chemistry/', 'الكيمياء']];
 const HOUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4.5l8 7M6.5 10v9h11v-9"/></svg>';
 const root = new URL('..', import.meta.url), here = SECTIONS.find(([, path]) => location.pathname.startsWith(new URL(path, root).pathname)), bar = document.createElement('nav');

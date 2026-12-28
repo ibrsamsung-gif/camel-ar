@@ -32,6 +32,7 @@ function apply() {
 }
 function wake() {
   if (muted || !Ctx) return;
+  if (stale && ctx) { ctx.onstatechange = null; ctx.close().catch(() => {}); ctx = null; for (const id in tracks) delete tracks[id]; } stale = false;
   if (!ctx) { ctx = new Ctx(); master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination); ctx.onstatechange = () => { if (ctx.state === 'running') { blend(); apply(); } }; blend(); apply(); }
   else if (ctx.state !== 'running') apply();
 }
@@ -43,6 +44,8 @@ export const ambient = {
 };
 
 for (const e of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(e, wake, { capture: true, passive: true });
+// بعد فتح الكاميرا على آيفون يُبنى المخرج من جديد مع أول لمسة، كما في share/voice.js
+let stale = false; addEventListener('sound-renew', () => { stale = true; });
 addEventListener('sound-focus', e => { const l = e.detail?.level ?? 0; if (l !== level) { level = l; apply(); } });
 document.addEventListener('visibilitychange', apply);
 addEventListener('pageshow', e => { if (e.persisted) { leaving = false; try { set(localStorage.getItem('muted') === '1'); } catch {} apply(); } });

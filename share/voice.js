@@ -6,20 +6,35 @@ const after = (ms, v) => new Promise(ok => setTimeout(ok, ms, v));
 
 export class Voice {
   constructor() {
-    this.token = null; this.alt = null; this.muted = false;
-    this.el = new Audio(); this.el.preload = 'auto'; this.el.setAttribute('playsinline', '');
-    this.el.addEventListener('playing', () => { this.unlocked = true; if (this.alt) this.el.pause(); else if (this.token) this.onvoice?.(true); });
-    for (const e of ['pause', 'ended']) this.el.addEventListener(e, () => { if (!this.alt) this.onvoice?.(false); });
+    this.token = null; this.alt = null; this.muted = false; this.make();
+    for (const e of ['touchend', 'pointerup', 'click']) addEventListener(e, () => { if (this.stale) this.start(); }, { capture: true, passive: true });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && this.ctx) this.ctx.resume().catch(() => {}); });
+  }
+  make() {
+    const el = this.el = new Audio(); el.preload = 'auto'; el.setAttribute('playsinline', ''); el.muted = this.muted; this.unlocked = this.priming = false;
+    el.addEventListener('playing', () => { if (el !== this.el) return; this.unlocked = true; if (this.alt) el.pause(); else if (this.token) this.onvoice?.(true); });
+    for (const e of ['pause', 'ended']) el.addEventListener(e, () => { if (el === this.el && !this.alt) this.onvoice?.(false); });
+  }
+  // آيفون: فتح الكاميرا يغيّر جلسة الصوت في الهاتف، فقد تبقى المخارج القديمة صامتة وإن قالت إنها تعمل.
+  // نستدعي renew() بعد فتح الكاميرا وبعد إغلاقها، فتُبنى المخارج من جديد مع أول لمسة، ويكمل الراوي من موضعه.
+  renew() { this.stale = true; dispatchEvent(new CustomEvent('sound-renew')); }
+  rebuild() {
+    this.stale = false; const t = this.time, src = this.speaking ? this.src : null;
+    try { if (navigator.audioSession) { navigator.audioSession.type = 'auto'; navigator.audioSession.type = 'playback'; } } catch {}
+    const old = this.el, ctx = this.ctx; if (this.alt?.node) this.alt.node.onended = null; this.alt = null; this.make(); old.pause(); old.removeAttribute('src'); old.load();
+    if (ctx) { this.ctx = null; ctx.close().catch(() => {}); }
+    if (src) { this.el.src = src; if (t > .3) this.el.currentTime = t; this.el.play().catch(() => {}); }
   }
   // من لمسة المستخدم. لا نلمس العنصر بعد أن عمل مرة، ولا حين يتكلم
   prime() {
+    if (this.stale) this.rebuild();
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}
-    if (!this.unlocked && !this.token) { this.el.src = SILENCE; this.el.play().catch(() => {}); }
+    if (!this.unlocked && !this.token && !this.priming) { const el = this.el, done = () => { if (el === this.el) this.priming = false; }; this.priming = true; el.src = SILENCE; el.play().then(done, done); }
   }
   // يعيد 'on' إن بدأ الصوت فعلًا، و'blocked' إن تعذّر بكل الطرق، وnull إن حلّ محله مقطع آخر
   async speak(src) {
     this.hush(); const token = this.token = {}; this.src = src; this.el.src = src; this.el.muted = this.muted;
-    const r = await Promise.race([this.el.play().then(() => 'on', e => e.name), after(src.startsWith('blob:') ? 1500 : 5000, 'hang')]);
+    const r = await Promise.race([this.el.play().then(() => 'on', e => e.name), after(2000).then(() => this.el.readyState > 2 ? 'hang' : after(5000, 'hang'))]);   // جاهز ولم يبدأ: علق. لم يصل بعد: ننتظر الشبكة
     if (token !== this.token) return null; if (r === 'on') return r;
     console.warn('say', src, r); return this.rescue(0) ? 'on' : 'blocked';
   }

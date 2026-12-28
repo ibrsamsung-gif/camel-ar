@@ -238,7 +238,7 @@ export async function lab(cfg) {
   $('slide').children[1].oninput = () => slid();
   function setMode(m) { mode = m; document.body.dataset.mode = m; $('home').hidden = m !== 'home'; $('hud').hidden = m === 'home'; guide(''); stage.page.visible = inPage(); if (inPage()) { root.position.set(0, 0, 0); root.quaternion.identity(); root.scale.setScalar(1); pose.size = 1; root.visible = true; } dockFor(); chip(); }
   function leaveAR() {
-    photo.close(); shot = null; carry = null; letGo(); quiet(); lastTold = null; caption(''); endQuiz(); setFocus(null, false); stream?.getTracks().forEach(t => t.stop()); stream = null; $('cam').hidden = true; $('cam').srcObject = null;
+    photo.close(); shot = null; carry = null; letGo(); quiet(); lastTold = null; caption(''); endQuiz(); setFocus(null, false); if (isIOS && (track || stream)) sound.renew(); stream?.getTracks().forEach(t => t.stop()); stream = null; $('cam').hidden = true; $('cam').srcObject = null;
     if (track) { track.stop(); track = null; $('feed').hidden = true; renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setAnimationLoop(tick); }
     placed = true; renderer.setClearAlpha(1); model.inAR?.(false); setMode('studio'); resize();
   }
@@ -264,13 +264,13 @@ export async function lab(cfg) {
         pose: r => { if (mode !== 'slam') return; camera.position.copy(r.position); camera.quaternion.copy(r.rotation); camera.projectionMatrix.fromArray(r.intrinsics); camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert(); still = r.trackingStatus === 'NORMAL' ? still + 1 : 0; },
         draw: () => mode === 'slam' && tick(performance.now()), lost: () => { leaveAR(); note('توقف تتبّع الحركة. ابدأ من جديد.'); },
       });
-      note(''); still = 0; renderer.setAnimationLoop(null); renderer.setPixelRatio(Math.min(devicePixelRatio, 1.6)); enterAR('slam'); floor = 0; resize(); guide('حرّك هاتفك ببطء، ووجّهه إلى مساحة خالية أمامك');
+      note(''); still = 0; renderer.setAnimationLoop(null); renderer.setPixelRatio(Math.min(devicePixelRatio, 1.6)); enterAR('slam'); sound.renew(); floor = 0; resize(); guide('حرّك هاتفك ببطء، ووجّهه إلى مساحة خالية أمامك');
     } catch (e) { $('feed').hidden = true; console.error(e); if (e.name === 'NotAllowedError') note('لم يُسمح باستخدام الكاميرا. اسمح بها من إعدادات المتصفح، ثم أعد المحاولة.'); else { note(''); await startCamera(); } } finally { $('go').disabled = false; }
   }
   async function startCamera() {                            // للأجهزة التي لا تتبّع المشي: يلتفت النموذج مع الهاتف فقط
     const motion = typeof DeviceOrientationEvent !== 'undefined' && DeviceOrientationEvent.requestPermission ? DeviceOrientationEvent.requestPermission().catch(() => 'denied') : null;
     try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 } }, audio: false }); } catch (e) { return note(e.name === 'NotAllowedError' ? 'لم يُسمح باستخدام الكاميرا. اسمح بها من إعدادات المتصفح، أو افتح الرابط في Chrome أو Safari.' : 'لم نجد كاميرا على هذا الجهاز. يمكنك متابعة استكشاف النموذج هنا.'); }
-    await motion; const v = $('cam'); v.srcObject = stream; v.hidden = false; v.play().catch(() => {}); look.q = look.base = null; enterAR('camera'); floor = 0; resize(); v.onloadedmetadata = resize; note('هذا الجهاز لا يتتبّع المشي، فيظهر النموذج فوق صورة الكاميرا.');
+    await motion; const v = $('cam'); v.srcObject = stream; v.hidden = false; v.play().catch(() => {}); look.q = look.base = null; enterAR('camera'); if (isIOS) sound.renew(); floor = 0; resize(); v.onloadedmetadata = resize; note('هذا الجهاز لا يتتبّع المشي، فيظهر النموذج فوق صورة الكاميرا.');
   }
   addEventListener('deviceorientation', e => {
     if (e.beta == null || mode !== 'camera') return; const r = Math.PI / 180, o = (screen.orientation?.angle ?? window.orientation ?? 0) * r, q = new THREE.Quaternion().setFromEuler(new THREE.Euler(e.beta * r, e.alpha * r, -e.gamma * r, 'YXZ')).multiply(new THREE.Quaternion(-Math.SQRT1_2, 0, 0, Math.SQRT1_2)).multiply(Q(V(0, 0, 1), -o));

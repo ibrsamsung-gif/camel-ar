@@ -225,12 +225,15 @@ function place(p, yaw) {
   pet.halt(); pet.root.position.copy(p); pet.root.rotation.y = yaw; pet.root.visible = true;
   pet.sizeTo = cfg.sizes.start; pet.size = cfg.sizes.start * .02; sizeText(); $('dock').hidden = false; guide(''); showShot();
   navigator.vibrate?.(30);
-  tell('intro');                                             // نسمع الشرح هنا أيضًا، ولو سمعناه في الصفحة
+  // نسمع الحيوان أولًا ثم الشرح، ولو سمعناه في الصفحة
+  if (cfg.sounds.call.length && !sound.muted) due = { at: performance.now(), then: () => (mode === 'xr' || mode === 'slam' || mode === 'camera') && !playing && !quiz && tell('intro') };
+  else tell('intro');
 }
 function leaveAR() {
-  photo.close(); shot = null;
+  photo.close(); shot = null; due = null;
   sound.hush(); lastTold = null; endQuiz(); stopFx(); ruler = false; world.ruler.visible = false; $('rule').setAttribute('aria-pressed', false); world.reticle.visible = false; $('chip').hidden = true;
   stream?.getTracks().forEach(t => t.stop()); stream = null; $('cam').hidden = true; $('cam').srcObject = null;
+  if (isIOS && (track || $('cam').srcObject)) sound.renew();
   if (track) { track.stop(); track = null; $('feed').hidden = true; renderer.setPixelRatio(sharpness(pace.level)); renderer.setAnimationLoop(tick); }
   pet.halt(); pet.root.position.set(0, 0, 0); pet.root.rotation.y = 0; pet.root.visible = true; pet.size = pet.sizeTo = cfg.sizes.start; floor = 0; placed = true;
   Object.assign(orbitTo, { yaw: .75, pitch: .04, dist: near() }); camera.fov = 38; setMode('studio'); resize();
@@ -258,7 +261,7 @@ function greet() {
   if (ok) react();
   if (then) setTimeout(then, ok ? 2800 : 0);
 }
-for (const ev of ['touchend', 'pointerup', 'click', 'keydown']) addEventListener(ev, () => { if (!sound.on || !sound.unlocked) sound.start(); }, { capture: true, passive: true });
+for (const ev of ['touchend', 'pointerup', 'click', 'keydown']) addEventListener(ev, () => { if (!sound.on || !sound.unlocked || sound.stale) sound.start(); }, { capture: true, passive: true });
 /* حال الصوت لبقية الموقع، لينخفض صوت الخلفية: 0 لا أحد يتكلم، 1 الحيوان، 2 الراوي، 3 المشهد متوقف */
 let focus = 0;
 function tellFocus() {
@@ -344,7 +347,7 @@ async function startSlam() {
       lost: () => { leaveAR(); note('توقف تتبّع الحركة. ابدأ من جديد.'); },
     });
     note(''); placed = false; still = 0; pet.root.visible = false; floor = 0; session = null; aimT = 0;
-    renderer.setAnimationLoop(null); renderer.setPixelRatio(sharpness(pace.level, 1.6)); setMode('slam'); resize(); renderer.setClearAlpha(0);
+    renderer.setAnimationLoop(null); renderer.setPixelRatio(sharpness(pace.level, 1.6)); setMode('slam'); resize(); renderer.setClearAlpha(0); sound.renew();
   } catch (e) {
     $('feed').hidden = true; console.error(e);
     if (e.name === 'NotAllowedError') note('لم يُسمح باستخدام الكاميرا. اسمح بها من إعدادات المتصفح، ثم أعد المحاولة.');
@@ -370,7 +373,7 @@ async function startCamera() {
   catch (e) { note(e.name === 'NotAllowedError' ? 'لم يُسمح باستخدام الكاميرا. اسمح بها من إعدادات المتصفح، أو افتح الرابط في Chrome أو Safari.' : 'لم نجد كاميرا على هذا الجهاز. يمكنك متابعة الاستكشاف هنا.'); return; }
   await motion; look.asked = navigator.maxTouchPoints > 0;
   const v = $('cam'); v.srcObject = stream; v.hidden = false; v.play().catch(() => {});
-  look.q = look.base = null; look.yaw = 0; look.pitch = -.06; placed = false; setMode('camera'); resize(); v.onloadedmetadata = resize; renderer.setClearAlpha(0);
+  look.q = look.base = null; look.yaw = 0; look.pitch = -.06; placed = false; setMode('camera'); if (isIOS) sound.renew(); resize(); v.onloadedmetadata = resize; renderer.setClearAlpha(0);
   place(V(.1, 0, -1 - 3.6 * pet.extTo), 1.05); howTo();
   setTimeout(() => { if (mode === 'camera' && !look.q && look.asked) guide('هاتفك لا يشارك حركته مع المتصفح، فلن يثبت المجسم حين تديره. أغلق الصفحة وافتحها من جديد، ثم اختر «سماح».'); }, 7000);
 }
@@ -403,7 +406,7 @@ $('mute').onclick = () => setMute(!sound.muted);
 try { setMute(localStorage.getItem('muted') === '1', false); } catch {}
 $('again').onclick = () => { sound.start(); if (lastTold) tell(lastTold); };
 $('unlock').onclick = () => { sound.start(); if (lastTold) tell(lastTold); };
-document.addEventListener('visibilitychange', () => { if (document.hidden) { sound.el.pause(); sound.ctx?.suspend(); } else if (!frozen) { if (sound.unlocked) sound.wake(); sound.nudge(); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { sound.el.pause(); sound.ctx?.suspend(); } else if (!frozen) { sound.wake(); sound.nudge(); } });
 $('call').onclick = () => { stopIfSpot(); const p = camera.getWorldPosition(V()); p.y = floor; if (cfg.sounds.call[0] && !cfg.react?.cues) sound.at(cfg.sounds.call[0], pet.middle(), .8); pet.walkTo(p, .5 + 2.6 * pet.extTo, () => react()); };
 $('back').onclick = bringBack;
 $('rule').onclick = e => { ruler = !ruler && !!cfg.ruler; e.currentTarget.setAttribute('aria-pressed', ruler); $('chip').hidden = !ruler; };
