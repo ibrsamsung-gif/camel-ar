@@ -224,15 +224,16 @@ function place(p, yaw) {
   pet.halt(); pet.root.position.copy(p); pet.root.rotation.y = yaw; pet.root.visible = true;
   pet.sizeTo = cfg.sizes.start; pet.size = cfg.sizes.start * .02; sizeText(); $('dock').hidden = false; guide(''); showShot();
   navigator.vibrate?.(30);
-  // نسمع الحيوان أولًا ثم الشرح، ولو سمعناه في الصفحة
-  if (cfg.sounds.call.length && !sound.muted) due = { at: performance.now(), then: () => (mode === 'xr' || mode === 'slam' || mode === 'camera') && !playing && !quiz && tell('intro') };
+  if (mode === 'xr' && met) return react();                  // عرّفنا الراوي بالحيوان في الصفحة، فلا نكرره
+  // آيفون: نسمع الحيوان أولًا ثم الشرح، ولو سمعناه في الصفحة
+  if (mode !== 'xr' && cfg.sounds.call.length && !sound.muted) due = { at: performance.now(), then: () => (mode === 'slam' || mode === 'camera') && !playing && !quiz && tell('intro') };
   else tell('intro');
 }
 function leaveAR() {
   photo.close(); shot = null; due = null;
   sound.hush(); lastTold = null; endQuiz(); stopFx(); ruler = false; world.ruler.visible = false; $('rule').setAttribute('aria-pressed', false); world.reticle.visible = false; $('chip').hidden = true;
+  if (isIOS && (track || stream)) sound.renew();
   stream?.getTracks().forEach(t => t.stop()); stream = null; $('cam').hidden = true; $('cam').srcObject = null;
-  if (isIOS && (track || $('cam').srcObject)) sound.renew();
   if (track) { track.stop(); track = null; $('feed').hidden = true; renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setAnimationLoop(tick); }
   pet.halt(); pet.root.position.set(0, 0, 0); pet.root.rotation.y = 0; pet.root.visible = true; pet.size = pet.sizeTo = cfg.sizes.start; floor = 0; placed = true;
   Object.assign(orbitTo, { yaw: .75, pitch: .04, dist: near() }); camera.fov = 38; setMode('studio'); resize();
