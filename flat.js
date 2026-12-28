@@ -1,9 +1,9 @@
 // النسخة المصورة: لمن لا يدعم جهازه العرض ثلاثي الأبعاد. الصور والنقاط من animals/<id>/flat.jpg وflat.json، والنصوص والأصوات نفسها
 const $ = id => document.getElementById(id), make = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
-const get = async f => { const r = await fetch(`animals/${f}?v=26`); if (!r.ok) throw new Error(f); return r.json(); };
+const get = async f => { const r = await fetch(`animals/${f}?v=27`); if (!r.ok) throw new Error(f); return r.json(); };
 
 export async function start() {
-  document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'flat.css?v=26' }));
+  document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'flat.css?v=27' }));
   document.body.dataset.mode = 'flat'; $('view').remove(); $('ui').remove();
   const voice = new Audio(), call = new Audio(), pic = make('div', { id: 'pic' }), name = make('h1'), say = make('p', { id: 'fsay' }), parts = make('div', { id: 'parts' }), pick = make('div', { id: 'fpick' }), levels = make('div', { id: 'flev' }), box = make('main', { id: 'flat' });
   say.setAttribute('aria-live', 'polite');
@@ -11,12 +11,12 @@ export async function start() {
   const qrBox = make('div', { id: 'fqr' });
   box.append(why, make('div', { id: 'fmain' }, pic, make('section', {}, name, levels, say, parts)), pick, qrBox); document.body.append(box);
   let level = 'school', cfg, text, id, now = 'intro', qr = null;
-  import('./share/qr.js?v=26').then(m => { qr = new m.QR({ link: '#' + id, title: cfg?.name }); qrBox.append(qr.el); }).catch(() => {});
+  import('./share/qr.js?v=27').then(m => { qr = new m.QR({ link: '#' + id, title: cfg?.name }); qrBox.append(qr.el); }).catch(() => {});
 
   const tell = (key, play = true) => {
     now = key; say.textContent = text.TEXT[level][key].join(' ');
     for (const b of box.querySelectorAll('[data-key]')) b.setAttribute('aria-pressed', b.dataset.key === key);
-    voice.pause(); turn++; if (play) { voice.src = `animals/${id}/audio/${level}/${key}.mp3?v=26`; voice.play().catch(() => {}); }
+    voice.pause(); turn++; if (play) { voice.src = `animals/${id}/audio/${level}/${key}.mp3?v=27`; voice.play().catch(() => {}); }
   };
   for (const [l, t] of [['kids', 'للأطفال'], ['school', 'للصفوف الأساسية']]) {
     const b = make('button', { textContent: t }); b.dataset.level = l; levels.append(b);
@@ -30,7 +30,7 @@ export async function start() {
   const silence = on => { voice.muted = call.muted = on; }; addEventListener('sound-mute', e => silence(!!e.detail?.on)); try { silence(localStorage.getItem('muted') === '1'); } catch {}
   const greet = then => {
     const me = ++turn, f = cfg.sounds.call[0]; waiting = false; call.pause(); call.volume = 1; if (!f) return then?.();
-    call.src = `animals/${id}/audio/${f}.mp3?v=26`;
+    call.src = `animals/${id}/audio/${f}.mp3?v=27`;
     call.play().then(() => { if (then) setTimeout(() => { if (me === turn && voice.paused) then(); }, 3000); }).catch(e => { if (me === turn && e.name === 'NotAllowedError') waiting = true; });
   };
   addEventListener('click', e => { if (!waiting) return; waiting = false; if (!e.target.closest('button,a')) greet(); });
@@ -38,7 +38,7 @@ export async function start() {
   const choose = async (next, play) => {
     const [c, t, f] = await Promise.all([get(`${next}/animal.json`), get(`${next}/text.json`), get(`${next}/flat.json`)]);
     id = next; cfg = c; text = t; name.textContent = c.name; document.title = c.name; history.replaceState(null, '', location.pathname + location.search + '#' + id); qr?.set('#' + id, c.name);
-    pic.replaceChildren(make('img', { src: `animals/${id}/flat.jpg?v=26`, alt: c.name }));
+    pic.replaceChildren(make('img', { src: `animals/${id}/flat.jpg?v=27`, alt: c.name }));
     parts.replaceChildren(make('button', { textContent: 'تعرّف إليه' })); parts.firstChild.dataset.key = 'intro'; parts.firstChild.onclick = () => tell('intro');
     if (c.words?.size === 'حجمها') parts.firstChild.textContent = 'تعرّف إليها';
     for (const [k, s] of Object.entries(c.spots)) {
@@ -51,7 +51,7 @@ export async function start() {
   };
   try {
     const list = await get('list.json');
-    for (const i of list) { const c = await get(`${i}/animal.json`), b = make('button', {}, make('img', { src: `animals/${i}/card.jpg?v=26`, alt: '' }), make('span', { textContent: c.short })); b.dataset.id = i; b.onclick = () => choose(i, true); pick.append(b); }
+    for (const i of list) { const c = await get(`${i}/animal.json`), b = make('button', {}, make('img', { src: `animals/${i}/card.jpg?v=27`, alt: '' }), make('span', { textContent: c.short })); b.dataset.id = i; b.onclick = () => choose(i, true); pick.append(b); }
     const want = decodeURIComponent(location.hash.slice(1)); await choose(list.includes(want) ? want : list[0], false);
   } catch (e) { console.error(e); say.textContent = 'تعذّر التحميل. تحقق من الاتصال ثم أعد فتح الصفحة.'; }
 }

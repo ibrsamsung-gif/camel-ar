@@ -19,3 +19,6 @@ function house() {
   a.addEventListener('beforexrselect', e => e.preventDefault()); close.after(a); return true;
 }
 if (!house()) { const o = new MutationObserver(() => { if (house()) o.disconnect(); }); o.observe(document.body, { childList: true, subtree: true }); }
+
+// توقيع صاحب المشروع والمشرف: أسفل شاشة البداية فقط، ولا يظهر داخل التجربة ولا الواقع المعزز ولا الصور
+const sign = document.createElement('p'); sign.id = 'sign'; sign.innerHTML = '<bdi dir="ltr">@IBRAHIM KHALAF</bdi><i></i><span>إشراف د. بشار طاحينة</span>'; document.body.append(sign);
