@@ -6,6 +6,10 @@ const NOISE = `
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn(p);p=p*2.03+7.1;a*=.5;}return s;}`;
+// التموج وميله معًا من حساب واحد، بدل ثلاثة
+const SLOPE = `
+vec3 vnd(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f),d=6.*f*(1.-f);float a=h21(i),b=h21(i+vec2(1,0)),c=h21(i+vec2(0,1)),e=h21(i+vec2(1,1)),k=a-b-c+e;return vec3(a+(b-a)*u.x+(c-a)*u.y+k*u.x*u.y,d*vec2(b-a+k*u.y,c-a+k*u.x));}
+vec2 slope(vec2 p){vec2 q=p*.7,g=vec2(0.);float a=.5,w=0.,m=.7;for(int i=0;i<4;i++){vec3 n=vnd(q);w+=a*n.x;g+=a*m*n.yz;q=q*2.03+7.1;m*=2.03;a*=.5;}return .5*cos(p.x*9.+p.y*3.+w*5.)*(vec2(9.,3.)+5.*g);}`;
 const SKY = { lo: { value: new THREE.Color() }, mid: { value: new THREE.Color() }, hi: { value: new THREE.Color() } }, WET = { value: 0 }, NIGHT = { value: 0 };   // WET: مشهد تحت الماء   // ألوان الأفق والوسط والأعلى
 const DESERT = { sky: [[1, .46, .17], [.52, .13, .12], [.09, .035, .10]], ground: '#d9955a', dunes: 1, fog: '#e08a55', sun: '#ffb877' };
 const SUN = new THREE.Vector3(-1.2, .34, .12).normalize();
@@ -34,7 +38,7 @@ function skyMaterial() {
         return;}
       float s=max(dot(n,sun),0.);c+=vec3(1.,.62,.3)*(pow(s,10.)*.16+pow(s,120.)*.45);
       c=mix(c,vec3(1.5,1.2,.85),smoothstep(.9982,.9988,s));
-      float cl=fbm(vec2(atan(n.x,n.z)*3.,h*26.));c=mix(c,vec3(1.,.66,.45),smoothstep(.52,.8,cl)*smoothstep(.02,.12,h)*smoothstep(.5,.15,h)*.5);
+      float band=smoothstep(.02,.12,h)*smoothstep(.5,.15,h);if(band>0.){float cl=fbm(vec2(atan(n.x,n.z)*3.,h*26.));c=mix(c,vec3(1.,.66,.45),smoothstep(.52,.8,cl)*band*.5);}
       gl_FragColor=vec4(c,1.);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
@@ -55,12 +59,11 @@ function dunes() {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvW=position;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vW;uniform float wet,t;${NOISE}
       float cau(vec2 p){vec2 q=p+.35*vec2(sin(p.y*1.7+t),cos(p.x*1.9-t*.8));float a=abs(sin(q.x*2.1+sin(q.y*1.6+t*.7))),b=abs(sin(q.y*2.3+sin(q.x*1.4-t*.6)));return pow(1.-min(a,b),5.);}   // شبكة الضوء على القاع
-      float rip(vec2 p){float w=fbm(p*.7)*5.;return sin(p.x*9.+p.y*3.+w)*.5+.5;}`)
+      ${SLOPE}`)
       .replace('#include <normal_fragment_maps>', `
-        float fd=smoothstep(26.,3.,length(vW.xz-cameraPosition.xz));vec2 e=vec2(.02,0.);
-        float r0=rip(vW.xz),gx=rip(vW.xz+e.xy)-r0,gz=rip(vW.xz+e.yx)-r0;
-        vec3 wn=normalize(vec3(-gx*1.1*fd,1.,-gz*1.1*fd));
-        normal=normalize(normal+(viewMatrix*vec4(wn-vec3(0.,1.,0.),0.)).xyz);`)
+        float fd=smoothstep(26.,3.,length(vW.xz-cameraPosition.xz));
+        if(fd>.001){vec2 gr=slope(vW.xz)*.02*1.1*fd;vec3 wn=normalize(vec3(-gr.x,1.,-gr.y));
+        normal=normalize(normal+(viewMatrix*vec4(wn-vec3(0.,1.,0.),0.)).xyz);}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         diffuseColor.rgb*=.86+.2*fbm(vW.xz*1.3)+.12*(h21(floor(vW.xz*260.))-.5)*smoothstep(9.,1.,length(vW.xz-cameraPosition.xz));
         if(wet>.5)diffuseColor.rgb*=.75+1.1*cau(vW.xz*1.6)*smoothstep(16.,2.,length(vW.xz-cameraPosition.xz));`);
@@ -112,7 +115,8 @@ export class World {
 
     this.studio = new THREE.Group();
     this.sky = new THREE.Mesh(new THREE.SphereGeometry(120, 48, 24), skyMaterial());
-    this.land = dunes(); this.studio.add(this.sky, this.land); this.scene.add(this.studio);
+    this.land = dunes(); this.land.renderOrder = .5; this.sky.renderOrder = .6;   // بعد كل ما يحجبهما، فلا يُحسب ما لا يُرى
+    this.studio.add(this.sky, this.land); this.scene.add(this.studio);
 
     this.sun = new THREE.DirectionalLight(0xffffff, 3); this.sun.castShadow = true;
     this.sun.shadow.mapSize.set(2048, 2048); this.sun.shadow.bias = -.0004; this.sun.shadow.normalBias = .02;
@@ -143,11 +147,14 @@ export class World {
     this.studio.visible = on; this.catcher.visible = !on;
     this.scene.environment = on ? this.envDusk : this.envRoom;
     this.scene.environmentIntensity = on ? 1.15 : .85;
-    this.scene.fog = on ? new THREE.Fog(this.fogColor, ...this.haze) : null;
+    this.scene.fog = on ? new THREE.Fog(this.fogColor, ...this.haze) : new THREE.Fog(this.fogColor, 1e5, 2e5);   // لا نحذف الضباب في الغرفة بل نبعده: حذفه يعيد بناء كل المواد لحظة ظهور الحيوان
     this.sun.color.set(on ? this.sunColor : 0xfff4e6); this.sun.intensity = on ? this.power : 2.4;
     this.sunDir = on ? new THREE.Vector3(-.8, .62, .55).normalize() : new THREE.Vector3(.35, 1, .45).normalize();
     this.fill.intensity = on ? .35 : .5;
   }
+
+  // دقة الظل: 2048 على الأجهزة السريعة، و1024 حين يبطؤ العرض
+  shade(size) { const s = this.sun.shadow; if (s.mapSize.x === size) return; s.mapSize.set(size, size); s.map?.dispose(); s.map = null; }
 
   // فقاعات تصعد حول الحيوان البحري، على الصفحة وفي الغرفة
   buildBubbles() {
