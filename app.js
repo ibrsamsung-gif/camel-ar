@@ -1,14 +1,13 @@
 import * as THREE from 'three';
 import { loadCamel, SPOTS } from './camel.js';
 import { World, label } from './world.js';
-import { Sound } from './sound.js?v=3';
-import * as slam from './slam.js?v=3';
+import { Sound } from './sound.js?v=4';
+import * as slam from './slam.js?v=4';
 
 const $ = id => document.getElementById(id);
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-const quickLook = isIOS && document.createElement('a').relList?.supports?.('ar') && window === window.top;
 
 const TEXT = {
   intro: ['هذا جمل عربي، ذو السنام الواحد، يقف الآن أمامك بحجمه الحقيقي.', 'قف بجانبه، وقارن طولك بطوله.', 'يصل ارتفاع كتف الذكر إلى مترين، وقد يبلغ وزنه 600 كيلوغرام.', 'اقترب منه، والمس النقاط المضيئة على جسمه، لتكتشف كيف صمد في الصحراء.'],
@@ -182,23 +181,31 @@ function tap(px, py) {
 }
 const stopIfSpot = () => { if (playing && SPOTS[playing.name]) { sound.hush(); stopFx(); } };
 
-/* ---------- الإيماءات: إصبع يحرّك الجمل على الأرض، وإصبعان يلفّانه ويغيّران حجمه ---------- */
-const pts = new Map(); let moved = 0, pinch = null;
+/* ---------- الإيماءات: إصبع يلفّ الجمل، وإصبعان يحرّكانه على الأرض أو يلفّانه أو يغيّران حجمه ---------- */
+const pts = new Map(); let moved = 0, pinch = null, first = null, kind = {};
 const T = $('touch');
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
-const two = () => { const [a, b] = [...pts.values()], x = b[0] - a[0], y = b[1] - a[1]; return { d: Math.hypot(x, y), a: Math.atan2(y, x) }; };
-T.addEventListener('pointerdown', e => { T.setPointerCapture?.(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); if (pts.size === 1) moved = 0; else { pinch = pts.size === 2 ? two() : null; moved = 99; } });
+const two = () => { const [a, b] = [...pts.values()], x = b[0] - a[0], y = b[1] - a[1]; return { d: Math.hypot(x, y), a: Math.atan2(y, x), x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2 }; };
+const startTwo = () => { pinch = first = pts.size === 2 ? two() : null; kind = {}; };
+T.addEventListener('pointerdown', e => { T.setPointerCapture?.(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); if (pts.size === 1) moved = 0; else { startTwo(); moved = 99; } });
 T.addEventListener('pointermove', e => {
   const p = pts.get(e.pointerId); if (!p) return;
   const dx = e.clientX - p[0], dy = e.clientY - p[1]; pts.set(e.pointerId, [e.clientX, e.clientY]);
   if (pts.size === 1) {
     moved += Math.hypot(dx, dy); if (moved < 9) return;
     if (mode === 'studio' || mode === 'home') { orbitTo.yaw -= dx * .006; orbitTo.pitch = THREE.MathUtils.clamp(orbitTo.pitch + dy * .004, -.12, .9); }
-    else if (placed && mode === 'xr') { camel.halt(); camel.root.rotation.y += dx * .009; }
-    else if (placed) slide(dx, dy);
+    else if (placed) { camel.halt(); camel.root.rotation.y += dx * .009; }
   } else if (pts.size === 2 && pinch) {
-    const n = two(), turn = wrap(n.a - pinch.a), k = n.d / (pinch.d || n.d); pinch = n; zoom(k);
-    if (placed && (mode !== 'studio' && mode !== 'home')) { camel.halt(); camel.root.rotation.y -= turn * 1.4; }
+    const n = two(), was = pinch, k = n.d / (was.d || n.d); pinch = n;
+    if (mode === 'studio' || mode === 'home') return zoom(k);
+    if (!placed) return;
+    // كل حركة تبدأ بعد حد صغير، كي لا يتغير الحجم دون قصد أثناء التحريك
+    if (!kind.size && Math.abs(Math.log(n.d / first.d)) > .14) kind.size = true;
+    if (!kind.turn && Math.abs(wrap(n.a - first.a)) > .2) kind.turn = true;
+    if (!kind.move && Math.hypot(n.x - first.x, n.y - first.y) > 14) kind.move = true;
+    if (kind.size) zoom(k);
+    if (kind.turn) { camel.halt(); camel.root.rotation.y -= wrap(n.a - was.a) * 1.4; }
+    if (kind.move) slide(n.x - was.x, n.y - was.y);
   }
 });
 // نحرّك موضع القدمين على الشاشة بقدر حركة الإصبع، ثم نسقطه على الأرض، فلا يرتفع الجمل أبدًا
@@ -234,7 +241,7 @@ function bringBack() {
   }
   const { p, yaw } = inFront(); stopIfSpot(); camel.halt(); camel.root.position.copy(p); camel.root.rotation.y = yaw; navigator.vibrate?.(20);
 }
-for (const ev of ['pointerup', 'pointercancel']) T.addEventListener(ev, e => { const had = pts.delete(e.pointerId); pinch = pts.size === 2 ? two() : null; if (ev === 'pointerup' && had && !pts.size && moved < 9) tap(e.clientX, e.clientY); });
+for (const ev of ['pointerup', 'pointercancel']) T.addEventListener(ev, e => { const had = pts.delete(e.pointerId); startTwo(); if (ev === 'pointerup' && had && !pts.size && moved < 9) tap(e.clientX, e.clientY); });
 T.addEventListener('wheel', e => { e.preventDefault(); zoom(Math.exp(-e.deltaY * .001)); }, { passive: false });
 function zoom(k) {
   if (mode === 'studio') orbitTo.dist = THREE.MathUtils.clamp(orbitTo.dist / k, 1.4, 12);
@@ -352,7 +359,7 @@ addEventListener('deviceorientation', e => {
   if (!look.base) { const f = V(0, 0, -1).applyQuaternion(q); look.base = new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), Math.atan2(f.x, -f.z)); }
   look.q = q.premultiply(look.base);
 });
-function howTo() { const t = 'اسحبه بإصبع لتحرّكه، ولفّه بإصبعين'; guide(t); setTimeout(() => $('guide').textContent === t && guide(''), 6000); }
+function howTo() { const t = 'لفّه بإصبع واحد، وحرّكه بإصبعين'; guide(t); setTimeout(() => $('guide').textContent === t && guide(''), 6000); }
 function note(t) { $('note').textContent = t; $('note').hidden = !t; }
 
 /* ---------- الأزرار ---------- */
@@ -369,10 +376,6 @@ $('hear').onclick = async () => {
   note(r === 'on' ? 'الراوي يتكلم الآن. إن لم تسمعه، فارفع الصوت بالزر الجانبي، وأوقف الوضع الصامت، وافصل سماعة البلوتوث.' : 'منع المتصفح الصوت. افتح الرابط في Safari أو Chrome.');
   clearTimeout(sound.demo); sound.demo = setTimeout(() => mode === 'home' && sound.hush(), 6000);
 };
-$('ql').onclick = () => { sound.hush(); openQuickLook(); };
-function openQuickLook() {
-  const a = document.createElement('a'); a.rel = 'ar'; a.href = 'assets/camel.usdz?v=2#allowsContentScaling=1'; a.append(document.createElement('img')); a.click();
-}
 $('tour').onclick = () => { sound.start(); placed = true; setMode('studio'); orbitTo.dist = innerWidth < innerHeight ? 6.6 : 4.6; tell('intro'); };
 $('close').onclick = () => session ? session.end() : toHome();
 $('mute').onclick = e => { const m = !sound.muted; sound.mute(m); e.currentTarget.setAttribute('aria-pressed', m); e.currentTarget.lastElementChild.textContent = m ? 'مكتوم' : 'الصوت'; };
@@ -432,7 +435,7 @@ try {
   camel = await loadCamel('assets/camel.glb', k => { $('load').firstElementChild.style.transform = `scaleX(${k})`; });
   camel.onStep = i => sound.at(i % 2 ? 'camel_step_1' : 'camel_step_2', camel.root.position, .7 * camel.size);
   scene.add(camel.root); buildMarks(); placed = true;
-  $('load').hidden = true; $('go').hidden = $('tour').hidden = false; $('hear').hidden = false; $('ql').hidden = !quickLook;
+  $('load').hidden = true; $('go').hidden = $('tour').hidden = false; $('hear').hidden = false;
   if (isIOS) slam.preload().catch(e => console.warn(e));
 } catch (e) { console.error(e); $('load').querySelector('span').textContent = 'تعذّر تحميل الجمل. تحقق من الاتصال ثم أعد فتح الصفحة.'; }
 if (new URLSearchParams(location.search).has('test')) window.app = { THREE, tick, renderer, camera, world, camel, marks, orbit, orbitTo, step, tell, tap, setMode, place, look, bringBack, get mode() { return mode; }, sound, get playing() { return playing; }, get quiz() { return quiz; } };
