@@ -1,7 +1,7 @@
 // نقاط اللمس: نقطة صغيرة على الجسم، وخط رفيع، والاسم خارج حدود الحيوان على الشاشة كي لا يحجبه
 import * as THREE from 'three';
-import { label } from './world.js?v=25';
-import { V } from './animal.js?v=25';
+import { label } from './world.js?v=26';
+import { V } from './animal.js?v=26';
 
 const { damp, clamp } = THREE.MathUtils;
 const PILL = 26, GAP = 9, TURNS = 24, STEP = 14, REACH = 420;   // كلها ببكسل الشاشة
@@ -83,7 +83,7 @@ export class Marks {
     }
   }
 
-  update(dt, camera, { on, quiz }) {
+  update(dt, camera, { on, quiz, busy }) {   // busy: الجزء الذي يُشرح الآن. تبقى نقاط غيره صغيرة وبلا أسماء، لتُلمس
     const pet = this.pet, W = innerWidth, H = innerHeight, eye = camera.getWorldPosition(V()), view = camera.matrixWorld.clone().invert(), P = camera.projectionMatrix;
     const px = v => { v.applyMatrix4(view); const z = -v.z; v.applyMatrix4(P); return v.set((v.x + 1) / 2 * W, (1 - v.y) / 2 * H, z); };
     const e = camera.matrixWorld.elements, right = V(e[0], e[1], e[2]).normalize(), up = V(e[4], e[5], e[6]).normalize(), shown = [];
@@ -99,15 +99,15 @@ export class Marks {
       const v = px(m.p.clone()); m.sx = v.x; m.sy = v.y; m.u = 2 * v.z / P.elements[5] / H;                    // m.u: طول البكسل الواحد عند هذا البعد
       const to = eye.clone().sub(m.p), face = s.top ? .86 - Math.cos(Math.atan2(eye.x - pet.root.position.x, eye.z - pet.root.position.z) - pet.root.rotation.y) : to.normalize().dot(pet.spotNormal(m.id));
       const far = s.near && !quiz && m.u * H > 3 * pet.ext;                                                    // تفاصيل الوجه تظهر عند الاقتراب
-      const live = on && (quiz || !this.off) && !far && face > -.05 && v.z > 0 && v.x > 0 && v.x < W && v.y > 0 && v.y < H;
+      const live = on && m.id !== busy && (quiz || !this.off) && !far && face > -.05 && v.z > 0 && v.x > 0 && v.x < W && v.y > 0 && v.y < H;
       m.a = far ? 0 : damp(m.a, live ? 1 : 0, 7, dt); if (live) shown.push(m); else if (m.a < .02) m.to = null;
     }
-    if ((this.wait -= dt) <= 0 && shown.length && !quiz) { this.wait = .22; this.sample(); this.arrange(px, shown); }
+    if ((this.wait -= dt) <= 0 && shown.length && !quiz && !busy) { this.wait = .22; this.sample(); this.arrange(px, shown); }
     const size = clamp(pet.ext / (Object.values(this.list)[0].u * H) * 24, 9, 15) + (quiz ? 5 : 0);            // النقطة تتبع حجم الحيوان على الشاشة
     for (const m of Object.values(this.list)) {
-      const u = m.u, named = m.a > .02 && !quiz && !!m.to; m.dot.visible = m.a > .02; m.tag.visible = m.line.visible = named;
+      const u = m.u, named = m.a > .02 && !quiz && !busy && !!m.to; m.dot.visible = m.a > .02; m.tag.visible = m.line.visible = named;
       if (!m.dot.visible) continue;
-      m.dot.position.copy(m.p); m.dot.scale.setScalar(size * u); m.dot.material.opacity = m.a * .9; m.size = size;
+      m.dot.position.copy(m.p); m.dot.scale.setScalar(size * u); m.dot.material.opacity = m.a * (busy ? .55 : .9); m.size = size;
       if (!named) continue;
       m.x = damp(m.x, m.to[0], 9, dt); m.y = damp(m.y, m.to[1], 9, dt);
       const at = (x, y, o) => o.position.copy(m.p).addScaledVector(right, x * u).addScaledVector(up, -y * u);
@@ -117,6 +117,8 @@ export class Marks {
       at(cx * c, cy * c, m.line); m.line.scale.set(len * u, 1.6 * u, 1); m.line.material.rotation = Math.atan2(-cy, cx); m.line.material.opacity = m.a * .75;
     }
   }
+  // هل يمكن لمس هذه النقطة الآن؟ وبلا اسم: هل يمكن لمس أي نقطة؟
+  seen(id) { const bars = this.blocks(); return Object.values(this.list).some(m => (!id || m.id === id) && m.a >= .4 && (m.tag.visible || !bars.some(b => overlap([m.sx - 6, m.sy - 6, m.sx + 6, m.sy + 6], b)))); }
   // اللمس: النقطة أو الاسم، بمساحة واسعة لإصبع الطفل
   pick(x, y) {
     let best = null, near = 1e9;

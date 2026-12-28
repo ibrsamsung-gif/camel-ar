@@ -2,7 +2,7 @@
 // داخل inner نصف قطر الخلية = 1. على الصفحة وفي الغرفة 25 سم، أي تكبير 25 ألف مرة لخلية قطرها 20 ميكرومترًا.
 import * as THREE from 'three';
 import { mergeGeometries } from '../vendor/addons/utils/BufferGeometryUtils.js';
-import { V, damp, clamp, lerp, ease, random, bubble } from '../lab/stage.js?v=7';
+import { V, damp, clamp, lerp, ease, random, bubble } from '../lab/stage.js?v=8';
 
 const COLOR = { nucleus: 0x8f62e0, core: 0x5b2fb8, er: 0x35b4cf, golgi: 0xf3a63a, mito: 0xee6040, lyso: 0xe06ab2, membrane: 0xffb59c, wall: 0x9ed36a, chloro: 0x4cb648, vacuole: 0x6db8ff, ribo: 0xf7e2c4, tube: 0xd9c9ff };
 const Y = V(0, 1, 0), M = new THREE.Matrix4(), one = V(1, 1, 1), at = a => V(...a);

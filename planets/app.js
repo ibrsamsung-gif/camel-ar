@@ -1,9 +1,9 @@
 import * as THREE from 'three';
-import { Space, SCALES, metres } from './space.js?v=10';
-import { BODIES, IDS, PLANETS, FACTS } from './data.js?v=10';
-import { Trio, STAGES } from './trio.js?v=10';
-import { Sound } from './sound.js?v=10';
-import { TEXT, LEN } from './text.js?v=10';
+import { Space, SCALES, metres } from './space.js?v=11';
+import { BODIES, IDS, PLANETS, FACTS } from './data.js?v=11';
+import { Trio, STAGES } from './trio.js?v=11';
+import { Sound } from './sound.js?v=11';
+import { TEXT, LEN } from './text.js?v=11';
 import { Photo, compose, renderOver } from '../photo.js?v=5';
 import { QR } from '../share/qr.js';
 import * as slam from '../slam.js?v=5';
@@ -65,7 +65,7 @@ function runStory(dt) {
     const was = playing.t;
     if (sound.ended) playing.t = playing.len + 1; else { playing.t = Math.min(sound.time, playing.len - .01); if (sound.el.paused) sound.nudge(); }
     stall = playing.t > was ? 0 : stall + dt;                // بعض الهواتف توقف الصوت بصمت عند فتح الكاميرا
-    if (stall > 2.5) { stall = 0; playing.live = false; sound.hush(); voice('blocked'); }
+    if (stall > 2.5) { stall = 0; if (!sound.rescue(playing.t)) { playing.live = false; sound.hush(); voice('blocked'); } }
   } else if (playing.started) playing.t += dt;
   const k = playing.t / playing.len; if (k < 1) return caption(playing.cues.filter(c => c.at <= k + .001).pop().p);
   const n = playing.name; playing = null; caption(''); voice('off');
@@ -152,7 +152,7 @@ function pick(px, py) {
   return best;
 }
 function tap(px, py) {
-  if (!placed || lost) return; if (carry) return drop(); if (view === 'trio') return; const id = pick(px, py);
+  if (lost && mode === 'slam') return found(true); if (!placed || lost) return; if (carry) return drop(); if (view === 'trio') return; const id = pick(px, py);
   if (quiz) {
     if (!id || quiz.done) return; const want = QUIZ[level][quiz.i][1];
     if (id !== want) return void tell('wrong');
@@ -167,14 +167,14 @@ function grip(px, py) {
   const near = id => { const b = space.bodies[id], p = b.world.clone().project(camera), r = b.radius / camera.getWorldPosition(V()).distanceTo(b.world) * camera.projectionMatrix.elements[5] * innerHeight / 2; return Math.hypot((p.x + 1) / 2 * innerWidth - px, (1 - p.y) / 2 * innerHeight - py) - r; };
   return lab.lever === 'moon' ? (near('moon') < 34 ? 'moon' : '') : near('earth') < 12 ? 'earth' : '';
 }
-let moved = 0, axis = '', pinch = null, start = null, kind = {};
+let moved = 0, down = [0, 0], axis = '', pinch = null, start = null, kind = {};
 const T = $('touch'), wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 const two = () => { const [a, b] = [...pts.values()]; return { d: Math.hypot(b[0] - a[0], b[1] - a[1]), x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2 }; };
 const startTwo = () => { pinch = start = pts.size === 2 ? two() : null; kind = {}; };
-T.addEventListener('pointerdown', e => { T.setPointerCapture?.(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); if (pts.size === 1) { moved = 0; axis = ''; grab = view === 'trio' && placed && !carry && !lost ? grip(e.clientX, e.clientY) : ''; } else { startTwo(); moved = 99; } });
+T.addEventListener('pointerdown', e => { T.setPointerCapture?.(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); if (pts.size === 1) { moved = 0; down = [e.clientX, e.clientY]; axis = ''; grab = view === 'trio' && placed && !carry && !lost ? grip(e.clientX, e.clientY) : ''; } else { startTwo(); moved = 99; } });
 T.addEventListener('pointermove', e => {
   const p = pts.get(e.pointerId); if (!p) return; const dx = e.clientX - p[0], dy = e.clientY - p[1]; pts.set(e.pointerId, [e.clientX, e.clientY]);
-  if (pts.size === 1) { moved += Math.hypot(dx, dy); if (moved >= 9 || grab) { if (grab === 'moon') lab.drag(e.clientX, e.clientY, camera); else if (grab) lab.set(lab.hour + dx * .06); else drag(dx, dy); } }
+  if (pts.size === 1) { moved = Math.max(moved, Math.hypot(e.clientX - down[0], e.clientY - down[1])); if (moved >= 14 || grab) { if (grab === 'moon') lab.drag(e.clientX, e.clientY, camera); else if (grab) lab.set(lab.hour + dx * .06); else drag(dx, dy); } }
   else if (pts.size === 2 && pinch) {
     const n = two(), was = pinch; pinch = n;
     if (!kind.size && Math.abs(Math.log(n.d / start.d)) > .12) kind.size = true;
@@ -206,7 +206,7 @@ function zoom(k) {
   else if (space.focus) space.focusR = clamp(space.focusR * k, .05, .8); else if (carry && !carry.on) carry.dist = clamp(carry.dist / k, .6, 6);
   else if (placed && view !== 'distances') { space.sizeTo = clamp(space.sizeTo * k, .12, 3); if (free(view)) sized = true; }
 }
-for (const ev of ['pointerup', 'pointercancel']) T.addEventListener(ev, e => { const had = pts.delete(e.pointerId); startTwo(); if (ev === 'pointerup' && had && !pts.size && moved < 9) tap(e.clientX, e.clientY); });
+for (const ev of ['pointerup', 'pointercancel']) T.addEventListener(ev, e => { const had = pts.delete(e.pointerId); startTwo(); if (ev === 'pointerup' && had && !pts.size && moved < 14) tap(e.clientX, e.clientY); });
 T.addEventListener('wheel', e => { e.preventDefault(); zoom(Math.exp(-e.deltaY * .001)); }, { passive: false });
 
 /* ---------- حمل المجموعة ووضعها في أي مكان ---------- */
@@ -279,7 +279,7 @@ function explore(l) {
   level = document.body.dataset.level = l; met = false; heard.clear(); sound.start(); sound.load(l, Object.keys(TEXT[l])); note(''); placed = true; setMode('studio'); setView('orbits');
   if (isIOS) slam.preload().catch(e => console.warn(e));
 }
-function enterAR(m) { placed = lost = false; lostT = 0; tools = false; space.setScale(fit); carry = settle = home = null; wait = 0; endQuiz(); space.setFocus(null); held = null; eyes = 0; setMode(m); showAll(false); $('badge').hidden = m !== 'camera'; renderer.setClearAlpha(0); }
+function enterAR(m) { placed = lost = trust = false; lostT = 0; tools = false; space.setScale(fit); carry = settle = home = null; wait = 0; endQuiz(); space.setFocus(null); held = null; eyes = 0; setMode(m); showAll(false); $('badge').hidden = m !== 'camera'; renderer.setClearAlpha(0); }
 
 async function startXR() {
   const s = await navigator.xr.requestSession('immersive-ar', { optionalFeatures: ['hit-test', 'dom-overlay', 'camera-access'], domOverlay: { root: $('ui') } });
@@ -300,12 +300,16 @@ function xrFrame(frame, dt) {
   if (!placed) { wait += dt; if (wait > 1) place(); }         // الكواكب معلّقة في الهواء، فلا ننتظر العثور على الأرض
 }
 // فقدان التتبع: نخفي المشهد ونوقف الشرح حتى يعرف الهاتف مكانه، فلا تنجرف الكواكب في الغرفة
-let solid = 0;
+let solid = 0, trust = false, run = 0;
+// على آيفون لا يبقى المشهد مخفيًا: لمسة أو ست ثوانٍ تعيده وإن لم يعلن المحرّك عودة التتبع
+function found(force) { trust = !!force; lost = false; lostT = 0; document.body.removeAttribute('data-hush'); showAll(true); sound.nudge(); navigator.vibrate?.(20); guide(carry ? '' : 'عاد التتبع. إن تغيّر المكان فافتح «أدوات»', 4000); if (carry) carry.said = null; }
 function track3(ok, dt) {
-  if (ok) { lostT = 0; solid = Math.min(1, solid + dt); if (lost) { lost = false; document.body.removeAttribute('data-hush'); showAll(true); sound.nudge(); navigator.vibrate?.(20); guide(carry ? '' : 'عاد التتبع. إن تغيّر المكان فافتح «أدوات»', 4000); if (carry) carry.said = null; } return; }
+  run = ok ? run + dt : 0; if (run > 3) trust = false;
+  if (ok) { lostT = 0; solid = Math.min(1, solid + dt); if (lost) found(); return; }
   if (!placed) { if ((lostT += dt) > 2.5) guide('حرّك هاتفك ببطء يمينًا ويسارًا، ووجّهه إلى مكان مضيء فيه تفاصيل'); return; }
-  if (solid < 1 || lost || (lostT += dt) < .8) return;      // لا نحكم بفقدان التتبع قبل أن يعمل ثانية كاملة
-  lost = true; document.body.setAttribute('data-hush', ''); showAll(false); sound.el.pause(); guide('فقد الهاتف مكانه. وجّهه ببطء إلى المكان الذي بدأت منه'); navigator.vibrate?.([30, 60, 30]);
+  if (lost) { if (mode === 'slam' && (lostT += dt) > 6) found(true); return; }
+  if (solid < 1 || trust || (lostT += dt) < (mode === 'slam' ? 2 : .8)) return;      // لا نحكم بفقدان التتبع قبل أن يعمل ثانية كاملة
+  lost = true; lostT = 0; document.body.setAttribute('data-hush', ''); showAll(false); sound.el.pause(); guide('فقد الهاتف مكانه. وجّهه ببطء إلى المكان الذي بدأت منه'); navigator.vibrate?.([30, 60, 30]);
 }
 let still = 0;
 async function startSlam() {
@@ -445,5 +449,5 @@ try {
   await Promise.all([document.fonts.load('600 44px Alexandria', 'الأرض 2'), document.fonts.load('700 40px Ruqaa', 'زحل')]).catch(() => {});
   await space.load(k => { $('load').firstElementChild.style.transform = `scaleX(${k})`; }); lab.face(space.t.moon.image); ready = placed = true; setMode('home');
   $('load').hidden = true; $('levels').hidden = false;
-} catch (e) { console.error(e); (await import('./flat.js?v=10')).start('load'); }
+} catch (e) { console.error(e); (await import('./flat.js?v=11')).start('load'); }
 if (new URLSearchParams(location.search).has('test')) window.app = { THREE, space, renderer, camera, step, tick, bring, release, setView, tap, orbit, orbitTo, first, firstTo, photo, sound, lab, explore, lift, drop, drag, shift, zoom, track3, get lost() { return lost; }, get fit() { return fit; }, get carry() { return carry; }, get mode() { return mode; }, get view() { return view; }, get quiz() { return quiz; }, get playing() { return playing; } };

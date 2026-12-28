@@ -11,8 +11,8 @@
 //   grab(ray) / drag(p) / drop()       اختياري: إمساك قطعة بالإصبع
 //   update(dt, t), focus(id), onSlide(v), tap(ray)
 import * as THREE from 'three';
-import { Stage, V, damp as D, clamp, wrap } from './stage.js?v=7';
-import { Sound } from './sound.js?v=7';
+import { Stage, V, damp as D, clamp, wrap } from './stage.js?v=8';
+import { Sound } from './sound.js?v=8';
 import { Photo, compose, renderOver } from '../photo.js?v=17';
 import { QR } from '../share/qr.js';
 import * as slam from '../slam.js?v=17';
@@ -78,7 +78,7 @@ export async function lab(cfg) {
     if (!playing) return;
     if (playing.live) {
       const was = playing.t; if (sound.ended) playing.t = playing.len + 1; else { playing.t = Math.min(sound.time, playing.len - .01); if (sound.el.paused) sound.nudge(); }
-      stall = playing.t > was ? 0 : stall + dt; if (stall > 2.5) { stall = 0; playing.live = false; sound.hush(); voice('blocked'); }   // بعض الهواتف توقف الصوت بصمت عند فتح الكاميرا
+      stall = playing.t > was ? 0 : stall + dt; if (stall > 2.5) { stall = 0; if (!sound.rescue(playing.t)) { playing.live = false; sound.hush(); voice('blocked'); } }   // بعض الهواتف توقف الصوت بصمت عند فتح الكاميرا
     } else if (playing.started) playing.t += dt;
     const k = playing.t / playing.len; if (k < 1) return caption(playing.cues.filter(c => c.at <= k + .001).pop().p);
     const n = playing.name; playing = null; caption(''); voice('off'); if (n in model.parts && !quiz) setFocus(null);
@@ -172,19 +172,19 @@ export async function lab(cfg) {
     if (quiz) { if (quiz.done || !quiz.q.tap) return; const k = pick(x, y); return k ? answer(k === quiz.q.tap) : void 0; }
     if (model.tap?.(aimAt(x, y))) return; const k = pick(x, y); if (k) setFocus(k); else if (focus) { setFocus(null); quiet(); }
   }
-  const pts = new Map(), P = $('touch'); let moved = 0, pinch = null, first = null, kind = {}, hold = null;
+  const pts = new Map(), P = $('touch'); let moved = 0, down = [0, 0], pinch = null, first = null, kind = {}, hold = null;
   const two = () => { const [a, b] = [...pts.values()]; return { d: Math.hypot(b[0] - a[0], b[1] - a[1]), x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2 }; }, startTwo = () => { pinch = first = pts.size === 2 ? two() : null; kind = {}; };
   const letGo = () => { if (hold) { hold = null; model.drop(); } };
   P.addEventListener('pointerdown', e => {
     P.setPointerCapture?.(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); if (pts.size > 1) { letGo(); startTwo(); moved = 99; return; }
-    moved = 0; if (placed && !carry && !quiz && mode !== 'home' && model.grab) { const r = aimAt(e.clientX, e.clientY), d = model.grab(r, camera); if (d) { hold = { d, x: e.clientX, y: e.clientY }; api.buzz(12); } }
+    moved = 0; down = [e.clientX, e.clientY]; if (placed && !carry && !quiz && mode !== 'home' && model.grab) { const r = aimAt(e.clientX, e.clientY), d = model.grab(r, camera); if (d) { hold = { d, x: e.clientX, y: e.clientY }; api.buzz(12); } }
   });
   P.addEventListener('pointermove', e => {
     const p = pts.get(e.pointerId); if (!p) return; const dx = e.clientX - p[0], dy = e.clientY - p[1]; pts.set(e.pointerId, [e.clientX, e.clientY]);
-    if (pts.size === 1) { moved += Math.hypot(dx, dy); if (hold) { hold.x = e.clientX; hold.y = e.clientY; } else if (moved >= 9) turn(dx, dy); }
+    if (pts.size === 1) { moved = Math.max(moved, Math.hypot(e.clientX - down[0], e.clientY - down[1])); if (hold) { hold.x = e.clientX; hold.y = e.clientY; } else if (moved >= 14) turn(dx, dy); }
     else if (pts.size === 2 && pinch) { const n = two(), was = pinch; pinch = n; if (!kind.size && Math.abs(Math.log(n.d / first.d)) > .1) kind.size = true; if (!kind.move && Math.hypot(n.x - first.x, n.y - first.y) > 14) kind.move = true; if (kind.size) zoom(n.d / (was.d || n.d)); if (kind.move && !inPage()) shift(n.x - was.x, n.y - was.y); }
   });
-  for (const ev of ['pointerup', 'pointercancel']) P.addEventListener(ev, e => { const had = pts.delete(e.pointerId), held = hold && moved >= 9; letGo(); startTwo(); if (ev === 'pointerup' && had && !pts.size && moved < 9 && !held) tap(e.clientX, e.clientY); });
+  for (const ev of ['pointerup', 'pointercancel']) P.addEventListener(ev, e => { const had = pts.delete(e.pointerId), held = hold && moved >= 14; letGo(); startTwo(); if (ev === 'pointerup' && had && !pts.size && moved < 14 && !held) tap(e.clientX, e.clientY); });
   P.addEventListener('wheel', e => { e.preventDefault(); zoom(Math.exp(-e.deltaY * .001)); }, { passive: false });
   const flat = () => { const e = camera.matrixWorld.elements, f = Math.abs(e[9]) > .8 ? V(e[4], 0, e[6]).multiplyScalar(e[9] > 0 ? 1 : -1) : V(-e[8], 0, -e[10]); return f.normalize(); };
   const Q = (axis, a) => new THREE.Quaternion().setFromAxisAngle(axis, a);

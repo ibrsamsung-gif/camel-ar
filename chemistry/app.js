@@ -1,11 +1,11 @@
-import { lab } from '../lab/lab.js?v=7';
-import { TEXT, LEN } from './text.js?v=7';
+import { lab } from '../lab/lab.js?v=8';
+import { TEXT, LEN } from './text.js?v=8';
 
 lab({
-  base: 'chemistry', v: 7, title: 'موسوعة الكيمياء التفاعلية', lead: 'ابنِ المواد بيدك، وادخل بين ذراتها.',
+  base: 'chemistry', v: 8, title: 'موسوعة الكيمياء التفاعلية', lead: 'ابنِ المواد بيدك، وادخل بين ذراتها.',
   tint: ['#020807', '#0d3b33', '#8fe0c8'], text: TEXT, len: LEN,
   models: {
-    water: { name: 'جزيء الماء', load: async l => (await import('./water.js?v=7')).load(l) },
-    salt: { name: 'بلورة الملح', load: async l => (await import('./salt.js?v=7')).load(l) },
+    water: { name: 'جزيء الماء', load: async l => (await import('./water.js?v=8')).load(l) },
+    salt: { name: 'بلورة الملح', load: async l => (await import('./salt.js?v=8')).load(l) },
   },
 });

@@ -24,7 +24,7 @@ export async function loadAnimal(id, cfg, onProgress = () => {}) {
   let gltf;
   try { gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(bytes, ''); } finally { self.createImageBitmap = cib; }
   // driver: ملف اختياري لحيوان يحتاج إلى حركات خاصة. من دونه تكفي البيانات
-  const Kind = cfg.driver ? (await import(`./${cfg.driver}?v=25`)).default : Animal;
+  const Kind = cfg.driver ? (await import(`./${cfg.driver}?v=26`)).default : Animal;
   return new Kind(gltf, cfg, id);
 }
 

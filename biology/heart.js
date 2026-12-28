@@ -1,7 +1,7 @@
 // القلب: مجسم منحوت بالحساب (tools/lab/heart/sculpt.py)، ينقبض بالمظلِّل، وتتحرك صماماته ودمه مع النبضة نفسها.
 // الوحدة داخل inner سنتيمتر، فالحجم 1 في الغرفة هو الحجم الحقيقي. يسار القلب على يمين المشاهد.
 import * as THREE from 'three';
-import { V, damp, clamp, lerp, ease, random, bubble } from '../lab/stage.js?v=7';
+import { V, damp, clamp, lerp, ease, random, bubble } from '../lab/stage.js?v=8';
 
 const at = a => V(...a), BLUE = new THREE.Color(.16, .22, .68), RED = new THREE.Color(.78, .035, .03);
 // حركة العضلة: البطينان يضيقان ويلتفّان وتنزل قاعدتهما، والأذينان ينقبضان قبلهما، والشرايين تتسع
@@ -12,7 +12,7 @@ const MOVE = `uniform float cV,cA,cP;uniform vec3 axA,axB;attribute vec4 w;varyi
   q+=n*cP*.05*clamp(1.-w.x-w.y,0.,1.)*(1.-2.*w.z);return q;}`;
 
 export async function load(lab) {
-  const [buf, info] = await Promise.all([fetch('biology/heart.bin?v=7').then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }), fetch('biology/heart.json?v=7').then(r => r.json())]);
+  const [buf, info] = await Promise.all([fetch('biology/heart.bin?v=8').then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }), fetch('biology/heart.json?v=8').then(r => r.json())]);
   return new Heart(lab, buf, info);
 }
 
@@ -93,7 +93,7 @@ class Heart {
 
   /* ---------- النبضة ---------- */
   cycle(dt) {
-    const T = 60 / this.bpm, S = .1 + .23 * Math.sqrt(T); const was = this.tc; this.tc += dt; if (this.tc >= T) this.tc -= T; const t = this.tc, s = this.lab.sound, soft = this.lab.sound.token && !s.el.paused && !s.ended ? .35 : 1;
+    const T = 60 / this.bpm, S = .1 + .23 * Math.sqrt(T); const was = this.tc; this.tc += dt; if (this.tc >= T) this.tc -= T; const t = this.tc, s = this.lab.sound, soft = s.speaking ? .35 : 1;
     const hit = x => (was < x || was > t) && t >= x && t < x + .1; if (this.lab.ready !== false && this.audible) { if (hit(.02)) { s.tone(62, { to: 38, len: .16, vol: .5 * soft }); s.tone(120, { to: 60, len: .09, vol: .1 * soft }); if (this.lab.ar && this.view === 'pulse') this.lab.buzz(18); } if (hit(S)) { s.tone(88, { to: 58, len: .1, vol: .3 * soft }); s.tone(170, { to: 90, len: .06, vol: .05 * soft }); } }
     const up = ease(clamp(t / .13, 0, 1)), down = ease(clamp((t - S) / .2, 0, 1)), pre = t - (T - .1), a = Math.exp(-((pre / .055) ** 2)) + Math.exp(-(((t + .1) / .055) ** 2)); this.u.cV.value = up * (1 - down); this.u.cA.value = a; this.u.cP.value = Math.exp(-(((t - S * .62) / .12) ** 2)); this.sys = t > .03 && t < S ? 1 : 0;
     for (const v of this.valves) { v.k = damp(v.k, v.av ? (this.sys ? 0 : clamp(.62 + .38 * a + .3 * (t < S + .25 ? 1 : 0), 0, 1)) : this.sys, 26, dt); v.m.morphTargetInfluences[0] = v.k; v.m.position.copy(this.u.axB.value).sub(this.u.axA.value).normalize().multiplyScalar(this.u.cV.value * (v.av ? .5 : .25)); }

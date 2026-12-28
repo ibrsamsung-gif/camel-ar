@@ -1,18 +1,18 @@
 import * as THREE from 'three';
-import { loadAnimal } from './animal.js?v=25';
-import { World } from './world.js?v=25';
-import { Marks } from './marks.js?v=25';
-import { Sound } from './sound.js?v=25';
-import { Photo, compose, renderOver } from './photo.js?v=25';
-import * as slam from './slam.js?v=25';
-import { QR } from './share/qr.js?v=25';
+import { loadAnimal } from './animal.js?v=26';
+import { World } from './world.js?v=26';
+import { Marks } from './marks.js?v=26';
+import { Sound } from './sound.js?v=26';
+import { Photo, compose, renderOver } from './photo.js?v=26';
+import * as slam from './slam.js?v=26';
+import { QR } from './share/qr.js?v=26';
 
 const $ = id => document.getElementById(id);
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
-const data = async f => { const r = await fetch(`animals/${f}?v=25`); if (!r.ok) throw new Error(f + ' ' + r.status); return r.json(); };
+const data = async f => { const r = await fetch(`animals/${f}?v=26`); if (!r.ok) throw new Error(f + ' ' + r.status); return r.json(); };
 const QUIZ = ['quiz', 'quiz2', 'quiz3'];                   // نصوص الأسئلة، وإجاباتها في quiz من ملف الحيوان
 
 const renderer = new THREE.WebGLRenderer({ canvas: $('view'), antialias: true, alpha: true, powerPreference: 'high-performance' });
@@ -42,6 +42,7 @@ const NAMES = { intro: 'المقدمة', win: 'النتيجة' };
 let lastTold = null;
 // الشريط السفلي: موجة متحركة والنص أثناء الكلام، ثم زر للإعادة بعد انتهائه
 function caption(t) {
+  if (!t && quiz) t = TEXT[level][QUIZ[quiz.i]].at(-1);     // السؤال يبقى مكتوبًا حتى يُجاب عنه
   if (t) { if ($('say').textContent !== t) $('say').textContent = t; } else $('say').textContent = '';
   $('say').hidden = !t; $('cap').hidden = !t && !lastTold;
   $('cap').classList.toggle('done', !t);
@@ -78,7 +79,7 @@ function runStory(dt) {
     if (sound.ended) playing.t = playing.len + 1; else { playing.t = Math.min(sound.time, playing.len - .01); if (sound.el.paused) sound.nudge(); }
     // بعض الهواتف توقف الصوت بصمت عند فتح الكاميرا: نكمل النص ونعرض زر التشغيل
     stall = playing.t > was ? 0 : stall + dt;
-    if (stall > 2.5) { stall = 0; playing.live = false; sound.hush(); voice('blocked'); }
+    if (stall > 2.5) { stall = 0; if (!sound.rescue(playing.t)) { playing.live = false; sound.hush(); voice('blocked'); } }
   } else if (playing.started) playing.t += dt;
   const k = playing.t / playing.len, n = playing.name;
   if (k < 1) caption(playing.cues.filter(c => c.at <= k + .001).pop().p);
@@ -93,8 +94,8 @@ function onTold(n) {
 }
 
 /* ---------- نقاط اللمس ---------- */
-const marks = new Marks(scene, () => ['top', 'chip', 'shot', 'dots', 'guide', 'unlock', 'cap', 'dock'].map(i => $(i)).filter(e => e && !e.hidden && e.offsetParent).map(e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }));
-const marksOn = () => placed && pet && !pet.goal && mode !== 'home' && !(playing && SPOTS[playing.name]) && playing?.name !== 'win';
+const marks = new Marks(scene, () => ['top', 'go-home', 'chip', 'shot', 'dots', 'guide', 'unlock', 'cap', 'dock'].map(i => $(i)).filter(e => e && !e.hidden && e.offsetParent).map(e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }));
+const marksOn = () => placed && pet && !pet.goal && mode !== 'home' && !(mode === 'studio' && playing && SPOTS[playing.name]) && playing?.name !== 'win';
 const pick = (x, y) => marks.pick(x, y);
 const ray = new THREE.Raycaster();
 function rayAt(px, py) { ray.setFromCamera(new THREE.Vector2(px / innerWidth * 2 - 1, 1 - py / innerHeight * 2), camera); return ray.ray; }
@@ -114,30 +115,40 @@ function tap(px, py) {
   }
   const id = pick(px, py);
   if (quiz && id) {
-    if (id === cfg.quiz[quiz.i]) { quiz.i++; if (quiz.i < QUIZ.length) tell(QUIZ[quiz.i]); else { react(); tell('win'); quiz = null; } }
+    if (id === cfg.quiz[quiz.i]) { quiz.i++; if (quiz.i < QUIZ.length) tell(QUIZ[quiz.i]); else { endQuiz(); react(); tell('win'); } }
     else tell('wrong');
     return;
   }
+  if (quiz) return hint('المس إحدى النقاط المضيئة', 2500);
   if (id) return void tell(id);
   const r = rayAt(px, py);
   if (pet.hit(r)) return react();
   const f = hitFloor(r);
   if (f && mode !== 'studio' && f.distanceTo(pet.root.position) < 8) { stopIfSpot(); pet.walkTo(f, .15); }
 }
+function endQuiz() { quiz = null; $('quiz').textContent = 'اختبرني'; }
+// حيوان كبير وقريب قد تخرج نقاطه كلها من الشاشة، أو تختبئ نقطة السؤال في الجهة الأخرى: نرشد بدل أن تضيع اللمسات
+const SEEK = 'تراجع قليلًا أو لُفّه بإصبعك لترى نقاط الشرح', SEEKQ = 'لا ترى الجزء المطلوب؟ تراجع قليلًا أو لُفّه بإصبعك';
+let seekT = 0;
+function seek(dt) {
+  const told = $('guide').textContent, mine = told === SEEK || told === SEEKQ, need = marksOn() && (quiz || !marks.off) && mode !== 'studio' && !marks.seen(quiz ? cfg.quiz[quiz.i] : '');
+  if (!need) { seekT = 0; if (mine) guide(''); return; }
+  if ((seekT += dt) > 3 && (mine || $('guide').hidden)) guide(quiz ? SEEKQ : SEEK);
+}
 const stopIfSpot = () => { if (playing && SPOTS[playing.name]) { sound.hush(); stopFx(); } };
 
 /* ---------- الإيماءات: إصبع يلفّ الحيوان، وإصبعان يحرّكانه على الأرض أو يلفّانه أو يغيّران حجمه ---------- */
-const pts = new Map(); let moved = 0, pinch = null, first = null, kind = {};
+const pts = new Map(), SLIP = 14; let moved = 0, down = [0, 0], pinch = null, first = null, kind = {};
 const T = $('touch');
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 const two = () => { const [a, b] = [...pts.values()], x = b[0] - a[0], y = b[1] - a[1]; return { d: Math.hypot(x, y), a: Math.atan2(y, x), x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2 }; };
 const startTwo = () => { pinch = first = pts.size === 2 ? two() : null; kind = { lock: !!pet && pet.sizeTo === 1 }; };   // الحجم الحقيقي لا يتغير بالأصابع، بل بالزر وحده
-T.addEventListener('pointerdown', e => { T.setPointerCapture?.(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); if (pts.size === 1) moved = 0; else { startTwo(); moved = 99; } });
+T.addEventListener('pointerdown', e => { T.setPointerCapture?.(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); if (pts.size === 1) { moved = 0; down = [e.clientX, e.clientY]; } else { startTwo(); moved = 99; } });
 T.addEventListener('pointermove', e => {
   const p = pts.get(e.pointerId); if (!p) return;
   const dx = e.clientX - p[0], dy = e.clientY - p[1]; pts.set(e.pointerId, [e.clientX, e.clientY]);
   if (pts.size === 1) {
-    moved += Math.hypot(dx, dy); if (moved < 9) return;
+    moved = Math.max(moved, Math.hypot(e.clientX - down[0], e.clientY - down[1])); if (moved < SLIP) return;   // بُعد الإصبع عن موضع نزوله، لا مجموع ارتجافه
     if (mode === 'studio' || mode === 'home') { orbitTo.yaw -= dx * .006; orbitTo.pitch = THREE.MathUtils.clamp(orbitTo.pitch + dy * .005, -.25, 1.45); }
     else if (placed) { pet.halt(); pet.root.rotation.y += dx * .009; }
   } else if (pts.size === 2 && pinch) {
@@ -187,7 +198,7 @@ function bringBack() {
   }
   const { p, yaw } = inFront(); stopIfSpot(); pet.halt(); pet.root.position.copy(p); pet.root.rotation.y = yaw; navigator.vibrate?.(20);
 }
-for (const ev of ['pointerup', 'pointercancel']) T.addEventListener(ev, e => { const had = pts.delete(e.pointerId); startTwo(); if (ev === 'pointerup' && had && !pts.size && moved < 9) tap(e.clientX, e.clientY); });
+for (const ev of ['pointerup', 'pointercancel']) T.addEventListener(ev, e => { const had = pts.delete(e.pointerId); startTwo(); if (ev === 'pointerup' && had && !pts.size && moved < SLIP) tap(e.clientX, e.clientY); });
 T.addEventListener('wheel', e => { e.preventDefault(); zoom(Math.exp(-e.deltaY * .001)); }, { passive: false });
 function zoom(k) {
   if (mode === 'studio') orbitTo.dist = THREE.MathUtils.clamp(orbitTo.dist / k, cfg.view.min, cfg.view.max);
@@ -212,11 +223,11 @@ function place(p, yaw) {
   pet.halt(); pet.root.position.copy(p); pet.root.rotation.y = yaw; pet.root.visible = true;
   pet.sizeTo = cfg.sizes.start; pet.size = cfg.sizes.start * .02; sizeText(); $('dock').hidden = false; guide(''); showShot();
   navigator.vibrate?.(30);
-  if (met) react(); else tell('intro');                      // عرّفنا الراوي بالحيوان في الصفحة، فلا نكرره
+  tell('intro');                                             // نسمع الشرح هنا أيضًا، ولو سمعناه في الصفحة
 }
 function leaveAR() {
   photo.close(); shot = null;
-  sound.hush(); lastTold = null; stopFx(); quiz = null; ruler = false; world.ruler.visible = false; $('rule').setAttribute('aria-pressed', false); world.reticle.visible = false; $('chip').hidden = true;
+  sound.hush(); lastTold = null; endQuiz(); stopFx(); ruler = false; world.ruler.visible = false; $('rule').setAttribute('aria-pressed', false); world.reticle.visible = false; $('chip').hidden = true;
   stream?.getTracks().forEach(t => t.stop()); stream = null; $('cam').hidden = true; $('cam').srcObject = null;
   if (track) { track.stop(); track = null; $('feed').hidden = true; renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setAnimationLoop(tick); }
   pet.halt(); pet.root.position.set(0, 0, 0); pet.root.rotation.y = 0; pet.root.visible = true; pet.size = pet.sizeTo = cfg.sizes.start; floor = 0; placed = true;
@@ -295,15 +306,17 @@ function xrFrame(frame, dt) {
 
 /* ضياع تتبّع المكان: نوقف المشهد والراوي ونرشد المستخدم، ثم نتابع من حيث توقفنا.
    بعض الهواتف لا تعود إلى الحالة «الطبيعية» أبدًا، فلا نجمّد أكثر من عشر ثوانٍ، ولا نجمّد قبل أن يستقر التتبع مرة. */
-let lostT = 0, goodT = 0, frozen = false, gaveUp = false;
+let lostT = 0, goodT = 0, run = 0, frozen = false, gaveUp = false;
 const LOST = 'ضاع تتبّع المكان. أبطئ حركتك، ووجّه هاتفك نحو أرض مضاءة فيها تفاصيل.';
 function watch(lost, dt) {
-  if (lost) lostT += dt; else { lostT = 0; goodT += dt; }
+  if (lost) { lostT += dt; run = 0; } else { lostT = 0; goodT += dt; if ((run += dt) > 3) gaveUp = false; }
   if (!placed) { if (frozen) freeze(false); return; }
-  if (!frozen && !gaveUp && goodT > 1 && lostT > .8) freeze(true);
+  if (!frozen && !gaveUp && goodT > 1 && lostT > (mode === 'slam' ? 2 : .8)) freeze(true);
   else if (frozen && (lostT === 0 || lostT > 10)) { gaveUp = lostT > 10; freeze(false); hint(gaveUp ? 'لم يعد التتبّع كما كان. المس «أمامي» لتضعه أمامك من جديد.' : 'عاد التتبّع. إن تغيّر مكانه فالمس «أمامي».', 6000); }
 }
 function freeze(on) { frozen = on; document.body.classList.toggle('lost', on); sound.freeze(on); guide(on ? LOST : ''); }
+// أي لمسة تعيد المشهد والراوي فورًا، فلا تضيع لمسة نقطة أو زر أثناء ضعف التتبع
+addEventListener('pointerdown', () => { if (frozen) { gaveUp = true; freeze(false); } }, { capture: true, passive: true });
 const trackingReset = () => { if (frozen) freeze(false); lostT = goodT = 0; gaveUp = false; };
 
 // آيفون: المحرّك يتتبع المشي، والأرض عند الارتفاع صفر
@@ -371,7 +384,7 @@ function note(t) { $('note').textContent = t; $('note').hidden = !t; clearTimeou
 
 /* ---------- الأزرار ---------- */
 $('go').onclick = async () => {
-  sound.start(); sound.hush(); stopFx(); quiz = null; note('');
+  sound.start(); sound.hush(); endQuiz(); stopFx(); note('');
   try {
     if (await navigator.xr?.isSessionSupported?.('immersive-ar').catch(() => false)) return await startXR();
     if (isIOS) return await startSlam();
@@ -390,7 +403,7 @@ $('call').onclick = () => { stopIfSpot(); const p = camera.getWorldPosition(V())
 $('back').onclick = bringBack;
 $('rule').onclick = e => { ruler = !ruler && !!cfg.ruler; e.currentTarget.setAttribute('aria-pressed', ruler); $('chip').hidden = !ruler; };
 $('size').onclick = () => { pet.halt(); pet.sizeTo = isReal() ? other() : 1; sizeText(); };
-$('quiz').onclick = () => { quiz = { i: 0 }; pet.halt(); tell('quiz'); };
+$('quiz').onclick = () => { if (quiz) { endQuiz(); sound.hush(); return stopFx(); } quiz = { i: 0 }; $('quiz').textContent = 'أنهِ الاختبار'; pet.halt(); tell('quiz'); };
 for (const b of document.querySelectorAll('#hud button')) b.addEventListener('beforexrselect', e => e.preventDefault());
 
 /* ---------- الإطار ---------- */
@@ -426,7 +439,7 @@ function step(dt, t, frame) {
   if (placed && pet && mode !== 'home' && mode !== 'studio') { pet.root.position.y = floor; }
   if (pet?.root.visible) {
     const eye = camera.getWorldPosition(V());
-    greet(); pet.update(dt, eye); if (!frozen) runStory(dt); marks.update(dt, camera, { on: marksOn(), quiz: !!quiz }); world.follow(pet.root, pet.ext, cfg.hover);
+    greet(); pet.update(dt, eye); if (!frozen) runStory(dt); marks.update(dt, camera, { on: marksOn(), quiz: !!quiz, busy: SPOTS[playing?.name] ? playing.name : '' }); seek(dt); world.follow(pet.root, pet.ext, cfg.hover);
     world.ruler.visible = ruler; if (ruler) { world.ruler.scale.setScalar(pet.size); world.ruler.position.set(cfg.ruler.x, 0, cfg.ruler.z || 0).multiplyScalar(pet.size).applyQuaternion(pet.root.quaternion).add(pet.root.position); world.ruler.rotation.y = pet.root.rotation.y; }
     if (ruler && !SPOTS[playing?.name] && t - chipT > .25) { chipT = t; showChip(measure(eye)); }
     if (cfg.real && mode !== 'home' && !ruler) showChip(isReal() ? `حجمه الحقيقي: ${cfg.real}` : `${pet.sizeTo > 1 ? 'مكبّر' : 'مصغّر'} ×${+pet.sizeTo.toFixed(1)}. الحقيقي ${cfg.real}`);
@@ -495,7 +508,7 @@ try {
   const cards = await Promise.all(list.map(async id => [id, await data(`${id}/animal.json`)]));
   for (const [id, c] of cards) {
     const b = document.createElement('button'), i = new Image(), s = document.createElement('span');
-    b.dataset.id = id; b.setAttribute('role', 'radio'); i.src = `animals/${id}/card.jpg?v=25`; i.alt = ''; s.textContent = c.short; b.append(i, s);
+    b.dataset.id = id; b.setAttribute('role', 'radio'); i.src = `animals/${id}/card.jpg?v=26`; i.alt = ''; s.textContent = c.short; b.append(i, s);
     b.onclick = () => { if (b.getAttribute('aria-checked') !== 'true') choose(id); }; $('pick').append(b);
   }
   const want = decodeURIComponent(location.hash.slice(1));
@@ -504,4 +517,10 @@ try {
   addEventListener('hashchange', () => { const id = decodeURIComponent(location.hash.slice(1)) || list[0]; if (mode === 'home' && list.includes(id) && id !== pet?.id) choose(id); });   // مُسح رمز آخر والصفحة مفتوحة
 } catch (e) { console.error(e); $('load').lastElementChild.textContent = 'تعذّر التحميل. تحقق من الاتصال ثم أعد فتح الصفحة.'; }
 $('view').addEventListener('webglcontextlost', e => { e.preventDefault(); location.reload(); });   // نفدت ذاكرة الرسوم: نعيد الصفحة بدل شاشة سوداء
+// ?log: حال التتبع والصوت مكتوبة على الشاشة، لتشخيص هاتف لا نملكه
+if (new URLSearchParams(location.search).has('log')) {
+  const p = document.createElement('pre'); p.dir = 'ltr'; p.style.cssText = 'position:fixed;left:8px;top:35%;z-index:9;margin:0;padding:6px 8px;font:11px/1.5 monospace;color:#fff;background:#000a;pointer-events:none'; $('ui').append(p);
+  let hit = '-'; const was = marks.pick.bind(marks); marks.pick = (x, y) => hit = was(x, y) ?? 'none';
+  setInterval(() => { p.textContent = `v26 ${mode} ok:${still} lost:${lostT.toFixed(1)}${frozen ? ' FROZEN' : ''}${gaveUp ? ' GAVEUP' : ''}\nctx:${sound.ctx?.state} el:${sound.el.paused ? 'paused' : 'playing'} ${sound.time.toFixed(1)}s ${sound.alt ? 'ALT' : ''} ${sound.el.error?.code ?? ''}\nsay:${playing?.name ?? '-'} ${document.body.dataset.voice} quiz:${quiz ? quiz.i : '-'}\ntouch:${hit} moved:${moved.toFixed(0)} mute:${sound.muted}`; }, 250);
+}
 if (new URLSearchParams(location.search).has('test')) window.app = { renderOver, photo, THREE, tick, renderer, camera, world, orbit, orbitTo, step, tell, tap, setMode, place, look, bringBack, choose, explore, sound, get pet() { return pet; }, marks, get cfg() { return cfg; }, get mode() { return mode; }, get frozen() { return frozen; }, get due() { return due; }, watch, react, get playing() { return playing; }, get quiz() { return quiz; } };

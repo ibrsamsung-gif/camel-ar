@@ -1,12 +1,11 @@
-// الراوي: عنصر <audio> واحد، لأن iOS يكتم Web Audio حين يكون الهاتف على الصامت ولا يكتم هذا العنصر.
+// الراوي في share/voice.js
+import { Voice } from './share/voice.js?v=26';
 // صوت الحيوان وخطواته: Web Audio، ليأتي من مكانه في الغرفة.
-const path = (id, f) => `animals/${id}/audio/${f}.mp3?v=25`;
-const SILENCE = 'data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQIAAAAAAA==';
+const path = (id, f) => `animals/${id}/audio/${f}.mp3?v=26`;
 
-export class Sound {
+export class Sound extends Voice {
   constructor() {
-    this.buf = {}; this.muted = false; this.url = {}; this.token = null; this.calls = new Set();
-    this.el = new Audio(); this.el.preload = 'auto'; this.el.setAttribute('playsinline', '');
+    super(); this.buf = {}; this.url = {}; this.calls = new Set();
   }
   // لكل فئة صوتها. نحمّل المقاطع مسبقًا ليبدأ الراوي فور اللمس
   load(level, id, clips) {
@@ -23,11 +22,7 @@ export class Sound {
     Promise.all(names.map(f => fetch(path(id, f)).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => new Promise((ok, no) => this.ctx.decodeAudioData(b, ok, no))).then(d => { buf[f] = d; }).catch(e => console.warn('audio', f, e)))).then(() => { if (buf === this.buf) this.fxReady = true; });
   }
   // يجب أن يُستدعى من لمسة المستخدم
-  start() {
-    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}
-    if (!this.unlocked && !this.token) { this.el.src = SILENCE; this.el.play().then(() => { this.unlocked = true; }).catch(() => {}); }
-    this.wake();
-  }
+  start() { this.prime(); this.wake(); }
   // قبل أول لمسة يبقى Web Audio متوقفًا في معظم المتصفحات، ويعمل فورًا إن سمح المتصفح، كالقادم من الصفحة الرئيسية
   wake() {
     if (this.ctx) { if (!this.on) this.ctx.resume().catch(() => {}); return; }
@@ -44,18 +39,7 @@ export class Sound {
   // تجميد كل الأصوات حين يضيع تتبّع المكان، ثم متابعتها من الموضع نفسه
   freeze(on) { if (on) { this.el.pause(); this.ctx?.suspend(); } else { this.ctx?.resume(); this.nudge(); } }
   setWind(v) { this.wind?.gain.setTargetAtTime(v, this.ctx.currentTime, .6); }
-  // يعيد 'on' إن بدأ الصوت فعلًا، و'blocked' إن منعه المتصفح، وnull إن حلّ محله مقطع آخر
-  async say(name) {
-    const token = this.token = {};
-    this.el.pause(); this.el.src = this.url[`${this.level}/${name}`] || path(this.id, `${this.level}/${name}`); this.el.muted = this.muted;
-    try { await this.el.play(); return token === this.token ? 'on' : null; }
-    catch (e) { if (token !== this.token) return null; console.warn('say', name, e.name); return 'blocked'; }
-  }
-  get time() { return this.el.currentTime; }
-  get ended() { return this.el.ended; }
-  // iOS قد يوقف الراوي عند تشغيل فيديو الكاميرا أو بعد مكالمة
-  nudge() { if (this.token && this.el.paused && !this.el.ended) this.el.play().catch(() => {}); }
-  hush() { this.token = null; this.el.pause(); }
+  say(name) { return this.speak(this.url[`${this.level}/${name}`] || path(this.id, `${this.level}/${name}`)); }
   // near: بلا خفوت مع البعد، لشاشة البداية حيث الكاميرا بعيدة
   at(name, pos, vol = 1, near = false) {
     if (!this.buf[name]) return;
