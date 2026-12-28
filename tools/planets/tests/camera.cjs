@@ -8,5 +8,5 @@ S(async p => {
   await p.click('#go'); await p.waitForTimeout(1200); await p.evaluate(() => app.run(4)); await p.screenshot({ path: out + '/cam0.png' }); await p.click('#fix'); await p.evaluate(() => app.run(3)); await p.screenshot({ path: out + '/cam1.png' });
   await p.evaluate(() => { app.bring('saturn'); app.run(3); }); await p.waitForTimeout(500);
   await p.click('#shot'); await p.waitForTimeout(2700); await p.evaluate(() => app.run(1 / 30)); await p.waitForSelector('.ph-view', { timeout: 5000 }); await p.waitForTimeout(800); await p.screenshot({ path: out + '/cam2.png' });
-  const miss = await p.evaluate(async () => { const { TEXT, LEN } = await import('/planets/text.js?v=4'), bad = []; for (const l in TEXT) for (const n in TEXT[l]) { const r = await fetch(`/planets/audio/${l}/${n}.mp3`); if (!r.ok || !LEN[l][n]) bad.push(l + n); } return bad; }); console.log('missing audio:', miss.length);
+  const miss = await p.evaluate(async () => { const { TEXT, LEN } = await import('/planets/text.js?v=6'), bad = []; for (const l in TEXT) for (const n in TEXT[l]) { const r = await fetch(`/planets/audio/${l}/${n}.mp3`); if (!r.ok || !LEN[l][n]) bad.push(l + n); } return bad; }); console.log('missing audio:', miss.length);
 }, {}).catch(e => console.log(e.message));

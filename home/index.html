@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<!--
+  Camel model: "Camel" by eb78 (E.A.Cornell), CC BY 4.0, modified. https://sketchfab.com/3d-models/camel-99af7daa5baf450ea7b809937937e6d5
+  Full credits: CREDITS.md
+-->
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<base href="../">
+<title>الموسوعة العلمية التفاعلية</title>
+<meta name="description" content="موسوعة علمية تفاعلية بالواقع المعزز: الفلك والحيوانات والأحياء والكيمياء، من حجم كوكب إلى حجم جزيء.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b060b">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%232b1420'/><g fill='%23fff3df'><rect x='13' y='4' width='6' height='24' rx='2'/></g><g fill='%23b8322a'><rect x='13' y='10' width='6' height='6'/><rect x='13' y='22' width='6' height='6' rx='1'/></g><circle cx='16' cy='13' r='5' fill='%23ffc266'/></svg>">
+<link rel="stylesheet" href="home/home.css?v=1">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+</head>
+<body>
+<div id="flat"></div>
+<canvas id="view" aria-hidden="true"></canvas>
+<div id="touch" aria-hidden="true"></div>
+
+<main>
+  <header id="head">
+    <h1>الموسوعة العلمية <br><span>التفاعلية</span></h1>
+    <p id="how">اسحب للأعلى، وانزل من الكواكب إلى الجزيئات.</p>
+  </header>
+
+  <div id="ruler" aria-hidden="true"><div id="stick"></div><div id="mark"><div><span id="what"></span><b id="size"></b></div></div></div>
+
+  <section id="panel">
+    <div id="about" aria-live="polite"><h2 id="name"></h2><p id="lead"></p></div>
+    <a id="enter" class="main"></a>
+    <nav id="cards" aria-label="أقسام الموسوعة"></nav>
+    <p id="credit"></p>
+  </section>
+
+</main>
+<div id="fade"></div>
+
+<script type="module" src="home/app.js?v=1"></script>
+</body>
+</html>
