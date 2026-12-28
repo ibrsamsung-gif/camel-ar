@@ -6,6 +6,7 @@ html,body{background:#0b060b}
 #dock button[aria-pressed=true]{background:var(--gold);color:var(--night)}
 #dark[aria-pressed=true]{background:var(--cream)!important}
 #home:before{content:"";position:absolute;inset:0 0 auto;height:44%;max-width:none;background:linear-gradient(#0b060bd9,#0b060b00);z-index:-1}
+#fix{background:var(--red,#b8322a)!important;flex-grow:1.6!important}
 #shot{top:calc(84px + var(--t))}
 h1{font-size:clamp(38px,10.6vw,72px);line-height:1.5;margin-top:0;padding-top:14px}
 #guide{inset:auto 20px calc(196px + var(--b))}

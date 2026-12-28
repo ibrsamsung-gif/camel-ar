@@ -7,7 +7,7 @@
 """
 import json, pathlib, re, subprocess, sys
 
-HOME = pathlib.Path(__file__).resolve().parent.parent / 'animals' / sys.argv[1]
+HOME = pathlib.Path(__file__).resolve().parent.parent / 'animals' / sys.argv[1]      # للكواكب: ../tools/planets
 TEXT = json.loads((HOME / 'narration_spoken.json').read_text())
 if sys.argv[2] == 'join':
     out = pathlib.Path(sys.argv[3]); out.mkdir(parents=True, exist_ok=True)
@@ -15,9 +15,12 @@ if sys.argv[2] == 'join':
     sys.exit()
 level, src, out = sys.argv[3], sys.argv[4], pathlib.Path(sys.argv[5]); out.mkdir(parents=True, exist_ok=True)
 names = list(TEXT[level])
-log = subprocess.run(['ffmpeg', '-hide_banner', '-i', src, '-af', 'silencedetect=n=-38dB:d=0.7', '-f', 'null', '-'], capture_output=True, text=True).stderr
-gaps = sorted(((float(d), float(e)) for e, d in re.findall(r'silence_end: ([\d.]+) \| silence_duration: ([\d.]+)', log)), reverse=True)
-keep, rest = gaps[:len(names) - 1], gaps[len(names) - 1:]
+def pauses(n):                                              # الوقفات بين المقاطع ثم الوقفات داخلها، عند عتبة صوت معينة
+    log = subprocess.run(['ffmpeg', '-hide_banner', '-i', src, '-af', f'silencedetect=n={n}dB:d=0.7', '-f', 'null', '-'], capture_output=True, text=True).stderr
+    g = sorted(((float(d), float(e)) for e, d in re.findall(r'silence_end: ([\d.]+) \| silence_duration: ([\d.]+)', log)), reverse=True)
+    return g[:len(names) - 1], g[len(names) - 1:]
+# نفَس مسموع قد يقطع وقفة عند عتبة منخفضة، فنختار العتبة التي تفصل النوعين أوضح فصل
+keep, rest = max((pauses(n) for n in (-38, -34, -30, -27)), key=lambda q: len(q[0]) == len(names) - 1 and q[0][-1][0] - (q[1][0][0] if q[1] else .7))
 print(f'أقصر وقفة بين المقاطع {keep[-1][0]:.2f} ث، وأطول وقفة داخلها {rest[0][0] if rest else 0:.2f} ث')
 keep = sorted((e - d, e) for d, e in keep)
 total = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', src], capture_output=True, text=True).stdout)

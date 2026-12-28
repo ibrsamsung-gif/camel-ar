@@ -44,3 +44,5 @@
 ## مصادر معلومات الكواكب
 - NASA Planetary Fact Sheet: https://nssdc.gsfc.nasa.gov/planetary/factsheet/ (الأقطار والمسافات والسنوات والأيام والحرارة)
 - صفحات الحقائق في https://science.nasa.gov لعطارد والمريخ والمشتري وزحل ونبتون والشمس
+
+- صوت الراوي للكواكب: ElevenLabs، https://elevenlabs.io، بصوتي «أرين» و«مالك». الخطة المجانية: استخدام غير تجاري مع ذكر elevenlabs.io.
