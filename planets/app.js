@@ -85,7 +85,7 @@ function setView(v, say = true) {
   for (const b of document.querySelectorAll('[data-view]')) b.setAttribute('aria-pressed', b.id === view);
   if (inPage()) {
     space.moveTo(V(), 0, view); eyes = view === 'orbits' ? 0 : 1; space.floor = view === 'orbits' ? -1.2 : -1.25; sweep = view !== 'orbits' && !calm;
-    if (view === 'sizes') Object.assign(firstTo, { yaw: -.72, pitch: .05, x: 0, y: .12, z: .1 }); else if (view === 'distances') Object.assign(firstTo, { yaw: 0, pitch: -.13, x: 0, y: .3, z: 1.5 }); else Object.assign(orbitTo, wide());
+    if (view === 'sizes') Object.assign(firstTo, { yaw: -.72, pitch: .05, x: 0, y: .12, z: .1 }); else if (view === 'distances') Object.assign(firstTo, { yaw: .1, pitch: -.13, x: .3, y: .3, z: 1.9 }); else Object.assign(orbitTo, wide());
     if (eyes) { const c = camera.position; Object.assign(first, { x: c.x, y: c.y, z: c.z, yaw: first.yaw, pitch: first.pitch }); const d = V(0, 0, -1).applyQuaternion(camera.quaternion); first.yaw = Math.atan2(-d.x, -d.z); first.pitch = Math.asin(d.y); first.yaw = firstTo.yaw + wrap(first.yaw - firstTo.yaw); }
   } else { const { p, yaw } = anchor(view); space.moveTo(p, yaw, view); }
   chip(); if (say && !quiz) tell(view === 'orbits' ? 'intro' : view);
@@ -97,11 +97,11 @@ function setChip(b, t) { const h = `${b}|${t}`; $('chip').hidden = false; if (h 
 function chip() {
   if (quiz) return void ($('chip').hidden = true);
   if (space.focus) return setChip(BODIES[space.focus].name, FACTS[level][space.focus] + (space.focus === 'earth' && level === 'school' ? ' · القمر أبعد مما يظهر هنا' : ''));
-  if (view === 'orbits') return setChip('', level === 'kids' ? 'هذا نموذج للعرض. الكواكب في الحقيقة أبعد وأصغر' : 'نموذج للعرض: الأحجام والمسافات ليست بمقياس');
-  if (view === 'sizes') return setChip('الأحجام صحيحة', level === 'kids' ? 'أما المسافات بين الكواكب فليست كذلك' : 'النسب بين الشمس والكواكب صحيحة، لا المسافات');
+  if (view === 'orbits') return setChip('', level === 'kids' ? 'للعرض فقط: الكواكب في الحقيقة أبعد' : 'نموذج للعرض: الأحجام والمسافات ليست بمقياس');
+  if (view === 'sizes') return setChip('الأحجام صحيحة', level === 'kids' ? 'أما المسافات فلا' : 'بمقياس واحد، أما المسافات فلا');
   const eye = camera.getWorldPosition(V()), s = space.sys.position, d = Math.hypot(eye.x - s.x, eye.z - s.z) / AU, i = PLANETS.findIndex(p => BODIES[p].au > d), a = PLANETS[i < 0 ? 7 : i - 1], b = PLANETS[i];
   const where = i < 0 ? 'بعد نبتون' : i === 0 ? 'بين الشمس وعطارد' : `بين ${BODIES[a].name} و${BODIES[b].name}`;
-  setChip(`أنت ${where}`, level === 'kids' ? `${d.toFixed(1)} متر من الشمس. الكواكب هنا مكبّرة` : `${d.toFixed(1)} م = ${Math.round(d * 149.6).toLocaleString('en')} مليون كم. الكواكب مكبّرة`);
+  setChip(`أنت ${where}`, level === 'kids' ? `${d.toFixed(1)} م من الشمس · الكواكب مكبّرة` : `${d.toFixed(1)} م = ${Math.round(d * 149.6).toLocaleString('en')} مليون كم · الكواكب مكبّرة`);
   const z = i < 0 ? 8 : i; if (zone >= 0 && z !== zone && space.k >= 1) { const id = PLANETS[Math.max(z, zone) - 1]; guide(`عبرت مدار ${BODIES[id].name}`, 2200); sound.chime(z > zone ? [523, 784] : [784, 523]); navigator.vibrate?.(25); }
   zone = z;
 }
@@ -115,7 +115,7 @@ function bring(id) {
       spot = eye.clone().addScaledVector(fw, dist); held = { eyes, orbitTo: { ...orbitTo } };
       const a = eye.clone().sub(spot); Object.assign(orbit, { tx: spot.x, ty: spot.y, tz: spot.z, dist, yaw: Math.atan2(a.x, a.z), pitch: Math.asin(clamp(a.y / dist, -1, 1)) }); Object.assign(orbitTo, orbit, { pitch: clamp(orbit.pitch, -.3, .45), dist }); eyes = 0; sweep = false;
     }
-  } else { const f = flat(); r = .17 * (b.big || 1); spot = from ? space.spot.clone() : V(eye.x, 0, eye.z).addScaledVector(f, .95).setY(Math.max(space.floor + .4, eye.y - .14 + clamp(fw.y, -.45, .45) * .6)); fw.copy(spot).sub(eye).normalize(); right.set(-f.z, 0, f.x); }
+  } else { const f = flat(); r = .2 * (b.big || 1); spot = from ? space.spot.clone() : V(eye.x, 0, eye.z).addScaledVector(f, .95).setY(Math.max(space.floor + .4, eye.y - .14 + clamp(fw.y, -.45, .45) * .6)); fw.copy(spot).sub(eye).normalize(); right.set(-f.z, 0, f.x); }
   // ضوء من الجانب، فيظهر النهار والليل معًا
   const light = right.multiplyScalar(-.86).add(V(0, .34, 0)).addScaledVector(fw, id === 'earth' ? -.28 : -.62);
   space.setFocus(id, spot, light, r); guide(''); dockFor(); chip(); sound.chime([440, 660, 880], .05); navigator.vibrate?.(15);
@@ -288,7 +288,7 @@ function step(dt, t, frame) {
   if (inPage()) {
     if (mode === 'home' && !calm) orbitTo.yaw += dt * .035;
     for (const k in orbit) orbit[k] = D(orbit[k], orbitTo[k], space.focus ? 7 : 3.2, dt);
-    if (sweep && space.k >= 1) { if (view === 'sizes') { firstTo.yaw += dt * .075; if (firstTo.yaw > .72) sweep = false; } else { walk(dt * .32); if (Math.hypot(firstTo.x, firstTo.z) > 6 && firstTo.z < 0) sweep = false; } }
+    if (sweep && space.k >= 1) { if (view === 'sizes') { firstTo.yaw += dt * .075; if (firstTo.yaw > .72) sweep = false; } else { firstTo.z -= dt * .26; if (firstTo.z < -2.3) sweep = false; } }
     for (const k in first) first[k] = D(first[k], firstTo[k], 3.4, dt);
     if (eyes) { camera.position.set(first.x, first.y, first.z); camera.quaternion.setFromEuler(new THREE.Euler(first.pitch, first.yaw, 0, 'YXZ')); }
     else { const c = Math.cos(orbit.pitch), d = orbit.dist; camera.position.set(orbit.tx + Math.sin(orbit.yaw) * c * d, orbit.ty + Math.sin(orbit.pitch) * d, orbit.tz + Math.cos(orbit.yaw) * c * d); camera.lookAt(orbit.tx, orbit.ty, orbit.tz); }
@@ -312,13 +312,14 @@ function step(dt, t, frame) {
 let shot = null;
 function picture(frame) {
   const hide = Object.values(space.bodies).flatMap(b => [b.tag, b.far]).filter(o => o?.visible && view !== 'distances'); for (const o of hide) o.visible = false;
+  const veil = space.dome.material.uniforms.dark, was = veil.value; if (!inPage()) veil.value = Math.min(was, .16);      // وجه الطفل مضيء في الصورة
   try {
     if (mode === 'xr') {
       const v = frame?.getViewerPose(renderer.xr.getReferenceSpace())?.views[0], cam = v?.camera && renderer.xr.getCameraTexture(v.camera); if (!cam) return null;
       const w = 1080; return renderOver(THREE, renderer, scene, renderer.xr.getCamera().cameras[0], cam, w, Math.round(w * v.camera.height / v.camera.width));
     }
     renderer.render(scene, camera); return compose([...(mode === 'slam' ? [$('feed')] : mode === 'camera' ? [$('cam')] : []), renderer.domElement]);
-  } finally { for (const o of hide) o.visible = true; }
+  } finally { for (const o of hide) o.visible = true; veil.value = was; }
 }
 const photo = new Photo({ root: $('ui'), name: 'planets', grab: () => new Promise((ok, no) => { shot = { ok, no }; }), onCount: () => { photo.title = space.focus ? `أنا و${BODIES[space.focus].name}` : 'أنا والمجموعة الشمسية'; } });
 photo.button.id = 'shot'; photo.button.hidden = true; $('hud').append(photo.button); photo.button.addEventListener('beforexrselect', e => e.preventDefault());

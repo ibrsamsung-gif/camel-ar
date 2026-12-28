@@ -12,11 +12,11 @@ export const BODIES = {
   sun:     { name: 'الشمس', km: 695700, au: 0, year: 0, tilt: 7, turn: .3, o: 0, s: .125, fan: 0, big: .9 },
   mercury: { name: 'عطارد', km: 2440, au: .387, year: 88, tilt: 0, turn: .25, o: .25, s: .021, fan: 62, relief: 2.6 },
   venus:   { name: 'الزهرة', km: 6052, au: .723, year: 224.7, tilt: 177.4, turn: .2, o: .37, s: .034, fan: -48, air: [1, .86, .6, .5] },
-  earth:   { name: 'الأرض', km: 6378, au: 1, year: 365.2, tilt: 23.4, turn: 1, o: .50, s: .037, fan: 20, relief: 1.1, air: [.32, .6, 1, 1.1] },
-  mars:    { name: 'المريخ', km: 3396, au: 1.524, year: 687, tilt: 25.2, turn: 1, o: .62, s: .028, fan: -16, relief: 2.4, air: [1, .66, .45, .3] },
-  jupiter: { name: 'المشتري', km: 71492, au: 5.204, year: 4331, tilt: 3.1, turn: 2, o: .81, s: .084, fan: 15, big: 1.12 },
-  saturn:  { name: 'زحل', km: 60268, au: 9.573, year: 10747, tilt: 26.7, turn: 2, o: 1.03, s: .062, fan: -9, big: .56 },
-  uranus:  { name: 'أورانوس', km: 25559, au: 19.165, year: 30589, tilt: 97.8, turn: 1.4, o: 1.2, s: .05, fan: 8, air: [.7, .95, 1, .35] },
+  earth:   { name: 'الأرض', km: 6378, au: 1, year: 365.2, tilt: 23.4, turn: 1, o: .50, s: .037, fan: 32, relief: 1.1, air: [.32, .6, 1, 1.1] },
+  mars:    { name: 'المريخ', km: 3396, au: 1.524, year: 687, tilt: 25.2, turn: 1, o: .62, s: .028, fan: -36, relief: 2.4, air: [1, .66, .45, .3] },
+  jupiter: { name: 'المشتري', km: 71492, au: 5.204, year: 4331, tilt: 3.1, turn: 2, o: .81, s: .084, fan: 25, big: 1.12 },
+  saturn:  { name: 'زحل', km: 60268, au: 9.573, year: 10747, tilt: 26.7, turn: 2, o: 1.03, s: .062, fan: -19, big: .56 },
+  uranus:  { name: 'أورانوس', km: 25559, au: 19.165, year: 30589, tilt: 97.8, turn: 1.4, o: 1.2, s: .05, fan: 11, air: [.7, .95, 1, .35] },
   neptune: { name: 'نبتون', km: 24764, au: 30.18, year: 59800, tilt: 28.3, turn: 1.4, o: 1.36, s: .048, fan: -4, air: [.45, .7, 1, .45] },
 };
 export const IDS = Object.keys(BODIES), PLANETS = IDS.slice(1);
@@ -50,7 +50,7 @@ void main(){
     vec3 x=texture2D(xmap,vUv).rgb;float cl=texture2D(xmap,vUv+vec2(cloud,0.)).g;cl=smoothstep(.12,.95,cl);
     float sh=smoothstep(.12,.95,texture2D(xmap,vUv+vec2(cloud+.0025,.0015)).g);
     tex*=1.-.35*sh*(1.-cl);
-    vec3 hv2=normalize(L+v);add+=vec3(1.,.93,.8)*pow(max(dot(n,hv2),0.),90.)*x.b*(1.-cl)*.75*smoothstep(0.,.2,nl);
+    vec3 hv2=normalize(L+v);add+=vec3(1.,.93,.8)*pow(max(dot(n,hv2),0.),220.)*x.b*(1.-cl)*.5*smoothstep(0.,.2,nl);
     tex=mix(tex,vec3(.96),cl*.93);
     night=smoothstep(.06,-.16,nl);add+=vec3(1.,.66,.3)*x.r*night*(1.-cl*.75)*2.1;
   #endif
@@ -70,18 +70,30 @@ void main(){vec3 p=(vP-C)/R;float q=length(p);vec4 t=texture2D(ring,vec2((q-1.11
   float b=dot(p,L),m=length(p-b*L);float sh=b<0.?smoothstep(.985,1.03,m):1.;
   float same=dot(L,ringN)*dot(eye-C,ringN)>0.?1.:.42;
   gl_FragColor=vec4(t.rgb*(sh*same*1.15+fill*.5+.02)*dim,t.a*.96);${TAIL}}`;
-const SUN = `varying vec2 vUv;varying vec3 vN,vP,vO;uniform vec3 eye;uniform float time,dim,detail;${N3}
-void main(){vec3 n=normalize(vN),v=normalize(eye-vP),o=normalize(vO);float t=time*.05;
-  vec3 q=o*3.2*detail+vec3(0.,t,0.);float w=fb(q+fb(q*1.7-t)*1.6);float g=fb(o*17.*detail+w*2.4+t*2.);
-  float fil=1.-abs(2.*fb(o*6.*detail+w*1.5-t)-1.);float h=w*.72+g*.34;
-  vec3 c=mix(vec3(.72,.10,.005),vec3(1.,.40,.04),smoothstep(.30,.52,h));c=mix(c,vec3(1.,.78,.30),smoothstep(.50,.74,h+pow(fil,7.)*.22));
+// نسيج الشمس ودرب التبانة يُرسمان مرة واحدة عند التحميل، فلا يثقلان الهاتف في كل إطار
+const BAKE_V = 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}', DIR = 'vec3 dir(){float a=vUv.x*6.2831853,b=(1.-vUv.y)*3.14159265;return vec3(-cos(a)*sin(b),cos(b),sin(a)*sin(b));}';
+const SUN_BAKE = `varying vec2 vUv;${N3}${DIR}
+float heat(vec3 o,float t){vec3 q=o*3.6+vec3(0.,t,0.);float w=fb(q+fb(q*1.7-t)*1.6),g=fb(o*22.+w*2.4+t*2.),f=1.-abs(2.*fb(o*8.+w*1.5-t)-1.);return w*.72+g*.34+pow(f,7.)*.16;}
+void main(){vec3 o=dir();gl_FragColor=vec4(heat(o,0.),heat(o,3.7),0.,1.);}`;
+const SKY_BAKE = `varying vec2 vUv;uniform vec3 ng,gc;${N3}${DIR}
+void main(){vec3 d=dir();float b=dot(d,ng),c=max(dot(d,gc),0.),w=.13+.12*c*c,m=exp(-b*b/(w*w)),t=fb(d*5.),dust=fb(d*9.+4.),lane=smoothstep(.62,.36,dust+.22*exp(-b*b/.003)-.05);
+  vec3 mw=mix(vec3(.20,.13,.14),vec3(.46,.30,.17),c*c)*m*(.35+t)*mix(.35,1.,lane)*(.5+c);gl_FragColor=vec4(sqrt(mw*.8),1.);}`;
+const SUN = `varying vec2 vUv;varying vec3 vN,vP,vO;uniform sampler2D map;uniform vec3 eye;uniform float time,dim;
+void main(){vec3 n=normalize(vN),v=normalize(eye-vP);float s=sin(time*.23)*.5+.5;vec2 wob=vec2(sin(vO.y*9.+time*.31),cos(vO.x*8.+time*.27))*.0025;
+  vec4 a=texture2D(map,vUv+wob),b=texture2D(map,vUv-wob*1.4);float h=mix(a.r,b.g,smoothstep(.1,.9,s));h=(h-.5)*(1.+.45*sin(s*3.14159))+.5;
+  vec3 c=mix(vec3(.55,.05,.0),vec3(1.,.27,.012),smoothstep(.30,.56,h));c=mix(c,vec3(1.,.62,.13),smoothstep(.54,.80,h));
   float nv=max(dot(n,v),0.);c*=.72+.62*pow(nv,.6);c+=vec3(1.,.42,.08)*pow(1.-nv,3.)*.75;
-  gl_FragColor=vec4(c*1.28*mix(1.,dim,.55),1.);${TAIL}}`;
+  gl_FragColor=vec4(c*1.12*mix(1.,dim,.55),1.);${TAIL}}`;
 const ORBIT_V = `attribute float ang,side;uniform float rad,wide;uniform vec3 eye;varying float a,far;
 void main(){vec3 p=vec3(cos(ang),0.,-sin(ang))*rad,t=vec3(-sin(ang),0.,-cos(ang));vec4 w=modelMatrix*vec4(p,1.);vec3 T=normalize(mat3(modelMatrix)*t),to=eye-w.xyz;float d=length(to);
  w.xyz+=normalize(cross(T,to))*side*wide*d;a=ang;far=d;gl_Position=projectionMatrix*viewMatrix*w;}`;
 const ORBIT_F = `varying float a,far;uniform float phase,alpha;uniform vec3 color;void main(){float k=fract((phase-a)/6.2831853);float tail=pow(1.-k,5.);gl_FragColor=vec4(mix(color,vec3(1.),tail*.4),alpha*(.26+.74*tail)*smoothstep(.12,.5,far));${TAIL}}`;
 
+function bake(renderer, fragmentShader, uniforms, w) {
+  const rt = new THREE.WebGLRenderTarget(w, w / 2, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, depthBuffer: false }); rt.texture.wrapS = THREE.RepeatWrapping; rt.texture.anisotropy = 4;
+  const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ vertexShader: BAKE_V, fragmentShader, uniforms, depthTest: false })); q.frustumCulled = false;
+  renderer.setRenderTarget(rt); renderer.render(q, new THREE.Camera()); renderer.setRenderTarget(null); q.geometry.dispose(); q.material.dispose(); return rt.texture;
+}
 const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'), g = x.createRadialGradient(128, 128, 0, 128, 128, 128);
   for (let i = 0; i <= 24; i++) { const r = i / 24; g.addColorStop(r, `rgba(255,255,255,${(Math.pow(1 - r, 2.6) * (1 - r)).toFixed(4)})`); } x.fillStyle = g; x.fillRect(0, 0, 256, 256); return new THREE.CanvasTexture(c); })();
 // ضوء مضاف فوق صورة الكاميرا: لا نغيّر الشفافية كي لا تسودّ الغرفة خلفه
@@ -100,7 +112,7 @@ class Body {
     const u = this.u = { L: { value: V(0, 1, 0) }, C: { value: V() }, eye: sp.eye, R: { value: 1 }, fill: { value: .3 }, dim: { value: 1 }, time: sp.time, air: { value: new THREE.Vector4(...(this.air || [0, 0, 0, 0])) }, rot: { value: new THREE.Matrix3() } };
     const geo = sp.sphere;
     if (id === 'sun') {
-      u.detail = { value: 1 }; this.ball = new THREE.Mesh(geo, new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: SUN, uniforms: u }));
+      u.map = { value: bake(sp.renderer, SUN_BAKE, {}, 2048) }; this.ball = new THREE.Mesh(geo, new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: SUN, uniforms: u }));
       this.glows = [glow(0xffb45a, .95), glow(0xff7a22, .5)]; this.root.add(...this.glows);
     } else {
       const defines = {}; Object.assign(u, { map: { value: t[id] }, relief: { value: this.relief || 0 } });
@@ -166,16 +178,15 @@ export class Space {
     this.sky = new THREE.Group(); this.sky.rotation.set(1.05, .4, .2); this.scene.add(this.sky);
     // درب التبانة على مستوى المجرة الحقيقي بين النجوم، مرسوم برمجيًا
     const ng = V(-.8677, .4560, .1981), gc = V(-.0548, -.4839, .8734);
-    this.dome = new THREE.Mesh(new THREE.SphereGeometry(95, 48, 32), new THREE.ShaderMaterial({ side: THREE.BackSide, transparent: true, depthTest: false, depthWrite: false, uniforms: { dark: { value: 1 }, band: { value: 1 }, ng: { value: ng }, gc: { value: gc } },
-      vertexShader: 'varying vec3 o;void main(){o=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-      fragmentShader: `varying vec3 o;uniform float dark,band;uniform vec3 ng,gc;${N3}
-      void main(){vec3 d=normalize(o);float b=dot(d,ng),c=max(dot(d,gc),0.);float w=.13+.12*c*c;float m=exp(-b*b/(w*w));float t=fb(d*5.),dust=fb(d*9.+4.);
-        float lane=smoothstep(.62,.36,dust+.22*exp(-b*b/.003)-.05);vec3 base=mix(vec3(.030,.012,.020),vec3(.012,.008,.022),smoothstep(-.6,.7,d.y));
-        vec3 mw=mix(vec3(.20,.13,.14),vec3(.46,.30,.17),c*c)*m*(.35+t)*mix(.35,1.,lane)*(.5+c);
-        gl_FragColor=vec4(base+mw*.42*band,dark);${TAIL}}` })); this.dome.renderOrder = -20; this.dome.frustumCulled = false;
-    this.stars = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, ...LIGHT, uniforms: { a: { value: 1 }, px: { value: 1 }, time: this.time },
+    this.dome = new THREE.Mesh(new THREE.SphereGeometry(95, 48, 32), new THREE.ShaderMaterial({ side: THREE.BackSide, transparent: true, depthWrite: false, uniforms: { dark: { value: 1 }, band: { value: 1 }, map: { value: bake(this.renderer, SKY_BAKE, { ng: { value: ng }, gc: { value: gc } }, 1024) } },
+      vertexShader: 'varying vec3 o;varying vec2 vUv;void main(){o=position;vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+      fragmentShader: `varying vec3 o;varying vec2 vUv;uniform float dark,band;uniform sampler2D map;
+      void main(){vec3 m=texture2D(map,vUv).rgb;vec3 base=mix(vec3(.0075,.0035,.006),vec3(.003,.0025,.007),smoothstep(-.6,.7,normalize(o).y));float g=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5;
+        gl_FragColor=vec4(base+m*m*.21*band,dark);${TAIL}
+        gl_FragColor.rgb+=g/200.;}` })); this.dome.renderOrder = -20; this.dome.frustumCulled = false;
+    this.stars = new THREE.Points(g, new THREE.ShaderMaterial({ ...LIGHT, uniforms: { a: { value: 1 }, px: { value: 1 }, time: this.time },
       vertexShader: `attribute vec2 dat;uniform float px,time,a;varying vec4 c;void main(){float b=pow(2.512,-(dat.x-2.2)*.55);float tw=1.+.18*sin(time*(1.5+fract(dat.y*91.)*3.)+position.x*7.);
-        c=vec4(mix(vec3(.72,.82,1.),vec3(1.,.72,.45),smoothstep(.12,.75,dat.y)),clamp(b*.75*tw,.05,1.)*a);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_PointSize=clamp(1.3+b*1.5,1.4,5.5)*px;}`,
+        c=vec4(mix(vec3(.72,.82,1.),vec3(1.,.72,.45),smoothstep(.12,.75,dat.y)),clamp(b*1.4*tw,.14,1.)*a);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_PointSize=clamp(1.5+b*1.7,1.6,6.)*px;}`,
       fragmentShader: 'varying vec4 c;void main(){float r=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(c.rgb,c.a*smoothstep(1.,.15,r));}' })); this.stars.renderOrder = -19; this.stars.frustumCulled = false;
     this.sky.add(this.dome, this.stars);
   }
@@ -227,7 +238,7 @@ export class Space {
       b.spin += dt * .16 * b.turn * (calm ? .3 : 1); b.ball.rotation.y = b.spin + b.turnBy;
       b.root.updateMatrixWorld(true); b.dimmed = D(b.dimmed, foc && this.focus !== id ? .16 : 1, 4, dt);
       const u = b.u; u.dim.value = b.dimmed; u.C.value.copy(b.world); u.R.value = b.radius; u.rot.value.setFromMatrix4(b.ball.matrixWorld);
-      if (isSun) { u.detail.value = v === 'sizes' && f < .5 ? 2.2 : 1; const g = b.radius; b.glows[0].scale.setScalar(5.2); b.glows[1].scale.setScalar(v === 'sizes' ? 4.2 : 9); for (const s of b.glows) s.material.opacity = s.userData.o * b.dimmed * (v === 'sizes' && f < .5 ? .55 : 1); }
+      if (isSun) { b.glows[0].scale.setScalar(5.2); b.glows[1].scale.setScalar(v === 'sizes' ? 4.2 : 9); for (const s of b.glows) s.material.opacity = s.userData.o * b.dimmed * (v === 'sizes' && f < .5 ? .55 : 1); }
       else {
         const toSun = sunW.clone().sub(b.world).normalize(), toEye = eye.clone().sub(b.world).normalize();
         if (v === 'sizes') toSun.copy(toEye).multiplyScalar(.75).add(V(0, .55, 0)).add(V(1, 0, 0).applyQuaternion(quat).multiplyScalar(.75)).normalize();
@@ -243,7 +254,7 @@ export class Space {
       }
       // الاسم فوق الكوكب، بحجم ثابت على الشاشة
       const on = this.named && !foc && this.k > .75 && !this.quiz, far = v === 'distances' && b.far; b.ta = D(b.ta, on ? 1 : 0, 6, dt);
-      for (const [t, use] of [[b.tag, !far], [b.far, !!far]]) { if (!t) continue; t.visible = use && b.ta > .02; if (!t.visible) continue; const d = eye.distanceTo(b.world), h = d * view * .03; t.position.copy(b.world); t.position.y += b.radius * (id === 'saturn' ? 1.35 : 1.12) + h * .35; if (far && d > 3) t.position.y += h * 1.25 * (i % 2 ? 1 : 0); t.scale.set(h * t.userData.aspect, h, 1); t.material.opacity = b.ta * (v === 'sizes' && isSun ? 0 : .92); }
+      for (const [t, use] of [[b.tag, !far], [b.far, !!far]]) { if (!t) continue; t.visible = use && b.ta > .02; if (!t.visible) continue; const d = eye.distanceTo(b.world), h = d * view * .03; t.position.copy(b.world); t.position.y += b.radius * (id === 'saturn' ? 1.35 : 1.12) + h * .35; if ((far && d > 3) || (v === 'sizes' && i < 5)) t.position.y += h * 1.2 * (i % 2 ? 1 : 0); t.scale.set(h * t.userData.aspect, h, 1); t.material.opacity = b.ta * (v === 'sizes' && isSun ? 0 : .92); }
     });
     this.rocks.rotation.y += dt * .035; this.rocks.material.opacity = D(this.rocks.material.opacity, v === 'orbits' ? (foc ? .15 : .9) * ease(this.k * 2 - 1) : 0, 6, dt); this.rocks.visible = this.rocks.material.opacity > .02;
     this.pool.visible = this.warm > 0; if (this.pool.visible) { this.pool.position.set(sunW.x, this.floor + .005, sunW.z); this.pool.scale.setScalar(1.5 * this.size); this.pool.material.opacity = D(this.pool.material.opacity, v === 'sizes' ? 0 : (foc ? .1 : .34) * this.warm, 3, dt); }

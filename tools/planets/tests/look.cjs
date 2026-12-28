@@ -2,7 +2,7 @@
 const S = require('./helper.cjs'), [, , out, w = 390, h = 844] = process.argv;
 S(async p => {
   const snap = async (n, s) => { await p.evaluate(s => app.run(s), s); await p.screenshot({ path: `${out}/${n}.jpg`, type: 'jpeg', quality: 88 }); };
-  const wait = () => p.waitForTimeout(900);
+  await p.addStyleTag({ content: '#unlock{display:none!important}' }); const wait = () => p.waitForTimeout(900);
   await snap('home', 6); await p.click('#kids'); await snap('orbits', 6);
   await p.evaluate(() => app.bring('earth')); await wait(); await snap('earth', 3);
   await p.evaluate(() => app.bring('saturn')); await wait(); await snap('saturn', 3);
