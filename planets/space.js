@@ -142,12 +142,15 @@ class Body {
   }
 }
 
+const X = V(1, 0, 0), Y = V(0, 1, 0), Q = new THREE.Quaternion();
 export class Space {
   constructor(renderer) {
     this.renderer = renderer; this.scene = new THREE.Scene(); this.eye = { value: V() }; this.time = { value: 0 }; this.sphere = new THREE.SphereGeometry(1, 96, 64);
     // sys: موضع المجموعة في الغرفة ودورانها وحجمها
-    this.sys = new THREE.Group(); this.scene.add(this.sys); this.size = this.sizeTo = 1; this.floor = -1.2; this.view = 'orbits'; this.k = 1; this.boost = 1; this.grow = 1; this.dark = this.darkTo = 1; this.starry = 1; this.focus = null; this.spot = V(); this.focusLight = V(0, .4, 1); this.focusR = .16; this.speed = 1; this.bodies = {}; this.named = true;
+    this.sys = new THREE.Group(); this.scene.add(this.sys); this.size = this.sizeTo = 1; this.yaw = this.tilt = this.spin = 0; this.floor = -1.2; this.view = 'orbits'; this.k = 1; this.boost = 1; this.grow = 1; this.dark = this.darkTo = 1; this.starry = 1; this.focus = null; this.spot = V(); this.focusLight = V(0, .4, 1); this.focusR = .16; this.speed = 1; this.bodies = {}; this.named = true;
   }
+  // الاتجاه: نحو المشاهد (yaw)، ثم ميل القرص (tilt، و90° يجعله على الحائط)، ثم دورانه حول نفسه (spin)
+  orient() { this.sys.quaternion.setFromAxisAngle(Y, this.yaw).multiply(Q.setFromAxisAngle(X, this.tilt)).multiply(Q.setFromAxisAngle(Y, this.spin)); }
   floorLocal() { return (this.floor - this.sys.position.y) / this.size; }
   async load(onProgress) {
     const names = [...PLANETS.map(p => [p, p + '.jpg', 1]), ['moon', 'moon.jpg', 1], ['earth_x', 'earth_x.jpg'], ['ring', 'ring.png', 1], ...['earth', 'mars', 'mercury', 'moon'].map(p => [p + '_h', p + '_h.jpg'])], t = {}; let n = 0;
@@ -201,10 +204,10 @@ export class Space {
   scatter() { for (const b of Object.values(this.bodies)) { b.from.set(0, 0, 0); b.rFrom = .001; } this.k = 0; }      // تخرج الكواكب من الشمس
   setView(v) { if (v === this.view && this.k >= 1) return; for (const b of Object.values(this.bodies)) { b.from.copy(b.local); b.rFrom = b.r; } this.view = v; this.k = 0; }
   // نأخذ مواضع الكواكب الحالية في الغرفة قبل نقل المجموعة، فتطير منها إلى مواضعها الجديدة
-  moveTo(p, yaw, v) {
+  moveTo(p, yaw, v, { tilt = 0, spin = 0, size = 1 } = {}) {
     const w = {}; for (const id of IDS) w[id] = this.bodies[id].local.clone().applyMatrix4(this.sys.matrixWorld), w[id].r = this.bodies[id].r * this.size;
-    this.sys.position.copy(p); this.sys.rotation.y = yaw; this.size = this.sizeTo = 1; this.sys.scale.setScalar(1); this.sys.updateMatrixWorld(true); const inv = this.sys.matrixWorld.clone().invert();
-    this.view = v; for (const id of IDS) { const b = this.bodies[id]; b.from.copy(w[id]).applyMatrix4(inv); b.rFrom = w[id].r; } this.k = 0;
+    this.sys.position.copy(p); Object.assign(this, { yaw, tilt, spin }); this.orient(); this.size = this.sizeTo = size; this.sys.scale.setScalar(size); this.sys.updateMatrixWorld(true); const inv = this.sys.matrixWorld.clone().invert();
+    this.view = v; for (const id of IDS) { const b = this.bodies[id]; b.from.copy(w[id]).applyMatrix4(inv); b.rFrom = w[id].r / size; } this.k = 0;
   }
   // الدقة العالية للكوكب القريب وحده، حفاظًا على ذاكرة الهاتف
   async sharpen(id) {
@@ -221,7 +224,7 @@ export class Space {
 
   update(dt, camera, tagOf) {
     const eye = this.eye.value.setFromMatrixPosition(camera.matrixWorld); this.time.value += dt; const calm = this.calm;
-    this.k = Math.min(1, this.k + dt / (calm ? .01 : 1.9)); this.size = D(this.size, this.sizeTo, 8, dt); this.sys.scale.setScalar(this.size); this.sys.updateMatrixWorld(true);
+    this.k = Math.min(1, this.k + dt / (calm ? .01 : 1.9)); this.size = D(this.size, this.sizeTo, 8, dt); this.orient(); this.sys.scale.setScalar(this.size); this.sys.updateMatrixWorld(true);
     const v = this.view, foc = this.focus ? 1 : 0, out = { p: V() }, view = 2 / camera.projectionMatrix.elements[5], half = camera.projectionMatrix.elements[5];
     const sunW = V().setFromMatrixPosition(this.sys.matrixWorld), quat = this.sys.quaternion;
     this.dark = D(this.dark, this.darkTo, 3, dt); this.dome.material.uniforms.dark.value = this.dark; this.dome.material.uniforms.band.value = this.starry; this.stars.material.uniforms.a.value = Math.min(1, this.dark * 1.15) * this.starry; this.stars.material.uniforms.px.value = this.renderer.getPixelRatio() * .8;
@@ -257,10 +260,11 @@ export class Space {
       for (const [t, use] of [[b.tag, !far], [b.far, !!far]]) { if (!t) continue; t.visible = use && b.ta > .02; if (!t.visible) continue; const d = eye.distanceTo(b.world), h = d * view * .03; t.position.copy(b.world); t.position.y += b.radius * (id === 'saturn' ? 1.35 : 1.12) + h * .35; if ((far && d > 3) || (v === 'sizes' && i < 5)) t.position.y += h * 1.2 * (i % 2 ? 1 : 0); t.scale.set(h * t.userData.aspect, h, 1); t.material.opacity = b.ta * (v === 'sizes' && isSun ? 0 : .92); }
     });
     this.rocks.rotation.y += dt * .035; this.rocks.material.opacity = D(this.rocks.material.opacity, v === 'orbits' ? (foc ? .15 : .9) * ease(this.k * 2 - 1) : 0, 6, dt); this.rocks.visible = this.rocks.material.opacity > .02;
-    this.pool.visible = this.warm > 0; if (this.pool.visible) { this.pool.position.set(sunW.x, this.floor + .005, sunW.z); this.pool.scale.setScalar(1.5 * this.size); this.pool.material.opacity = D(this.pool.material.opacity, v === 'sizes' ? 0 : (foc ? .1 : .34) * this.warm, 3, dt); }
+    const low = THREE.MathUtils.clamp(1.4 - (sunW.y - this.floor) * .5, 0, 1) * (1 - .8 * Math.abs(Math.sin(this.tilt)));      // يخفت كلما ارتفعت المجموعة
+    this.pool.visible = this.warm > 0; if (this.pool.visible) { this.pool.position.set(sunW.x, this.floor + .005, sunW.z); this.pool.scale.setScalar(1.5 * this.size); this.pool.material.opacity = D(this.pool.material.opacity, v === 'sizes' ? 0 : (foc ? .1 : .34) * this.warm * low, 3, dt); }
   }
   moonFrame(b, dt, f) {
-    const a = this.time.value * .22, m = this.moon, r = b.radius * .2725, d = b.radius * THREE.MathUtils.lerp(1.9, 2.05, f); m.position.set(Math.cos(a) * d, Math.sin(a) * d * .12, -Math.sin(a) * d).applyQuaternion(this.sys.quaternion).add(b.world); m.scale.setScalar(r); m.rotation.y = a + this.sys.rotation.y - Math.PI / 2; m.updateMatrixWorld(true);
+    const a = this.time.value * .22, m = this.moon, r = b.radius * .2725, d = b.radius * THREE.MathUtils.lerp(1.9, 2.05, f); m.position.set(Math.cos(a) * d, Math.sin(a) * d * .12, -Math.sin(a) * d).applyQuaternion(this.sys.quaternion).add(b.world); m.scale.setScalar(r); m.quaternion.copy(this.sys.quaternion).multiply(Q.setFromAxisAngle(Y, a - Math.PI / 2)); m.updateMatrixWorld(true);
     m.material.uniforms.rot.value.setFromMatrix4(m.matrixWorld); m.visible = this.view !== 'distances' || f > .1;
   }
 }
