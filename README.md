@@ -8,4 +8,4 @@
 
 للتشغيل محليًا: `python3 -m http.server` ثم افتح `http://localhost:8000`.
 
-المصادر والرخص في [CREDITS.md](CREDITS.md).
+لإكمال المشروع من مكان آخر اقرأ [HANDOFF.md](HANDOFF.md). المصادر والرخص في [CREDITS.md](CREDITS.md).

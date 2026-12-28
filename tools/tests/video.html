@@ -1,0 +1,10 @@
+<!DOCTYPE html><canvas id=c width=720 height=1280></canvas><script type="importmap">{"imports":{"three":"http://127.0.0.1:8102/vendor/three.module.js"}}</script><script type="module">
+import * as T from 'three';const r=new T.WebGLRenderer({canvas:c,antialias:true,preserveDrawingBuffer:true});r.setSize(720,1280,false);const s=new T.Scene();
+function tex(seed,n,base){const k=document.createElement('canvas');k.width=k.height=1024;const x=k.getContext('2d');x.fillStyle=base;x.fillRect(0,0,1024,1024);let q=seed;const R=()=>(q=(q*16807)%2147483647)/2147483647;for(let i=0;i<n;i++){x.fillStyle=`hsl(${R()*360},${30+R()*40}%,${15+R()*70}%)`;const w=8+R()*70;x.save();x.translate(R()*1024,R()*1024);x.rotate(R()*6);x.fillRect(-w/2,-w/3,w,w*.66);x.restore()}const t=new T.CanvasTexture(k);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;return t}
+const f=tex(7,500,'#b9a78c');f.repeat.set(3,3);const w=tex(99,300,'#d8d4cc');w.repeat.set(3,1);
+const fl=new T.Mesh(new T.PlaneGeometry(9,9),new T.MeshBasicMaterial({map:f}));fl.rotation.x=-Math.PI/2;s.add(fl);
+const wa=new T.Mesh(new T.PlaneGeometry(9,3),new T.MeshBasicMaterial({map:w}));wa.position.set(0,1.5,-4);s.add(wa);
+for(let i=0;i<6;i++){const b=new T.Mesh(new T.BoxGeometry(.4,.5+.1*i,.4),new T.MeshBasicMaterial({map:tex(200+i*31,80,'#888')}));b.position.set(-1.5+.6*i,.25+.05*i,-2.2-(i%3)*.5);s.add(b)}
+const cam=new T.PerspectiveCamera(64,720/1280,.05,50);
+window.frame=t=>{const x=pose(t);cam.position.set(...x);cam.rotation.set(-.42,0,0);r.render(s,cam);return c.toDataURL('image/jpeg',.9)};
+window.pose=t=>{const e=t<1.5?0:1;const u=t-1.5;return [e*.45*Math.sin(u*Math.PI*2/6),1.4+e*.08*(1-Math.cos(u*Math.PI*2/6)),e*-.35*(1-Math.cos(u*Math.PI*2/6))/2]};window.ok=1</script>

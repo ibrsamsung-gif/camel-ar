@@ -1,0 +1,2 @@
+const {chromium}=require('playwright-core');const fs=require('fs');(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});const p=await b.newPage();p.on('pageerror',e=>console.log(e.message));await p.goto('http://127.0.0.1:8102/tools/tests/video.html');await p.waitForFunction('window.ok');const o=fs.createWriteStream('/tmp/cam.mjpeg');
+for(let i=0;i<405;i++){const u=await p.evaluate(t=>frame(t),i/30);o.write(Buffer.from(u.slice(23),'base64'))}o.end();await b.close()})()

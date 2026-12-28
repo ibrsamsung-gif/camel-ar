@@ -3,6 +3,7 @@ import { loadCamel, SPOTS } from './camel.js';
 import { World, label } from './world.js';
 import { Sound } from './sound.js?v=5';
 import { TEXT, LEN } from './text.js?v=5';
+import { Photo, compose, renderOver } from './photo.js?v=5';
 import * as slam from './slam.js?v=5';
 
 const $ = id => document.getElementById(id);
@@ -240,16 +241,18 @@ function sizeText() { $('size').textContent = Math.abs(camel.sizeTo - 1) < .03 ?
 function setMode(m) {
   mode = m; document.body.dataset.mode = m; $('home').hidden = m !== 'home'; $('hud').hidden = m === 'home';
   world.setStudio(m === 'home' || m === 'studio'); guide(''); $('dock').hidden = !(m === 'studio' || (placed && m !== 'home'));
-  $('call').hidden = $('size').hidden = $('back').hidden = m === 'studio'; $('go').hidden = m !== 'studio';
+  $('call').hidden = $('size').hidden = $('back').hidden = m === 'studio'; $('go').hidden = m !== 'studio'; showShot();
 }
+const showShot = () => { const b = $('shot'); if (b) b.hidden = !placed || mode === 'home'; };
 function place(p, yaw) {
   placed = true; floor = p.y; world.reticle.visible = false;
   camel.halt(); camel.root.position.copy(p); camel.root.rotation.y = yaw; camel.root.visible = true;
-  camel.size = .02; camel.sizeTo = 1; sizeText(); $('dock').hidden = false; guide('');
+  camel.size = .02; camel.sizeTo = 1; sizeText(); $('dock').hidden = false; guide(''); showShot();
   navigator.vibrate?.(30);
   if (met) react(); else tell('intro');                      // عرّفنا الراوي بالجمل في الصفحة، فلا نكرره
 }
 function leaveAR() {
+  photo.close(); shot = null;
   sound.hush(); lastTold = null; stopFx(); quiz = null; ruler = false; world.ruler.visible = false; $('rule').setAttribute('aria-pressed', false); world.reticle.visible = false; $('chip').hidden = true;
   stream?.getTracks().forEach(t => t.stop()); stream = null; $('cam').hidden = true; $('cam').srcObject = null;
   if (track) { track.stop(); track = null; $('feed').hidden = true; renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setAnimationLoop(tick); }
@@ -266,7 +269,7 @@ function explore(l) {
 }
 
 async function startXR() {
-  const s = await navigator.xr.requestSession('immersive-ar', { requiredFeatures: ['hit-test'], optionalFeatures: ['dom-overlay', 'light-estimation'], domOverlay: { root: $('ui') } });
+  const s = await navigator.xr.requestSession('immersive-ar', { requiredFeatures: ['hit-test'], optionalFeatures: ['dom-overlay', 'light-estimation', 'camera-access'], domOverlay: { root: $('ui') } });
   session = s; placed = false; camel.root.visible = false; setMode('xr'); renderer.setClearAlpha(0);
   s.addEventListener('end', () => { session = null; xrHit = null; leaveAR(); });
   await renderer.xr.setSession(s);
@@ -411,7 +414,28 @@ function step(dt, t, frame) {
     world.update(dt, mode !== 'home' && mode !== 'studio' ? V(eye.x, floor, eye.z) : V(orbit.tx, 0, orbit.tz)); sound.listen(camera);
   } else for (const id in marks) marks[id].dot.visible = marks[id].tag.visible = false;
   renderer.render(scene, camera);
+  if (shot) { const s = shot; shot = null; try { s.ok(picture(frame)); } catch (e) { s.no(e); } }
 }
+// الصورة تُؤخذ داخل الإطار نفسه، بعد إخفاء النقاط والأسماء
+let shot = null;
+function picture(frame) {
+  const hide = [world.ruler, world.reticle, ...Object.values(marks).flatMap(m => [m.dot, m.tag])].filter(o => o.visible);
+  for (const o of hide) o.visible = false;
+  try {
+    if (mode === 'xr') {                                   // أندرويد: صورة الكاميرا متاحة إن سمح بها المتصفح
+      const v = frame?.getViewerPose(renderer.xr.getReferenceSpace())?.views[0], tex = v?.camera && renderer.xr.getCameraTexture(v.camera);
+      if (!tex) return null;
+      const eye = renderer.xr.getCamera().cameras[0], w = 1080, h = Math.round(w * v.camera.height / v.camera.width);
+      return renderOver(THREE, renderer, scene, eye, tex, w, h);
+    }
+    renderer.render(scene, camera);
+    return compose([...(mode === 'slam' ? [$('feed')] : mode === 'camera' ? [$('cam')] : []), renderer.domElement]);
+  } finally { for (const o of hide) o.visible = true; }
+}
+const photo = new Photo({ root: $('ui'), name: 'camel', title: 'أنا والجمل العربي', grab: () => new Promise((ok, no) => { shot = { ok, no }; }),
+  onCount: n => { if (n === 1 && !playing && camel) react(); } });
+photo.button.id = 'shot'; $('hud').append(photo.button);
+photo.button.addEventListener('beforexrselect', e => e.preventDefault());
 function measure(eye) {
   if (mode !== 'xr' && mode !== 'slam') return 'قمة السنام: 2.15 م';
   const d = Math.hypot(eye.x - camel.root.position.x, eye.z - camel.root.position.z), up = Math.round((2.15 * camel.size - (eye.y - floor)) * 100);
@@ -427,4 +451,4 @@ try {
   scene.add(camel.root); buildMarks(); placed = true;
   $('load').hidden = true; $('levels').hidden = false;
 } catch (e) { console.error(e); $('load').querySelector('span').textContent = 'تعذّر تحميل الجمل. تحقق من الاتصال ثم أعد فتح الصفحة.'; }
-if (new URLSearchParams(location.search).has('test')) window.app = { THREE, tick, renderer, camera, world, camel, marks, orbit, orbitTo, step, tell, tap, setMode, place, look, bringBack, get mode() { return mode; }, sound, get playing() { return playing; }, get quiz() { return quiz; } };
+if (new URLSearchParams(location.search).has('test')) window.app = { renderOver, photo, THREE, tick, renderer, camera, world, camel, marks, orbit, orbitTo, step, tell, tap, setMode, place, look, bringBack, get mode() { return mode; }, sound, get playing() { return playing; }, get quiz() { return quiz; } };
