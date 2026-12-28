@@ -1,9 +1,9 @@
 import * as THREE from 'three';
-import { Space, SCALES, metres } from './space.js?v=7';
-import { BODIES, IDS, PLANETS, FACTS } from './data.js?v=7';
-import { Trio } from './trio.js?v=7';
-import { Sound } from './sound.js?v=7';
-import { TEXT, LEN } from './text.js?v=7';
+import { Space, SCALES, metres } from './space.js?v=8';
+import { BODIES, IDS, PLANETS, FACTS } from './data.js?v=8';
+import { Trio, STAGES } from './trio.js?v=8';
+import { Sound } from './sound.js?v=8';
+import { TEXT, LEN } from './text.js?v=8';
 import { Photo, compose, renderOver } from '../photo.js?v=5';
 import { QR } from '../share/qr.js';
 import * as slam from '../slam.js?v=5';
@@ -94,7 +94,7 @@ function setView(v, say = true) {
   } else if (free(view) && home) space.moveTo(home.p, home.yaw, view, same ? home : { ...home, spin: 0 }); else { const t = anchor(view); space.moveTo(t.p, t.yaw, view, t); }
   if (!inPage()) dockFor();
   chip(); if (view === 'trio') { if (say) lab.open('day'); } else if (say && !quiz) tell(clip(view));
-  if (view === 'distances') guide(inPage() ? 'اسحب إلى الأسفل لتتقدم بين الكواكب' : mode === 'camera' ? 'التفت لترى الكواكب، والمس أيًّا منها ليقترب' : fit === 'hall' ? 'امشِ بحذر، وراقب بُعدك عن الشمس' : 'اقترب من الشمس لترى الكواكب القريبة منها', 6500); else if (view === 'sizes') guide(inPage() ? 'اسحب لتلتفت بين الكواكب' : 'التفت يمينًا ويسارًا لترى الكواكب كلها', 5500); else guide('');
+  if (view === 'distances') guide(inPage() ? 'كل كرة تدل على مكان كوكبها. اسحب إلى الأسفل لتتقدم بينها' : mode === 'camera' ? 'التفت لترى الكواكب، والمس أيًّا منها ليقترب' : fit === 'hall' ? 'امشِ بحذر، وراقب بُعدك عن الشمس' : 'كل كرة تدل على مكان كوكبها. اقترب من الشمس لترى ما حولها', 6500); else if (view === 'sizes') guide(inPage() ? 'اسحب لتلتفت بين الكواكب' : 'التفت يمينًا ويسارًا لترى الكواكب كلها', 5500); else guide('');
 }
 // شرح المسافات يذكر الأمتار والخطوات، فلا يصح إلا في مقاس القاعة
 const clip = v => v === 'orbits' ? 'intro' : v === 'distances' && !inPage() && fit !== 'hall' ? 'distances2' : v;
@@ -105,14 +105,14 @@ let chipHtml = '';
 function setChip(b, t) { const h = `${b}|${t}`; $('chip').hidden = false; if (h === chipHtml) return; chipHtml = h; const e = document.createElement('b'); e.textContent = b; $('chip').replaceChildren(...(b ? [e] : []), t); }
 function chip() {
   if (quiz || carry) return void ($('chip').hidden = true);
-  if (space.focus) return setChip(BODIES[space.focus].name, FACTS[level][space.focus] + (space.focus === 'earth' && level === 'school' ? ' · القمر أبعد مما يظهر هنا' : ''));
-  if (view === 'trio') return setChip('', space.lab.tiltTo ? 'للتوضيح: ميل المدار أكبر من الحقيقة' : 'للتوضيح: الأحجام والمسافات ليست بمقياس');
-  if (view === 'orbits') return setChip('', level === 'kids' ? 'للعرض فقط: الكواكب في الحقيقة أبعد' : 'نموذج للعرض: الأحجام والمسافات ليست بمقياس');
-  if (view === 'sizes') return setChip('الأحجام صحيحة', level === 'kids' ? 'أما المسافات فلا' : 'بمقياس واحد، أما المسافات فلا');
-  if (space.sc === SCALES.table) return setChip('المسافات صحيحة', level === 'school' ? `كل ${metres(space.sc.au)} = 150 مليون كم · الكواكب مكبّرة` : `كل ${metres(space.sc.au)} = بُعد الأرض عن الشمس`);
+  if (space.focus) return setChip(BODIES[space.focus].name, FACTS[level][space.focus]);
+  if (view === 'trio') return setChip('', space.lab.tiltTo ? 'يميل مدار القمر 5° عن مدار الأرض' : lab.task ? 'تحدَّ نفسك' : STAGES[lab.stage]);
+  if (view === 'orbits') return setChip('', level === 'kids' ? 'ترتيب الكواكب حول الشمس' : 'ترتيب الكواكب، وسرعة كل منها حول الشمس');
+  if (view === 'sizes') return setChip('الأحجام الحقيقية', 'كلها مصغّرة بنسبة واحدة');
+  if (space.sc === SCALES.table) return setChip('المسافات الحقيقية', level === 'school' ? `كل ${metres(space.sc.au)} = 150 مليون كم` : `كل ${metres(space.sc.au)} = بُعد الأرض عن الشمس`);
   const eye = camera.getWorldPosition(V()), s = space.sys.position, m = Math.hypot(eye.x - s.x, eye.z - s.z), d = m / space.sc.au, i = PLANETS.findIndex(p => BODIES[p].au > d), a = PLANETS[i < 0 ? 7 : i - 1], b = PLANETS[i];
   const where = i < 0 ? 'بعد نبتون' : i === 0 ? 'بين الشمس وعطارد' : `بين ${BODIES[a].name} و${BODIES[b].name}`;
-  setChip(`أنت ${where}`, level === 'kids' ? `${metres(m)} من الشمس · الكواكب مكبّرة` : `${metres(m)} = ${Math.round(d * 149.6).toLocaleString('en')} مليون كم · الكواكب مكبّرة`);
+  setChip(where, level === 'kids' ? `${metres(m)} من الشمس` : `من الشمس: ${Math.round(d * 149.6).toLocaleString('en')} مليون كم`);
   const z = i < 0 ? 8 : i; if (zone >= 0 && z !== zone && space.k >= 1) { const id = PLANETS[Math.max(z, zone) - 1]; guide(`عبرت مدار ${BODIES[id].name}`, 2200); sound.chime(z > zone ? [523, 784] : [784, 523]); navigator.vibrate?.(25); }
   zone = z;
 }
@@ -144,7 +144,7 @@ const eyeRay = new THREE.Raycaster();
 function pick(px, py) {
   let best = null, score = 1; const e = camera.getWorldPosition(V());
   for (const id of IDS) {
-    const b = space.bodies[id]; if (space.focus && space.focus !== id && space.focus !== b.of) continue; const p = b.world.clone().project(camera); if (p.z > 1) continue;
+    const b = space.bodies[id]; if (space.absent(id) && !space.focus) continue; if (space.focus && space.focus !== id && space.focus !== b.of) continue; const p = b.world.clone().project(camera); if (p.z > 1) continue;
     const d = Math.hypot((p.x + 1) / 2 * innerWidth - px, (1 - p.y) / 2 * innerHeight - py), rad = b.radius / e.distanceTo(b.world) * camera.projectionMatrix.elements[5] * innerHeight / 2;
     const s = d / (Math.max(rad, 8) + 26) + (id === 'sun' ? .25 : 0); if (s < score) { score = s; best = id; }
   }
@@ -377,7 +377,7 @@ $('lock').onclick = e => { locked = !locked; e.currentTarget.setAttribute('aria-
 $('fit').onclick = $('space').onclick = () => {
   const all = Object.keys(SCALES); fit = all[(all.indexOf(fit) + 1) % all.length]; space.setScale(fit); sized = false; navigator.vibrate?.(15); if (home) home.size = space.sc.size;
   if (carry) carry.dist = space.sc.dist; else if (free(view)) { settle = null; space.sizeTo = space.sc.size; keep(); } else setView(view, false);
-  dockFor(); chip(); if (!carry) guide(view === 'distances' ? `نبتون الآن على بُعد ${metres(30.07 * space.sc.au)} من الشمس` : `مقاس ${{ table: 'الطاولة', room: 'الغرفة', hall: 'القاعة' }[fit]}`, 3000);
+  dockFor(); chip(); if (!carry) guide(view === 'distances' ? `نبتون الآن على بُعد ${metres(BODIES.neptune.au * space.sc.au)} من الشمس` : `مقاس ${{ table: 'الطاولة', room: 'الغرفة', hall: 'القاعة' }[fit]}`, 3000);
 };
 $('prev').onclick = () => hop(-1); $('next').onclick = () => hop(1); $('home-planet').onclick = () => release();
 for (const b of document.querySelectorAll('#hud button')) b.addEventListener('beforexrselect', e => e.preventDefault());
@@ -443,5 +443,5 @@ try {
   await Promise.all([document.fonts.load('600 44px Alexandria', 'الأرض 2'), document.fonts.load('700 40px Ruqaa', 'زحل')]).catch(() => {});
   await space.load(k => { $('load').firstElementChild.style.transform = `scaleX(${k})`; }); lab.face(space.t.moon.image); ready = placed = true; setMode('home');
   $('load').hidden = true; $('levels').hidden = false;
-} catch (e) { console.error(e); (await import('./flat.js?v=7')).start('load'); }
+} catch (e) { console.error(e); (await import('./flat.js?v=8')).start('load'); }
 if (new URLSearchParams(location.search).has('test')) window.app = { THREE, space, renderer, camera, step, tick, bring, release, setView, tap, orbit, orbitTo, first, firstTo, photo, sound, lab, explore, lift, drop, drag, shift, zoom, track3, get lost() { return lost; }, get fit() { return fit; }, get carry() { return carry; }, get mode() { return mode; }, get view() { return view; }, get quiz() { return quiz; }, get playing() { return playing; } };

@@ -137,7 +137,6 @@ export const TEXT = {
    "هذه مجموعتنا الشمسية.",
    "ثمانية كواكب تدور حول الشمس.",
    "الكواكب القريبة تدور أسرع، والبعيدة أبطأ.",
-   "وقد قربنا المسافات هنا، لتراها معًا.",
    "المس أي كوكب، فيقترب منك."
   ],
   "sizes": [
@@ -278,4 +277,4 @@ export const TEXT = {
   ]
  }
 };
-export const LEN = {"kids": {"intro": 11.2, "sizes": 9.7, "distances": 9.2, "distances2": 11.9, "sun": 12.2, "mercury": 7.7, "venus": 7.5, "earth": 11.0, "moon": 14.3, "mars": 10.5, "jupiter": 8.4, "saturn": 7.5, "uranus": 7.6, "neptune": 7.6, "quiz": 2.9, "quiz2": 2.8, "quiz3": 4.2, "win": 4.8, "wrong": 3.6, "t_day": 14.4, "t_phases": 12.7, "t_solar": 15.0, "t_lunar": 12.3, "t_tilt": 11.5, "t_1": 6.7, "t_2": 5.4, "t_3": 5.8, "t_win": 5.1}, "school": {"intro": 17.7, "sizes": 15.0, "distances": 16.0, "distances2": 17.6, "sun": 16.0, "mercury": 23.3, "venus": 15.4, "earth": 14.8, "moon": 19.6, "mars": 15.3, "jupiter": 13.1, "saturn": 12.0, "uranus": 11.3, "neptune": 14.1, "quiz": 3.6, "quiz2": 5.6, "quiz3": 6.1, "win": 5.6, "wrong": 3.6, "t_day": 16.2, "t_phases": 18.1, "t_solar": 18.4, "t_lunar": 13.3, "t_tilt": 16.5, "t_1": 7.8, "t_2": 4.3, "t_3": 6.6, "t_win": 6.2}};
+export const LEN = {"kids": {"intro": 11.2, "sizes": 9.7, "distances": 9.2, "distances2": 11.9, "sun": 12.2, "mercury": 7.7, "venus": 7.5, "earth": 11.0, "moon": 14.3, "mars": 10.5, "jupiter": 8.4, "saturn": 7.5, "uranus": 7.6, "neptune": 7.6, "quiz": 2.9, "quiz2": 2.8, "quiz3": 4.2, "win": 4.8, "wrong": 3.6, "t_day": 14.4, "t_phases": 12.7, "t_solar": 15.0, "t_lunar": 12.3, "t_tilt": 11.5, "t_1": 6.7, "t_2": 5.4, "t_3": 5.8, "t_win": 5.1}, "school": {"intro": 13.9, "sizes": 15.0, "distances": 16.0, "distances2": 17.6, "sun": 16.0, "mercury": 23.3, "venus": 15.4, "earth": 14.8, "moon": 19.6, "mars": 15.3, "jupiter": 13.1, "saturn": 12.0, "uranus": 11.3, "neptune": 14.1, "quiz": 3.6, "quiz2": 5.6, "quiz3": 6.1, "win": 5.6, "wrong": 3.6, "t_day": 16.2, "t_phases": 18.1, "t_solar": 18.4, "t_lunar": 13.3, "t_tilt": 16.5, "t_1": 7.8, "t_2": 4.3, "t_3": 6.6, "t_win": 6.2}};
