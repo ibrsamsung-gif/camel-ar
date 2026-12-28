@@ -26,8 +26,7 @@
 | خلفية الحيوانات (`share/ambient/animals.mp3`): طيور وحشرات عند مورد ماء في متنزه كروغر، جنوب إفريقيا | "KrugerWateringHole" by stomachache, https://freesound.org/people/stomachache/sounds/70308/ | CC0 1.0 | قص وتصفية وحلقة |
 | خلفية الأحياء (`share/ambient/biology.mp3`): نبض قلب | "HEARTBEAT" by SamuelGremaud, https://freesound.org/people/SamuelGremaud/sounds/571204/ | CC0 1.0 | حلقة، وتقوية النغمات التي تسمعها سماعة الهاتف |
 | خلفية الكيمياء (`share/ambient/chemistry.mp3`): فقاعات الثلج الجاف في الماء | "Dry Ice Bubbling in Water" by unfa, https://freesound.org/people/unfa/sounds/504930/ | CC0 1.0 | قص وتنقية خفيفة وحلقة |
-| صوت الراوي للجمل | مولّد بالذكاء الاصطناعي: ElevenLabs، https://elevenlabs.io، بصوتي «أرين» و«مالك» | الخطة المجانية: استخدام غير تجاري مع ذكر elevenlabs.io | قص وتوحيد المستوى |
-| صوت الراوي لبقية الحيوانات، وللقمر وتجربة الأرض والقمر والشمس | تسجيلات سلّمها صاحب المشروع في 2026-12-28 | اسم أداة التوليد يُضاف حين يُعرف | قص وتوحيد مستوى |
+| صوت الراوي في الموقع كله | مولّد بالذكاء الاصطناعي بمحرك الصوت المدمج في Instinct: صوت Sulafat (امرأة) وصوت Achird (رجل)، كما أفاد صاحب المشروع | رخصة الاستخدام لم تُراجع | قص وتوحيد مستوى |
 | تتبّع الحركة على آيفون (`vendor/xr8/`) | 8th Wall XR Engine 1.0.0, © 2026 Niantic Spatial, Inc., https://github.com/8thwall/engine | XR Engine License Agreement، نصها في `vendor/xr8/LICENSE`. ليست مفتوحة المصدر: يُمنع تعديل المحرّك أو بيعه، ويُقدَّم بلا ضمان | — |
 | three.js r188 | https://threejs.org | MIT | — |
 | خط Alexandria وخط Aref Ruqaa | Google Fonts / Fontsource | SIL OFL 1.1 | — |
@@ -52,7 +51,7 @@
 | المشتري | NASA/JPL/Space Science Institute: كاسيني، PIA07782 | dmongrel/the-sun-life-of-a-photon |
 | النجوم (`stars.bin`) | Yale Bright Star Catalogue, 5th ed. | مستودع pcwilliams/solarsystem |
 | الزهرة وزحل وأورانوس ونبتون، والشمس، ودرب التبانة | رسم برمجي من عمل المشروع، وليست صورًا فوتوغرافية. حدود حلقات زحل من NASA PDS Ring-Moon Systems Node | `tools/planets/build_textures.py` و`planets/space.js` |
-| صوت الراوي | تسجيلات سلّمها صاحب المشروع في 2026-12-28 | اسم أداة التوليد يُضاف حين يُعرف |
+| صوت الراوي | مولّد بالذكاء الاصطناعي بمحرك الصوت المدمج في Instinct: صوت Sulafat (امرأة) وصوت Achird (رجل)، كما أفاد صاحب المشروع | |
 | النغمات | مولّدة في `planets/sound.js` | — |
 
 عُدّلت الألوان والتباين، وملئت فجوات القطبين في خريطة عطارد.
@@ -61,4 +60,4 @@
 - NASA Planetary Fact Sheet: https://nssdc.gsfc.nasa.gov/planetary/factsheet/ (الأقطار والمسافات والسنوات والأيام والحرارة)
 - صفحات الحقائق في https://science.nasa.gov لعطارد والمريخ والمشتري وزحل ونبتون والشمس
 
-- صوت الراوي للكواكب: ElevenLabs، https://elevenlabs.io، بصوتي «أرين» و«مالك». الخطة المجانية: استخدام غير تجاري مع ذكر elevenlabs.io.
+- صوت الراوي: مولّد بالذكاء الاصطناعي بمحرك الصوت المدمج في Instinct: صوت Sulafat (امرأة) وصوت Achird (رجل)، كما أفاد صاحب المشروع.

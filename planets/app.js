@@ -1,9 +1,9 @@
 import * as THREE from 'three';
-import { Space, SCALES, metres } from './space.js?v=9';
-import { BODIES, IDS, PLANETS, FACTS } from './data.js?v=9';
-import { Trio, STAGES } from './trio.js?v=9';
-import { Sound } from './sound.js?v=9';
-import { TEXT, LEN } from './text.js?v=9';
+import { Space, SCALES, metres } from './space.js?v=10';
+import { BODIES, IDS, PLANETS, FACTS } from './data.js?v=10';
+import { Trio, STAGES } from './trio.js?v=10';
+import { Sound } from './sound.js?v=10';
+import { TEXT, LEN } from './text.js?v=10';
 import { Photo, compose, renderOver } from '../photo.js?v=5';
 import { QR } from '../share/qr.js';
 import * as slam from '../slam.js?v=5';
@@ -97,6 +97,7 @@ function setView(v, say = true) {
   if (view === 'distances') guide(inPage() ? 'كل كرة تدل على مكان كوكبها. اسحب إلى الأسفل لتتقدم بينها' : mode === 'camera' ? 'التفت لترى الكواكب، والمس أيًّا منها ليقترب' : fit === 'hall' ? 'امشِ بحذر، وراقب بُعدك عن الشمس' : 'كل كرة تدل على مكان كوكبها. اقترب من الشمس لترى ما حولها', 6500); else if (view === 'sizes') guide(inPage() ? 'اسحب لتلتفت بين الكواكب' : 'التفت يمينًا ويسارًا لترى الكواكب كلها', 5500); else guide('');
 }
 // شرح المسافات يذكر الأمتار والخطوات، فلا يصح إلا في مقاس القاعة
+const told = () => /^distances/.test(lastTold) ? clip('distances') : lastTold;            // إعادة السماع بعد تغيير المقاس
 const clip = v => v === 'orbits' ? 'intro' : v === 'distances' && !inPage() && fit !== 'hall' ? 'distances2' : v;
 // من جهة الشمس نرى ظل القمر على الأرض، واحمرار القمر في ظلها
 const trioCam = () => { const yaw = { solar: -1, lunar: -.5, day: .12, phases: .3 }[lab.stage]; return tall() ? { yaw, pitch: .4, dist: lab.stage === 'solar' ? 2.7 : 3.6, tx: -.26, ty: lab.stage === 'solar' ? -.27 : -.36, tz: 0 } : { yaw, pitch: .4, dist: 2.1, tx: -.28, ty: -.21, tz: 0 }; };
@@ -363,7 +364,7 @@ $('close').onclick = () => { if (quiz) { endQuiz(); if (space.focus) release(fal
 const muteTo = m => { sound.mute(m); $('mute').setAttribute('aria-pressed', m); $('mute').lastElementChild.textContent = m ? 'مكتوم' : 'الصوت'; };
 $('mute').onclick = () => dispatchEvent(new CustomEvent('sound-mute', { detail: { on: !sound.muted } }));
 addEventListener('sound-mute', e => muteTo(!!e.detail?.on)); muteTo(sound.muted);
-$('again').onclick = $('unlock').onclick = () => { sound.start(); if (lastTold) tell(lastTold); };
+$('again').onclick = $('unlock').onclick = () => { sound.start(); if (lastTold) tell(told()); };
 document.addEventListener('visibilitychange', () => { if (document.hidden) sound.el.pause(); else sound.nudge(); });
 for (const b of document.querySelectorAll('[data-view]')) b.onclick = () => { setView(b.id); dockFor(); };
 for (const b of document.querySelectorAll('[data-stage]')) b.onclick = () => { lab.open(b.dataset.stage); chip(); };
@@ -377,6 +378,7 @@ $('lock').onclick = e => { locked = !locked; e.currentTarget.setAttribute('aria-
 $('fit').onclick = $('space').onclick = () => {
   const all = Object.keys(SCALES); fit = all[(all.indexOf(fit) + 1) % all.length]; space.setScale(fit); sized = false; navigator.vibrate?.(15); if (home) home.size = space.sc.size;
   if (carry) carry.dist = space.sc.dist; else if (free(view)) { settle = null; space.sizeTo = space.sc.size; keep(); } else setView(view, false);
+  if (/^distances/.test(playing?.name) && playing.name !== told()) tell(told());
   dockFor(); chip(); if (!carry) guide(view === 'distances' ? `نبتون الآن على بُعد ${metres(BODIES.neptune.au * space.sc.au)} من الشمس` : `مقاس ${{ table: 'الطاولة', room: 'الغرفة', hall: 'القاعة' }[fit]}`, 3000);
 };
 $('prev').onclick = () => hop(-1); $('next').onclick = () => hop(1); $('home-planet').onclick = () => release();
@@ -443,5 +445,5 @@ try {
   await Promise.all([document.fonts.load('600 44px Alexandria', 'الأرض 2'), document.fonts.load('700 40px Ruqaa', 'زحل')]).catch(() => {});
   await space.load(k => { $('load').firstElementChild.style.transform = `scaleX(${k})`; }); lab.face(space.t.moon.image); ready = placed = true; setMode('home');
   $('load').hidden = true; $('levels').hidden = false;
-} catch (e) { console.error(e); (await import('./flat.js?v=9')).start('load'); }
+} catch (e) { console.error(e); (await import('./flat.js?v=10')).start('load'); }
 if (new URLSearchParams(location.search).has('test')) window.app = { THREE, space, renderer, camera, step, tick, bring, release, setView, tap, orbit, orbitTo, first, firstTo, photo, sound, lab, explore, lift, drop, drag, shift, zoom, track3, get lost() { return lost; }, get fit() { return fit; }, get carry() { return carry; }, get mode() { return mode; }, get view() { return view; }, get quiz() { return quiz; }, get playing() { return playing; } };

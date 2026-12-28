@@ -23,6 +23,7 @@ for f,m in M.items():
 r=sorted((x['dur']/len(re.sub('[^ء-ي]','',x['text'])),x['id'],x['dur']) for x in idx); print(len(idx),'مقطعًا. الأقصر والأطول قياسًا إلى نصه:',r[:4],r[-4:])
 # تسجيلان وُضعت فيهما وقفة الثانيتين في غير مكانها: نعيد القص عند حدود الجمل
 def piece(f,parts,o,gap=.4):
+    if not pathlib.Path(A+f).exists(): return
     fs=''.join(f'[0:a]atrim={a}:{b},asetpts=PTS-STARTPTS,afade=in:d=0.02,afade=out:st={b-a-.05}:d=0.05,apad=pad_dur={gap if i<len(parts)-1 else .05}[p{i}];' for i,(a,b) in enumerate(parts))
     subprocess.run(['ffmpeg','-v','error','-y','-i',A+f,'-filter_complex',fs+''.join(f'[p{i}]' for i in range(len(parts)))+f'concat=n={len(parts)}:v=0:a=1','-ac','1',O/o],check=True)
 piece('horse_school.mp3',[(35.71,40.6),(42.42,46.75)],'horse_school_foot.wav')

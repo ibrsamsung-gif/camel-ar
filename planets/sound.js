@@ -11,7 +11,7 @@ export class Sound {
   }
   load(level, clips) {
     this.level = level;
-    for (const f of clips) { const k = `${level}/${f}`; if (this.url[k] === undefined) { this.url[k] = ''; fetch(path(k) + '?v=9').then(r => r.ok ? r.blob() : Promise.reject(r.status)).then(b => { this.url[k] = URL.createObjectURL(new Blob([b], { type: 'audio/mpeg' })); }).catch(e => console.warn('audio', k, e)); } }
+    for (const f of clips) { const k = `${level}/${f}`; if (this.url[k] === undefined) { this.url[k] = ''; fetch(path(k) + '?v=10').then(r => r.ok ? r.blob() : Promise.reject(r.status)).then(b => { this.url[k] = URL.createObjectURL(new Blob([b], { type: 'audio/mpeg' })); }).catch(e => console.warn('audio', k, e)); } }
   }
   start() {                                                 // يُستدعى من لمسة المستخدم
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}
