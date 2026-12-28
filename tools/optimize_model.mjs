@@ -11,6 +11,6 @@ const soft=new Set(d.getRoot().listMaterials().filter(m=>m.getAlphaMode()!=='OPA
 for(const m of d.getRoot().listMaterials())m.setExtension('KHR_materials_sheen',null);
 for(const t of d.getRoot().listTextures()){const k=Object.keys(S).find(k=>new RegExp(k,'i').test(t.getName()||'')),[w,q]=S[k]||[1024,80];if(soft.has(t)){const b=await sharp(Buffer.from(t.getImage())).resize(w,w,{fit:'inside'}).webp({quality:q,alphaQuality:90,effort:6}).toBuffer();t.setImage(b).setMimeType('image/webp');d.createExtension(EXTTextureWebP).setRequired(true);console.log(t.getName(),w,b.length,'webp');continue}
 const b=await sharp(Buffer.from(t.getImage())).removeAlpha().resize(w,w,{fit:'inside'}).jpeg({quality:q,mozjpeg:true,chromaSubsampling:/base/i.test(t.getName())?'4:2:0':'4:4:4'}).toBuffer();t.setImage(b).setMimeType('image/jpeg');console.log(t.getName(),w,b.length)}
-await d.transform(reorder({encoder:MeshoptEncoder}),quantize({pattern:/^(NORMAL|TEXCOORD|JOINTS|WEIGHTS)(_\d)?$/,quantizeNormal:10,quantizeTexcoord:14}));
+await d.transform(reorder({encoder:MeshoptEncoder}),quantize({pattern:/^(NORMAL|TEXCOORD|JOINTS|WEIGHTS|COLOR)(_\d)?$/,quantizeNormal:10,quantizeColor:8,quantizeTexcoord:14}));
 const {EXTMeshoptCompression}=await import('@gltf-transform/extensions');d.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({method:EXTMeshoptCompression.EncoderMethod.QUANTIZE});
 await io.write(dst,d);

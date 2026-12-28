@@ -24,7 +24,7 @@ export async function loadAnimal(id, cfg, onProgress = () => {}) {
   let gltf;
   try { gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(bytes, ''); } finally { self.createImageBitmap = cib; }
   // driver: ملف اختياري لحيوان يحتاج إلى حركات خاصة. من دونه تكفي البيانات
-  const Kind = cfg.driver ? (await import(`./${cfg.driver}?v=8`)).default : Animal;
+  const Kind = cfg.driver ? (await import(`./${cfg.driver}?v=9`)).default : Animal;
   return new Kind(gltf, cfg, id);
 }
 
@@ -59,7 +59,7 @@ export class Animal {
     const c = this.cfg; this.acts = {}; this.w = {};
     for (const a of this.gltf.animations) { const x = this.acts[a.name] = this.mixer.clipAction(a); x.play(); x.setEffectiveWeight(0); this.w[a.name] = 0; }
     this.w[c.clips.idle] = 1; this.act = null;
-    this.chain = (c.look?.bones || []).map(n => this.bone(n)); this.saved = this.chain.map(b => b.quaternion.clone());
+    this.chain = (c.look?.bones || []).map(n => this.bone(n)); this.jaw = c.jaw && this.bone(c.jaw.bone); this.kept = this.jaw ? [...this.chain, this.jaw] : this.chain; this.saved = this.kept.map(b => b.quaternion.clone());
   }
 
   patch(m) {
@@ -147,9 +147,10 @@ export class Animal {
     const lead = walking ? c.clips.walk : this.act?.clip || c.clips.idle; let sum = 0;
     for (const n in this.w) sum += this.w[n] = damp(this.w[n], n === lead ? 1 : 0, 4.5, dt);
     for (const n in this.w) { const x = this.acts[n]; x.setEffectiveWeight(this.w[n] / sum); x.setEffectiveTimeScale(n === this.act?.clip && this.act.swing ? 0 : n === c.clips.walk && walking ? c.walk.rate || 1 : this.slow || 1); }
-    this.chain.forEach((b, i) => b.quaternion.copy(this.saved[i]));
+    this.kept.forEach((b, i) => b.quaternion.copy(this.saved[i]));
     this.mixer.update(dt);
-    this.chain.forEach((b, i) => this.saved[i].copy(b.quaternion));
+    this.kept.forEach((b, i) => this.saved[i].copy(b.quaternion));
+    if (this.jaw) this.jaw.rotateX(c.jaw.close * (this.w[c.clips.idle] + this.w[c.clips.walk]) / sum);   // إغلاق الفم في الوقوف والمشي
     this.root.updateMatrixWorld(true);
     if (walking && c.walk.steps) { const x = this.acts[c.clips.walk], ph = Math.floor(x.time / x.getClip().duration * c.walk.steps); if (ph !== this.phase) { this.phase = ph; this.onStep(ph); } }
     if (this.chain.length) this.lookAt(dt, eye, walking ? .3 : this.act ? .15 : 1);
