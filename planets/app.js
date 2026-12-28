@@ -6,7 +6,7 @@ import { Sound } from './sound.js?v=11';
 import { TEXT, LEN } from './text.js?v=11';
 import { Photo, compose, renderOver } from '../photo.js?v=5';
 import { QR } from '../share/qr.js';
-import * as slam from '../slam.js?v=5';
+import * as slam from '../slam.js?v=30';
 
 const $ = id => document.getElementById(id);
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), D = THREE.MathUtils.damp, clamp = THREE.MathUtils.clamp;

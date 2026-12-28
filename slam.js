@@ -1,4 +1,5 @@
 // تتبّع المشي في متصفح آيفون، وهو لا يدعم WebXR: محرّك 8th Wall (رخصته في vendor/xr8/LICENSE)
+import { Steady } from './share/steady.js?v=30';
 const EYE = 1.4;                                           // ارتفاع الهاتف المفترض عن الأرض، ومنه يُحسب الحجم
 let ready = null;
 
@@ -17,8 +18,9 @@ export async function run(canvas, { pose, draw, lost }) {
     const r = Math.min(devicePixelRatio, 2); canvas.width = Math.round(innerWidth * r); canvas.height = Math.round(innerHeight * r);
     C.updateCameraProjectionMatrix({ origin: { x: 0, y: EYE, z: 0 }, facing: { w: 1, x: 0, y: 0, z: 0 }, cam: { pixelRectWidth: canvas.width, pixelRectHeight: canvas.height, nearClipPlane: .05, farClipPlane: 400 } });
   };
-  let live = false, w = innerWidth;
-  const onResize = () => { fit(); if (innerWidth !== w) { w = innerWidth; C.recenter(); } };
+  let live = false, w = innerWidth, at = 0; const steady = new Steady(), recenter = () => { steady.reset(); C.recenter(); };
+  const send = r => { const now = performance.now(), dt = (now - at) / 1000; at = now; pose({ ...r, ...steady.update(r.position, r.rotation, dt, r.trackingStatus === 'NORMAL') }); };
+  const onResize = () => { fit(); if (innerWidth !== w) { w = innerWidth; recenter(); } };
   const stop = () => { removeEventListener('resize', onResize); try { XR8.stop(); } catch {} XR8.clearCameraPipelineModules(); };
   try {
     await within(new Promise((ok, no) => {
@@ -28,12 +30,12 @@ export async function run(canvas, { pose, draw, lost }) {
         onStart: fit,
         onCameraStatusChange: ({ status }) => { if (status === 'failed') no(Object.assign(new Error('camera'), { name: 'NotAllowedError' })); },
         onException: e => { console.error(e); live ? lost(e) : no(e); },
-        onUpdate: ({ processCpuResult: { reality: r } }) => { if (r?.rotation && Number.isFinite(r.intrinsics[0])) { pose(r); if (!live) { live = true; ok(); } } },
+        onUpdate: ({ processCpuResult: { reality: r } }) => { if (r?.rotation && Number.isFinite(r.intrinsics[0])) { send(r); if (!live) { live = true; ok(); } } },
         onRender: () => { if (live) draw(); },
       }]);
       addEventListener('resize', onResize);
       XR8.run({ canvas, allowedDevices: XR8.XrConfig.device().ANY });
     }), 30000);
   } catch (e) { stop(); throw e; }
-  return { stop, recenter: () => C.recenter() };
+  return { stop, recenter };
 }
