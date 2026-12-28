@@ -15,3 +15,26 @@
 ## مصادر المعلومات
 - Animal Diversity Web: https://animaldiversity.org/accounts/Camelus_dromedarius (الارتفاع، الوزن، السنام، الرموش، المنخران، شرب 100 لتر، حرارة الجسم)
 - Natural History Museum: https://www.nhm.ac.uk/discover/how-do-camels-survive-in-deserts.html (السنام دهون لا ماء، الخف بإصبعين، المنخران)
+
+# الكواكب (`planets/`)
+
+كل خرائط الأسطح ملكية عامة (وكالات حكومية أمريكية)، فلا تشترط ذكر المصدر على الموقع. هذا السجل للتوثيق وللتقرير.
+
+| العنصر | المصدر الأصلي | النسخة التي نُزّلت |
+|---|---|---|
+| الأرض: نهار، ليل، قناع البحر، التضاريس | NASA Earth Observatory: Blue Marble Next Generation، وBlack Marble 2016، وGEBCO | مستودع MarkKlep/planetary |
+| غيوم الأرض | NASA Goddard: Blue Marble clouds (`cloud_combined_8192`) | مستودع dmongrel/the-sun-life-of-a-photon |
+| المريخ | NASA/JPL/USGS: `Mars_Viking_ClrMosaic_global_925m.tif` | خادم USGS الرسمي asc-pds-services.s3.us-west-2.amazonaws.com/mosaic |
+| عطارد | NASA/JHUAPL/Carnegie/USGS: `Mercury_MESSENGER_MDIS_Basemap_MD3Color_Mosaic_Global_665m.tif` | الخادم نفسه |
+| تضاريس المريخ وعطارد والقمر، وسطح القمر | MOLA وMESSENGER DEM وNASA CGI Moon Kit | MarkKlep/planetary |
+| المشتري | NASA/JPL/Space Science Institute: كاسيني، PIA07782 | dmongrel/the-sun-life-of-a-photon |
+| النجوم (`stars.bin`) | Yale Bright Star Catalogue, 5th ed. | مستودع pcwilliams/solarsystem |
+| الزهرة وزحل وأورانوس ونبتون، والشمس، ودرب التبانة | رسم برمجي من عمل المشروع، وليست صورًا فوتوغرافية. حدود حلقات زحل من NASA PDS Ring-Moon Systems Node | `tools/planets/build_textures.py` و`planets/space.js` |
+| صوت الراوي | مولّد بالذكاء الاصطناعي: Supertonic 3 | مؤقت |
+| النغمات | مولّدة في `planets/sound.js` | — |
+
+عُدّلت الألوان والتباين، وملئت فجوات القطبين في خريطة عطارد.
+
+## مصادر معلومات الكواكب
+- NASA Planetary Fact Sheet: https://nssdc.gsfc.nasa.gov/planetary/factsheet/ (الأقطار والمسافات والسنوات والأيام والحرارة)
+- صفحات الحقائق في https://science.nasa.gov لعطارد والمريخ والمشتري وزحل ونبتون والشمس
