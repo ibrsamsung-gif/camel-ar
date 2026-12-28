@@ -6,6 +6,7 @@
 | صوت الجمل (`camel_1`, `camel_2`) | Camel Groan, AntumDeluge from a recording by craigsmith, https://opengameart.org/content/camel-groan | CC0 1.0 | قص وتلاشٍ |
 | خطوات الجمل (`camel_step_*`) | Fantozzi's Footsteps, https://opengameart.org/content/fantozzis-footsteps-grasssand-stone | CC0 1.0 | إبطاء وتصفية |
 | صوت الراوي | مولّد بالذكاء الاصطناعي: Supertonic 3 (Supertone Inc.) | الشيفرة MIT، والنموذج برخصته الخاصة | — |
+| تتبّع الحركة على آيفون (`vendor/xr8/`) | 8th Wall XR Engine 1.0.0, © 2026 Niantic Spatial, Inc., https://github.com/8thwall/engine | XR Engine License Agreement، نصها في `vendor/xr8/LICENSE`. ليست مفتوحة المصدر: يُمنع تعديل المحرّك أو بيعه، ويُقدَّم بلا ضمان | — |
 | three.js r188 | https://threejs.org | MIT | — |
 | خط Alexandria وخط Aref Ruqaa | Google Fonts / Fontsource | SIL OFL 1.1 | — |
 

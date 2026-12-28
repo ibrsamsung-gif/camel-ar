@@ -7,15 +7,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#3a1d2b">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23b8322a'/><path d='M5 24c1-8 5-8 7-13 2 5 7 4 9 9l3-10 4-1' fill='none' stroke='%23ffc266' stroke-width='3' stroke-linecap='round'/></svg>">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
 </head>
 <body data-mode="home">
 <video id="cam" playsinline muted hidden></video>
+<canvas id="feed" hidden></canvas>
 <canvas id="view"></canvas>
 
 <div id="ui">
-  <div id="touch" role="application" aria-label="الجمل ثلاثي الأبعاد. اسحب لتدويره، وقرّب بإصبعين، والمس النقاط المضيئة"></div>
+  <div id="touch" role="application" aria-label="الجمل ثلاثي الأبعاد. اسحب لتحريكه، ولفّه بإصبعين، والمس النقاط المضيئة"></div>
 
   <section id="home">
     <header>
@@ -26,9 +27,9 @@
       <div id="load" role="progressbar" aria-label="تحميل الجمل"><i></i><span>يصل الجمل…</span></div>
       <button id="go" class="main" hidden>ضعه أمامي بحجمه الحقيقي</button>
       <button id="tour" class="plain" hidden>استكشفه هنا أولًا</button>
-      <button id="live" class="plain" hidden>الكاميرا مع اللمس والشرح</button>
+      <button id="ql" class="plain" hidden>عارض آبل: يثبت مكانه، بلا راوٍ تلقائي</button>
       <p id="note" hidden></p>
-      <p id="loud">التجربة ناطقة. ارفع صوت هاتفك.</p>
+      <button id="hear" class="plain" hidden>جرّب صوت الراوي</button>
       <button id="about" class="link">المصادر والخصوصية</button>
     </div>
   </section>
@@ -48,6 +49,7 @@
     </div>
     <nav id="dock" hidden>
       <button id="call">نادِه</button>
+      <button id="back">أمامي</button>
       <button id="rule" aria-pressed="false">قِسه</button>
       <button id="size">صغّره</button>
       <button id="quiz">اختبرني</button>
@@ -61,10 +63,11 @@
     <p><b>صوت الجمل:</b> <a href="https://opengameart.org/content/camel-groan">Camel Groan</a>، AntumDeluge عن تسجيل craigsmith، رخصة CC0. <b>الخطوات:</b> <a href="https://opengameart.org/content/fantozzis-footsteps-grasssand-stone">Fantozzi’s Footsteps</a>، رخصة CC0.</p>
     <p><b>الراوي:</b> صوت مولّد بالذكاء الاصطناعي ببرنامج Supertonic 3. كُتب النص والبرمجة بمساعدة Claude.</p>
     <p><b>المعلومات:</b> <a href="https://animaldiversity.org/accounts/Camelus_dromedarius">Animal Diversity Web</a> و<a href="https://www.nhm.ac.uk/discover/how-do-camels-survive-in-deserts.html">متحف التاريخ الطبيعي في لندن</a>.</p>
+    <p><b>تتبّع الحركة على آيفون:</b> 8th Wall XR Engine، © 2026 Niantic Spatial, Inc.، يُقدَّم كما هو بلا ضمان، وفق <a href="vendor/xr8/LICENSE">رخصة المحرّك</a>.</p>
     <p><b>البرمجة:</b> three.js (MIT). <b>الخطوط:</b> Alexandria وAref Ruqaa (OFL).</p>
     <button id="ok" class="main">حسنًا</button>
   </dialog>
 </div>
-<script type="module" src="app.js?v=2"></script>
+<script type="module" src="app.js?v=3"></script>
 </body>
 </html>
