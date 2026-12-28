@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import { Space, BODIES, IDS, PLANETS, AU } from './space.js?v=1';
-import { Sound } from './sound.js?v=1';
-import { TEXT, LEN } from './text.js?v=1';
+import { Space, BODIES, IDS, PLANETS, AU } from './space.js?v=2';
+import { Sound } from './sound.js?v=2';
+import { TEXT, LEN } from './text.js?v=2';
 import { Photo, compose, renderOver } from '../photo.js?v=5';
 import * as slam from '../slam.js?v=5';
 

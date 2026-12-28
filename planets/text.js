@@ -173,4 +173,4 @@ export const TEXT = {
   ]
  }
 };
-export const LEN = {"kids": {"intro": 13.4, "sizes": 12.6, "distances": 10.9, "sun": 14.8, "mercury": 10.3, "venus": 8.7, "earth": 14.4, "mars": 13.0, "jupiter": 11.2, "saturn": 10.3, "uranus": 9.1, "neptune": 7.9, "quiz": 3.9, "quiz2": 4.3, "quiz3": 5.0, "win": 7.2, "wrong": 4.2}, "school": {"intro": 17.1, "sizes": 15.2, "distances": 18.3, "sun": 18.6, "mercury": 21.4, "venus": 15.1, "earth": 16.7, "mars": 15.6, "jupiter": 13.8, "saturn": 13.3, "uranus": 12.5, "neptune": 15.5, "quiz": 4.2, "quiz2": 6.0, "quiz3": 6.5, "win": 6.5, "wrong": 3.8}};
+export const LEN = {"kids": {"intro": 11.2, "sizes": 9.7, "distances": 9.2, "sun": 12.2, "mercury": 7.7, "venus": 7.5, "earth": 11.0, "mars": 10.5, "jupiter": 8.4, "saturn": 7.5, "uranus": 7.6, "neptune": 7.6, "quiz": 2.9, "quiz2": 2.8, "quiz3": 4.2, "win": 4.8, "wrong": 3.6}, "school": {"intro": 17.1, "sizes": 15.2, "distances": 18.3, "sun": 18.6, "mercury": 21.4, "venus": 15.1, "earth": 16.7, "mars": 15.6, "jupiter": 13.8, "saturn": 13.3, "uranus": 12.5, "neptune": 15.5, "quiz": 4.2, "quiz2": 6.0, "quiz3": 6.5, "win": 6.5, "wrong": 3.8}};
