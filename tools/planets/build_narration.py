@@ -1,0 +1,32 @@
+"""يحوّل تسجيلات الراوي إلى ملفات الموقع، ويكتب text.js (النص الظاهر ومدة كل مقطع).
+
+  python3 tools/planets/build_narration.py [مجلد التسجيلات]
+
+اسم كل تسجيل: <الفئة>_<المقطع>.wav أو .mp3، مثل kids_mars.wav و school_intro.mp3.
+يقبل تسجيلات أي برنامج (Supertonic أو ElevenLabs). المقاطع غير الموجودة في المجلد تبقى كما هي.
+من دون مجلد يعيد كتابة text.js فقط. يحتاج إلى ffmpeg.
+"""
+import json, pathlib, re, subprocess, sys
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+TEXT = json.loads((ROOT / 'tools/planets/narration.json').read_text())
+
+def sentences(t):
+    t = re.sub('[\u064b-\u0652]', lambda m: m[0] if m[0] == '\u064b' else '', t)          # التشكيل للنطق فقط
+    return [x.strip() for x in re.findall(r'[^.!؟]+[.!؟]+', t)]
+
+src = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else None
+length = {}
+for level, clips in TEXT.items():
+    out = ROOT / 'planets/audio' / level; out.mkdir(parents=True, exist_ok=True); length[level] = {}
+    for name in clips:
+        mp3 = out / f'{name}.mp3'
+        rec = next((p for e in ('wav', 'mp3') if src and (p := src / f'{level}_{name}.{e}').exists()), None)
+        if rec:
+            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', rec, '-af', 'loudnorm=I=-16:TP=-1.5:LRA=11', '-ac', '1', '-ar', '44100', '-b:a', '80k', mp3], check=True)
+        d = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', mp3], check=True, capture_output=True, text=True).stdout
+        length[level][name] = round(float(d), 1)
+text = {l: {k: sentences(t) for k, t in c.items()} for l, c in TEXT.items()}
+(ROOT / 'planets/text.js').write_text('// ملف مولّد من tools/planets/narration.json بالأمر tools/planets/build_narration.py. لا تعدّله يدويًا\nexport const TEXT = '
+    + json.dumps(text, ensure_ascii=False, indent=1) + ';\nexport const LEN = ' + json.dumps(length) + ';\n')
+print(length)

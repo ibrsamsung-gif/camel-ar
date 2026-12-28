@@ -1,0 +1,334 @@
+import * as THREE from 'three';
+import { Space, BODIES, IDS, PLANETS, AU } from './space.js?v=1';
+import { Sound } from './sound.js?v=1';
+import { TEXT, LEN } from './text.js?v=1';
+import { Photo, compose, renderOver } from '../photo.js?v=5';
+import * as slam from '../slam.js?v=5';
+
+const $ = id => document.getElementById(id);
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), D = THREE.MathUtils.damp, clamp = THREE.MathUtils.clamp;
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+const QUIZ = { kids: [['quiz', 'jupiter'], ['quiz2', 'mars'], ['quiz3', 'saturn']], school: [['quiz', 'venus'], ['quiz2', 'mercury'], ['quiz3', 'uranus']] };
+// بطاقة الكوكب. الأرقام من NASA Planetary Fact Sheet، واليوم هنا من ظهر إلى ظهر
+const FACTS = {
+  school: { sun: 'القطر 1,391,400 كم', mercury: 'القطر 4,879 كم · السنة 88 يومًا · اليوم 176 يومًا', venus: 'القطر 12,104 كم · السنة 225 يومًا · الحرارة 464°', earth: 'القطر 12,756 كم · السنة 365 يومًا · اليوم 24 ساعة', mars: 'القطر 6,792 كم · السنة 687 يومًا · اليوم 24.7 ساعة', jupiter: 'القطر 142,984 كم · السنة 12 سنة أرضية · اليوم 9.9 ساعات', saturn: 'القطر 120,536 كم · السنة 29 سنة أرضية · اليوم 10.7 ساعات', uranus: 'القطر 51,118 كم · السنة 84 سنة أرضية · الحرارة 195° تحت الصفر', neptune: 'القطر 49,528 كم · السنة 165 سنة أرضية · الحرارة 200° تحت الصفر' },
+  kids: { sun: 'نجم كبير وساخن', mercury: 'أصغر الكواكب', venus: 'أشد الكواكب حرارة', earth: 'بيتنا، ومعه القمر', mars: 'الكوكب الأحمر', jupiter: 'أكبر الكواكب', saturn: 'صاحب الحلقات', uranus: 'يدور على جنبه', neptune: 'أبعد الكواكب' },
+};
+
+const renderer = new THREE.WebGLRenderer({ canvas: $('view'), antialias: true, alpha: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.05;
+renderer.xr.enabled = true; renderer.xr.setReferenceSpaceType('local');
+const camera = new THREE.PerspectiveCamera(45, 1, .04, 300), space = new Space(renderer), { scene } = space, sound = new Sound();
+space.calm = calm; space.warm = 0;
+let ready = false, mode = 'home', view = 'orbits', placed = false, playing = null, quiz = null, session = null, xrHit = null, stream = null, track = null, stall = 0, level = 'school', met = false, dark = true, wait = 0, zone = -1;
+const inPage = () => mode === 'home' || mode === 'studio', heard = new Set();
+// كاميرا الصفحة: مدارية حول هدف، أو من عين المشاهد (first) في عرضي الأحجام والمسافات
+const HOME = { yaw: .5, pitch: .2, dist: 2.6, tx: .34, ty: -.05, tz: .1 };
+const orbit = { ...HOME }, orbitTo = { ...HOME }, first = { yaw: 0, pitch: 0, x: 0, y: 0, z: 0 }, firstTo = { ...first };
+let eyes = 0, held = null, sweep = false, fov = 45;           // eyes: 0 مدارية، 1 من عين المشاهد
+const look = { yaw: 0, pitch: -.06, q: null, base: null };
+const tall = () => innerWidth < innerHeight;
+
+const resize = () => {
+  if (renderer.xr.isPresenting) return;
+  renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight;
+  if (mode === 'camera') { const v = $('cam'), w = v.videoWidth || 720, h = v.videoHeight || 1280, f = Math.max(w, h) / 2 / Math.tan(THREE.MathUtils.degToRad(32)); camera.fov = 2 * THREE.MathUtils.radToDeg(Math.atan(Math.min(h, w / camera.aspect) / 2 / f)); }
+  camera.updateProjectionMatrix();
+};
+addEventListener('resize', resize); resize();
+
+/* ---------- الراوي والنص المرافق ---------- */
+let lastTold = null;
+const NAMES = { intro: 'المقدمة', sizes: 'الأحجام', distances: 'المسافات', win: 'النتيجة' };
+function caption(t) {
+  $('say').textContent !== t && ($('say').textContent = t || ''); $('say').hidden = !t; $('cap').hidden = !t && !lastTold; $('cap').classList.toggle('done', !t);
+  $('again').lastElementChild.textContent = t ? 'إعادة' : `أعد سماع: ${NAMES[lastTold] || BODIES[lastTold]?.name || 'السؤال'}`;
+}
+function voice(v) { document.body.dataset.voice = v; $('unlock').hidden = v !== 'blocked'; }
+let guideT = 0;
+function guide(t, ms = 0) { if ($('guide').textContent !== (t || '')) $('guide').textContent = t || ''; $('guide').hidden = !t; clearTimeout(guideT); if (t && ms) guideT = setTimeout(guide, ms, ''); }
+let noteT = 0;
+function note(t) { $('note').textContent = t; $('note').hidden = !t; clearTimeout(noteT); if (t && !/^نجهّز/.test(t)) noteT = setTimeout(note, 12000, ''); }
+async function tell(name) {
+  const me = playing = { name, t: 0, len: LEN[level][name], started: false }; stall = 0;
+  const parts = TEXT[level][name], total = parts.join('').length; let acc = 0;
+  me.cues = parts.map(p => { const at = acc / total; acc += p.length; return { at, p }; });
+  if (name !== 'wrong') lastTold = name;
+  caption(parts[0]); voice('wait'); const r = await sound.say(name);
+  if (playing !== me || !r) return; me.live = r === 'on'; me.started = true; voice(r);
+}
+function quiet() { sound.hush(); playing = null; caption(''); voice('off'); }
+function runStory(dt) {
+  if (!playing) return;
+  if (playing.live) {
+    const was = playing.t;
+    if (sound.ended) playing.t = playing.len + 1; else { playing.t = Math.min(sound.time, playing.len - .01); if (sound.el.paused) sound.nudge(); }
+    stall = playing.t > was ? 0 : stall + dt;                // بعض الهواتف توقف الصوت بصمت عند فتح الكاميرا
+    if (stall > 2.5) { stall = 0; playing.live = false; sound.hush(); voice('blocked'); }
+  } else if (playing.started) playing.t += dt;
+  const k = playing.t / playing.len; if (k < 1) return caption(playing.cues.filter(c => c.at <= k + .001).pop().p);
+  const n = playing.name; playing = null; caption(''); voice('off');
+  if (n === 'intro') { met = true; if (!space.focus) guide('المس أي كوكب ليقترب', 5000); }
+}
+
+/* ---------- العروض ---------- */
+const flat = () => { const e = camera.matrixWorld.elements, f = Math.abs(e[9]) > .8 ? V(e[4], 0, e[6]).multiplyScalar(e[9] > 0 ? 1 : -1) : V(-e[8], 0, -e[10]); return f.normalize(); };
+// أين تقف المجموعة في الغرفة: المدارات أمامك، والأحجام قوس حولك، والمسافات تبدأ من شمس أمامك مباشرة
+function anchor(v) {
+  const eye = camera.getWorldPosition(V()), f = flat(), yaw = Math.atan2(-f.x, -f.z), y = { orbits: -.42, sizes: -.18, distances: -.32 }[v], d = { orbits: 2.15, sizes: 0, distances: .9 }[v];
+  return { p: V(eye.x + f.x * d, Math.max(space.floor + .5, eye.y + y), eye.z + f.z * d), yaw };
+}
+function setView(v, say = true) {
+  if (space.focus) release(); view = space.quiz ? 'orbits' : v; zone = -1; space.named = true;
+  for (const b of document.querySelectorAll('[data-view]')) b.setAttribute('aria-pressed', b.id === view);
+  if (inPage()) {
+    space.moveTo(V(), 0, view); eyes = view === 'orbits' ? 0 : 1; space.floor = view === 'orbits' ? -1.2 : -1.25; sweep = view !== 'orbits' && !calm;
+    if (view === 'sizes') Object.assign(firstTo, { yaw: -.72, pitch: .05, x: 0, y: .12, z: .1 }); else if (view === 'distances') Object.assign(firstTo, { yaw: .1, pitch: -.13, x: .3, y: .3, z: 1.9 }); else Object.assign(orbitTo, wide());
+    if (eyes) { const c = camera.position; Object.assign(first, { x: c.x, y: c.y, z: c.z, yaw: first.yaw, pitch: first.pitch }); const d = V(0, 0, -1).applyQuaternion(camera.quaternion); first.yaw = Math.atan2(-d.x, -d.z); first.pitch = Math.asin(d.y); first.yaw = firstTo.yaw + wrap(first.yaw - firstTo.yaw); }
+  } else { const { p, yaw } = anchor(view); space.moveTo(p, yaw, view); }
+  chip(); if (say && !quiz) tell(view === 'orbits' ? 'intro' : view);
+  if (view === 'distances') guide(inPage() ? 'اسحب إلى الأسفل لتتقدم بين الكواكب' : 'امشِ بحذر، وراقب بُعدك عن الشمس', 6500); else if (view === 'sizes') guide(inPage() ? 'اسحب لتلتفت بين الكواكب' : 'التفت يمينًا ويسارًا لترى الكواكب كلها', 5500); else guide('');
+}
+const wide = () => tall() ? { yaw: .5, pitch: .62, dist: 4.9, tx: 0, ty: -.12, tz: 0 } : { yaw: .5, pitch: .36, dist: 3.5, tx: 0, ty: -.1, tz: 0 };
+let chipHtml = '';
+function setChip(b, t) { const h = `${b}|${t}`; $('chip').hidden = false; if (h === chipHtml) return; chipHtml = h; const e = document.createElement('b'); e.textContent = b; $('chip').replaceChildren(...(b ? [e] : []), t); }
+function chip() {
+  if (quiz) return void ($('chip').hidden = true);
+  if (space.focus) return setChip(BODIES[space.focus].name, FACTS[level][space.focus] + (space.focus === 'earth' && level === 'school' ? ' · القمر أبعد مما يظهر هنا' : ''));
+  if (view === 'orbits') return setChip('', level === 'kids' ? 'للعرض فقط: الكواكب في الحقيقة أبعد' : 'نموذج للعرض: الأحجام والمسافات ليست بمقياس');
+  if (view === 'sizes') return setChip('الأحجام صحيحة', level === 'kids' ? 'أما المسافات فلا' : 'بمقياس واحد، أما المسافات فلا');
+  const eye = camera.getWorldPosition(V()), s = space.sys.position, d = Math.hypot(eye.x - s.x, eye.z - s.z) / AU, i = PLANETS.findIndex(p => BODIES[p].au > d), a = PLANETS[i < 0 ? 7 : i - 1], b = PLANETS[i];
+  const where = i < 0 ? 'بعد نبتون' : i === 0 ? 'بين الشمس وعطارد' : `بين ${BODIES[a].name} و${BODIES[b].name}`;
+  setChip(`أنت ${where}`, level === 'kids' ? `${d.toFixed(1)} م من الشمس · الكواكب مكبّرة` : `${d.toFixed(1)} م = ${Math.round(d * 149.6).toLocaleString('en')} مليون كم · الكواكب مكبّرة`);
+  const z = i < 0 ? 8 : i; if (zone >= 0 && z !== zone && space.k >= 1) { const id = PLANETS[Math.max(z, zone) - 1]; guide(`عبرت مدار ${BODIES[id].name}`, 2200); sound.chime(z > zone ? [523, 784] : [784, 523]); navigator.vibrate?.(25); }
+  zone = z;
+}
+
+/* ---------- الكوكب القريب ---------- */
+function bring(id) {
+  const b = BODIES[id], from = space.focus; const eye = camera.getWorldPosition(V()), q = camera.getWorldQuaternion(new THREE.Quaternion()), fw = V(0, 0, -1).applyQuaternion(q), right = V(1, 0, 0).applyQuaternion(q); let spot, r;
+  if (inPage()) {
+    r = .16 * (b.big || 1); const f = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), dist = Math.max(.32 / (tall() ? .70 : .62) / 2 / f / (tall() ? camera.aspect : 1), .5) + .16;
+    if (from) { spot = space.spot.clone(); fw.copy(spot).sub(eye).normalize(); } else {
+      spot = eye.clone().addScaledVector(fw, dist); held = { eyes, orbitTo: { ...orbitTo } };
+      const a = eye.clone().sub(spot); Object.assign(orbit, { tx: spot.x, ty: spot.y, tz: spot.z, dist, yaw: Math.atan2(a.x, a.z), pitch: Math.asin(clamp(a.y / dist, -1, 1)) }); Object.assign(orbitTo, orbit, { pitch: clamp(orbit.pitch, -.3, .45), dist }); eyes = 0; sweep = false;
+    }
+  } else { const f = flat(); r = .2 * (b.big || 1); spot = from ? space.spot.clone() : V(eye.x, 0, eye.z).addScaledVector(f, .95).setY(Math.max(space.floor + .4, eye.y - .14 + clamp(fw.y, -.45, .45) * .6)); fw.copy(spot).sub(eye).normalize(); right.set(-f.z, 0, f.x); }
+  // ضوء من الجانب، فيظهر النهار والليل معًا
+  const light = right.multiplyScalar(-.86).add(V(0, .34, 0)).addScaledVector(fw, id === 'earth' ? -.28 : -.62);
+  space.setFocus(id, spot, light, r); guide(''); dockFor(); chip(); sound.chime([440, 660, 880], .05); navigator.vibrate?.(15);
+  if (!quiz) { tell(id); if (!heard.has('hint')) { heard.add('hint'); setTimeout(() => space.focus && guide(inPage() ? 'اسحب لتدور حوله، وقرّب بإصبعين' : 'امشِ حوله، أو لفّه بإصبعك', 4500), 1800); } }
+}
+function release(say) {
+  if (!space.focus) return; space.setFocus(null); if (say !== false && playing && BODIES[playing.name]) quiet();
+  if (held && inPage()) { eyes = held.eyes; if (eyes) { Object.assign(first, { x: camera.position.x, y: camera.position.y, z: camera.position.z }); const d = V(0, 0, -1).applyQuaternion(camera.quaternion); first.yaw = firstTo.yaw + wrap(Math.atan2(-d.x, -d.z) - firstTo.yaw); first.pitch = Math.asin(d.y); } else Object.assign(orbitTo, held.orbitTo, { yaw: orbit.yaw + wrap(held.orbitTo.yaw - orbit.yaw) }); }
+  held = null; dockFor(); chip();
+}
+const hop = s => { const i = IDS.indexOf(space.focus); bring(IDS[(i + s + IDS.length) % IDS.length]); };
+
+/* ---------- اللمس ---------- */
+const eyeRay = new THREE.Raycaster();
+function pick(px, py) {
+  let best = null, score = 1; const e = camera.getWorldPosition(V());
+  for (const id of IDS) {
+    const b = space.bodies[id]; if (space.focus && space.focus !== id) continue; const p = b.world.clone().project(camera); if (p.z > 1) continue;
+    const d = Math.hypot((p.x + 1) / 2 * innerWidth - px, (1 - p.y) / 2 * innerHeight - py), rad = b.radius / e.distanceTo(b.world) * camera.projectionMatrix.elements[5] * innerHeight / 2;
+    const s = d / (Math.max(rad, 8) + 26) + (id === 'sun' ? .25 : 0); if (s < score) { score = s; best = id; }
+  }
+  return best;
+}
+function tap(px, py) {
+  if (!placed) return; const id = pick(px, py);
+  if (quiz) {
+    if (!id || quiz.done) return; const want = QUIZ[level][quiz.i][1];
+    if (id !== want) return void tell('wrong');
+    quiz.done = true; sound.chime([523, 659, 784, 1047], .08); quiet(); bring(id); quiz.i++;
+    return void setTimeout(() => { if (!quiz) return; release(false); quiz.done = false; if (quiz.i < 3) tell(QUIZ[level][quiz.i][0]); else { quiz = null; space.quiz = false; tell('win'); chip(); dockFor(); } }, 3000);
+  }
+  if (id && id !== space.focus) bring(id); else if (id) tell(id); else if (space.focus) release();
+}
+const pts = new Map(); let moved = 0, pinch = null, start = null, kind = {};
+const T = $('touch'), wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+const two = () => { const [a, b] = [...pts.values()]; return { d: Math.hypot(b[0] - a[0], b[1] - a[1]), x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2 }; };
+const startTwo = () => { pinch = start = pts.size === 2 ? two() : null; kind = {}; };
+T.addEventListener('pointerdown', e => { T.setPointerCapture?.(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); if (pts.size === 1) moved = 0; else { startTwo(); moved = 99; } });
+T.addEventListener('pointermove', e => {
+  const p = pts.get(e.pointerId); if (!p) return; const dx = e.clientX - p[0], dy = e.clientY - p[1]; pts.set(e.pointerId, [e.clientX, e.clientY]);
+  if (pts.size === 1) { moved += Math.hypot(dx, dy); if (moved >= 9) drag(dx, dy); }
+  else if (pts.size === 2 && pinch) {
+    const n = two(), was = pinch; pinch = n;
+    if (!kind.size && Math.abs(Math.log(n.d / start.d)) > .12) kind.size = true;
+    if (!kind.move && Math.hypot(n.x - start.x, n.y - start.y) > 14) kind.move = true;
+    if (kind.size) zoom(n.d / (was.d || n.d)); if (kind.move && !inPage()) shift(n.x - was.x, n.y - was.y);
+  }
+});
+function drag(dx, dy) {
+  sweep = false;
+  if (inPage()) {
+    if (eyes) { firstTo.yaw += dx * .0035; if (view === 'distances') walk(dy * .009); else firstTo.pitch = clamp(firstTo.pitch + dy * .003, -.5, .6); }
+    else { orbitTo.yaw -= dx * .006; orbitTo.pitch = clamp(orbitTo.pitch + dy * .005, space.focus ? -1.2 : -.1, 1.4); }
+  } else if (space.focus) { const b = space.bodies[space.focus], f = flat(); b.turnBy += dx * .009; b.tip = clamp(b.tip + dy * .006, -1.2, 1.2); b.tipAxis = V(-f.z, 0, f.x); }
+  else if (placed) { space.sys.rotation.y += dx * .007; }
+}
+function walk(m) { const f = V(-Math.sin(firstTo.yaw), 0, -Math.cos(firstTo.yaw)), d = Math.hypot(firstTo.x, firstTo.z); m *= 1 + d * .12; const x = firstTo.x + f.x * m, z = firstTo.z + f.z * m; if (Math.hypot(x, z) < 32) { firstTo.x = x; firstTo.z = z; } }
+// بإصبعين: يمينًا ويسارًا وإلى أعلى وأسفل، فالكواكب معلّقة في الهواء
+function shift(dx, dy) {
+  if (!placed) return; const at = space.focus ? space.spot : space.sys.position, m = 2 * Math.max(.4, camera.getWorldPosition(V()).distanceTo(at)) / camera.projectionMatrix.elements[5] / innerHeight, f = flat();
+  at.addScaledVector(V(-f.z, 0, f.x), dx * m); at.y = clamp(at.y - dy * m, space.floor + .15, space.floor + 3);
+}
+function zoom(k) {
+  sweep = false;
+  if (inPage()) { if (eyes) { if (view === 'distances') walk((k - 1) * 3); else fov = clamp(fov / k, 16, 70); } else orbitTo.dist = clamp(orbitTo.dist / k, space.focus ? .3 : 1, space.focus ? 2.2 : 8); }
+  else if (space.focus) space.focusR = clamp(space.focusR * k, .05, .8); else if (placed && view !== 'distances') space.sizeTo = clamp(space.sizeTo * k, .35, 2);
+}
+for (const ev of ['pointerup', 'pointercancel']) T.addEventListener(ev, e => { const had = pts.delete(e.pointerId); startTwo(); if (ev === 'pointerup' && had && !pts.size && moved < 9) tap(e.clientX, e.clientY); });
+T.addEventListener('wheel', e => { e.preventDefault(); zoom(Math.exp(-e.deltaY * .001)); }, { passive: false });
+
+/* ---------- الأوضاع ---------- */
+function dockFor() {
+  const f = !!space.focus && !quiz, page = mode === 'studio', show = { go: page, orbits: !f && !quiz, sizes: !f && !quiz, distances: !f && !quiz, quiz: !f && !quiz && view === 'orbits', back: !f && !page, dark: !page && !f, prev: f, 'home-planet': f, next: f };
+  for (const k in show) $(k).hidden = !show[k]; $('dock').hidden = mode === 'home' || !placed || (!!quiz && page); $('dock').classList.toggle('focus', f); const s = $('shot'); if (s) s.hidden = !placed || mode === 'home';
+}
+function setMode(m) {
+  mode = m; document.body.dataset.mode = m; $('home').hidden = m !== 'home'; $('hud').hidden = m === 'home'; guide('');
+  const page = inPage(); space.warm = page ? 0 : 1; space.starry = 1; space.darkTo = page ? 1 : dark ? .58 : 0; if (page) space.dark = 1; space.named = m !== 'home'; space.boost = page && tall() ? 1.3 : 1; if (!page) $('chip').hidden = true; dockFor();
+}
+function place() {
+  placed = true; space.sys.visible = true; for (const b of Object.values(space.bodies)) b.local.set(0, 0, 0), b.r = .001;
+  const { p, yaw } = anchor(view); space.moveTo(p, yaw, view); space.scatter(); showAll(true); guide(''); navigator.vibrate?.(30); sound.chime([392, 523, 784], .06); chip(); dockFor();
+  if (view === 'orbits') guide('لفّها بإصبع واحد، وحرّكها بإصبعين', 5000);
+  if (!met || view !== 'orbits') tell(view === 'orbits' ? 'intro' : view);
+}
+function showAll(on) { for (const b of Object.values(space.bodies)) b.root.visible = on; space.sys.visible = on; space.moon.visible = on; space.hiddenAll = !on; if (!on) { space.pool.visible = false; for (const b of Object.values(space.bodies)) { b.tag.visible = false; if (b.far) b.far.visible = false; if (b.beacon) b.beacon.visible = false; } } }
+function endQuiz() { quiz = null; space.quiz = false; }
+function leaveAR() {
+  photo.close(); shot = null; quiet(); lastTold = null; caption(''); endQuiz(); space.setFocus(null); held = null;
+  stream?.getTracks().forEach(t => t.stop()); stream = null; $('cam').hidden = true; $('cam').srcObject = null;
+  if (track) { track.stop(); track = null; $('feed').hidden = true; renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setAnimationLoop(tick); }
+  placed = true; showAll(true); camera.fov = 45; setMode('studio'); resize(); setView(view, false);
+}
+function toHome() { quiet(); lastTold = null; endQuiz(); if (space.focus) release(false); setMode('home'); note(''); setView('orbits', false); guide(''); Object.assign(orbitTo, homeCam()); $('chip').hidden = true; }
+const homeCam = () => tall() ? { yaw: orbit.yaw, pitch: .46, dist: 3.5, tx: 0, ty: .02, tz: 0 } : { yaw: orbit.yaw, pitch: .3, dist: 2.7, tx: 0, ty: -.05, tz: 0 };
+function explore(l) {
+  level = document.body.dataset.level = l; met = false; heard.clear(); sound.start(); sound.load(l, Object.keys(TEXT[l])); note(''); placed = true; setMode('studio'); setView('orbits');
+  if (isIOS) slam.preload().catch(e => console.warn(e));
+}
+function enterAR(m) { placed = false; wait = 0; endQuiz(); space.setFocus(null); held = null; eyes = 0; setMode(m); showAll(false); renderer.setClearAlpha(0); }
+
+async function startXR() {
+  const s = await navigator.xr.requestSession('immersive-ar', { optionalFeatures: ['hit-test', 'dom-overlay', 'camera-access'], domOverlay: { root: $('ui') } });
+  session = s; enterAR('xr'); s.addEventListener('end', () => { session = null; xrHit = null; leaveAR(); });
+  await renderer.xr.setSession(s); guide('وجّه هاتفك إلى مساحة خالية أمامك');
+  try { xrHit = await s.requestHitTestSource({ space: await s.requestReferenceSpace('viewer') }); } catch { xrHit = null; }
+}
+function xrFrame(frame, dt) {
+  if (!frame || !session) return; const ref = renderer.xr.getReferenceSpace(), pose = frame.getViewerPose(ref); if (!pose || pose.emulatedPosition) return;
+  const e = xrHit && frame.getHitTestResults(xrHit)[0]?.getPose(ref)?.transform.matrix, y = pose.transform.position.y;
+  if (e && e[5] > .85 && e[13] < y - .7) { space.floor = session.ground ? Math.min(space.floor, e[13]) : e[13]; session.ground = true; } else if (!session.ground && !placed) space.floor = y - 1.4;
+  if (!placed) { wait += dt; if (wait > 1.4) place(); }       // الكواكب معلّقة في الهواء، فلا ننتظر العثور على الأرض
+}
+let still = 0;
+async function startSlam() {
+  const ask = E => typeof E !== 'undefined' && E.requestPermission ? E.requestPermission().catch(() => 'denied') : null;
+  const motion = [ask(window.DeviceMotionEvent), ask(window.DeviceOrientationEvent)];
+  $('go').disabled = true; note('نجهّز تتبّع الحركة…');
+  try {
+    if ((await Promise.all(motion)).includes('denied')) return note('تحتاج الكواكب إلى إذن الحركة لتثبت في مكانها. أغلق الصفحة وافتحها من جديد، ثم اختر «سماح».');
+    $('feed').hidden = false;
+    track = await slam.run($('feed'), {
+      pose: r => { if (mode !== 'slam') return; camera.position.copy(r.position); camera.quaternion.copy(r.rotation); camera.projectionMatrix.fromArray(r.intrinsics); camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert(); still = r.trackingStatus === 'NORMAL' ? still + 1 : 0; },
+      draw: () => mode === 'slam' && tick(performance.now()),
+      lost: () => { leaveAR(); note('توقف تتبّع الحركة. ابدأ من جديد.'); },
+    });
+    note(''); still = 0; session = null; renderer.setAnimationLoop(null); renderer.setPixelRatio(Math.min(devicePixelRatio, 1.6)); enterAR('slam'); space.floor = 0; resize(); guide('حرّك هاتفك ببطء، ووجّهه إلى مساحة خالية أمامك');
+  } catch (e) {
+    $('feed').hidden = true; console.error(e);
+    if (e.name === 'NotAllowedError') note('لم يُسمح باستخدام الكاميرا. اسمح بها من إعدادات المتصفح، ثم أعد المحاولة.'); else { note(''); await startCamera(); }
+  } finally { $('go').disabled = false; }
+}
+// للأجهزة التي لا تتبّع المشي: تلتفت الكواكب مع الهاتف فقط
+async function startCamera() {
+  const motion = typeof DeviceOrientationEvent !== 'undefined' && DeviceOrientationEvent.requestPermission ? DeviceOrientationEvent.requestPermission().catch(() => 'denied') : null;
+  try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 } }, audio: false }); }
+  catch (e) { return note(e.name === 'NotAllowedError' ? 'لم يُسمح باستخدام الكاميرا. اسمح بها من إعدادات المتصفح، أو افتح الرابط في Chrome أو Safari.' : 'لم نجد كاميرا على هذا الجهاز. يمكنك متابعة استكشاف الكواكب هنا.'); }
+  await motion; const v = $('cam'); v.srcObject = stream; v.hidden = false; v.play().catch(() => {});
+  look.q = look.base = null; look.yaw = 0; look.pitch = -.06; enterAR('camera'); space.floor = 0; resize(); v.onloadedmetadata = resize;
+}
+addEventListener('deviceorientation', e => {
+  if (e.beta == null || mode !== 'camera') return; const r = Math.PI / 180, o = (screen.orientation?.angle ?? window.orientation ?? 0) * r;
+  const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(e.beta * r, e.alpha * r, -e.gamma * r, 'YXZ')).multiply(new THREE.Quaternion(-Math.SQRT1_2, 0, 0, Math.SQRT1_2)).multiply(new THREE.Quaternion().setFromAxisAngle(V(0, 0, 1), -o));
+  if (!look.base) { const f = V(0, 0, -1).applyQuaternion(q); look.base = new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), Math.atan2(f.x, -f.z)); }
+  look.q = q.premultiply(look.base);
+});
+
+/* ---------- الأزرار ---------- */
+$('go').onclick = async () => {
+  sound.start(); quiet(); endQuiz(); note('');
+  try { if (await navigator.xr?.isSessionSupported?.('immersive-ar').catch(() => false)) return await startXR(); await (isIOS ? startSlam() : startCamera()); }
+  catch (e) { console.error(e); if (session) session.end(); note('تعذّر بدء الواقع المعزز على هذا الجهاز. يمكنك متابعة استكشاف الكواكب هنا.'); }
+};
+for (const l of ['kids', 'school']) $(l).onclick = () => explore(l);
+$('close').onclick = () => { if (quiz) { endQuiz(); if (space.focus) release(false); quiet(); chip(); dockFor(); } else if (space.focus) release(); else if (session) session.end(); else if (mode === 'studio') toHome(); else leaveAR(); };
+$('mute').onclick = e => { const m = !sound.muted; sound.mute(m); e.currentTarget.setAttribute('aria-pressed', m); e.currentTarget.lastElementChild.textContent = m ? 'مكتوم' : 'الصوت'; };
+$('again').onclick = $('unlock').onclick = () => { sound.start(); if (lastTold) tell(lastTold); };
+document.addEventListener('visibilitychange', () => { if (document.hidden) sound.el.pause(); else sound.nudge(); });
+for (const b of document.querySelectorAll('[data-view]')) b.onclick = () => { setView(b.id); dockFor(); };
+$('quiz').onclick = () => { setView('orbits', false); quiz = { i: 0 }; space.quiz = true; chip(); dockFor(); guide(''); tell('quiz'); };
+$('back').onclick = () => { if (!placed) return; if (track) { track.recenter(); camera.position.set(0, 1.4, 0); camera.quaternion.identity(); camera.updateMatrixWorld(); } const { p, yaw } = anchor(view); space.moveTo(p, yaw, view); zone = -1; navigator.vibrate?.(20); };
+$('dark').onclick = e => { dark = !dark; space.darkTo = dark ? .58 : 0; e.currentTarget.setAttribute('aria-pressed', dark); };
+$('prev').onclick = () => hop(-1); $('next').onclick = () => hop(1); $('home-planet').onclick = () => release();
+for (const b of document.querySelectorAll('#hud button')) b.addEventListener('beforexrselect', e => e.preventDefault());
+
+/* ---------- الإطار ---------- */
+let last = 0, chipT = 0;
+function tick(ms, frame) { const t = ms / 1000, dt = Math.min(.05, Math.max(0, t - last)); last = t; step(dt, t, frame); }
+function step(dt, t, frame) {
+  if (inPage()) {
+    if (mode === 'home' && !calm) orbitTo.yaw += dt * .035;
+    for (const k in orbit) orbit[k] = D(orbit[k], orbitTo[k], space.focus ? 7 : 3.2, dt);
+    if (sweep && space.k >= 1) { if (view === 'sizes') { firstTo.yaw += dt * .075; if (firstTo.yaw > .72) sweep = false; } else { firstTo.z -= dt * .26; if (firstTo.z < -2.3) sweep = false; } }
+    for (const k in first) first[k] = D(first[k], firstTo[k], 3.4, dt);
+    if (eyes) { camera.position.set(first.x, first.y, first.z); camera.quaternion.setFromEuler(new THREE.Euler(first.pitch, first.yaw, 0, 'YXZ')); }
+    else { const c = Math.cos(orbit.pitch), d = orbit.dist; camera.position.set(orbit.tx + Math.sin(orbit.yaw) * c * d, orbit.ty + Math.sin(orbit.pitch) * d, orbit.tz + Math.cos(orbit.yaw) * c * d); camera.lookAt(orbit.tx, orbit.ty, orbit.tz); }
+    // نرفع المشهد قليلًا فوق الأزرار
+    const f = D(camera.fov, eyes ? (view === 'sizes' ? (fov === 45 ? (tall() ? 62 : 48) : fov) : 58) : 45, 5, dt); if (Math.abs(f - camera.fov) > .001) { camera.fov = f; }
+    camera.setViewOffset(innerWidth, innerHeight, 0, innerHeight * (mode === 'home' ? .03 : .055), innerWidth, innerHeight); if (!eyes) fov = 45;
+  } else { if (camera.view?.enabled) camera.clearViewOffset(); if (mode === 'camera') { camera.position.set(0, 1.4, 0); if (look.q) camera.quaternion.slerp(look.q, .5); else camera.quaternion.setFromEuler(new THREE.Euler(look.pitch, look.yaw, 0, 'YXZ')); } }
+  camera.updateMatrixWorld();
+  if (mode === 'xr') xrFrame(frame, dt);
+  if (!placed && mode === 'slam') { wait += dt; if (still > 25 || wait > 6) place(); }
+  if (!placed && mode === 'camera') { wait += dt; if (wait > 1.2) place(); }
+  if (ready) {
+    const cam = camera; space.update(dt, cam); if (space.hiddenAll) showAll(false); runStory(dt);
+    if (view === 'distances' && placed && mode !== 'home' && !space.focus && t - chipT > .15) { chipT = t; chip(); }
+  }
+  renderer.render(scene, camera);
+  if (shot) { const s = shot; shot = null; try { s.ok(picture(frame)); } catch (e) { s.no(e); } }
+}
+
+/* ---------- الصورة ---------- */
+let shot = null;
+function picture(frame) {
+  const hide = Object.values(space.bodies).flatMap(b => [b.tag, b.far]).filter(o => o?.visible && view !== 'distances'); for (const o of hide) o.visible = false;
+  const veil = space.dome.material.uniforms.dark, was = veil.value; if (!inPage()) veil.value = Math.min(was, .16);      // وجه الطفل مضيء في الصورة
+  try {
+    if (mode === 'xr') {
+      const v = frame?.getViewerPose(renderer.xr.getReferenceSpace())?.views[0], cam = v?.camera && renderer.xr.getCameraTexture(v.camera); if (!cam) return null;
+      const w = 1080; return renderOver(THREE, renderer, scene, renderer.xr.getCamera().cameras[0], cam, w, Math.round(w * v.camera.height / v.camera.width));
+    }
+    renderer.render(scene, camera); return compose([...(mode === 'slam' ? [$('feed')] : mode === 'camera' ? [$('cam')] : []), renderer.domElement]);
+  } finally { for (const o of hide) o.visible = true; veil.value = was; }
+}
+const photo = new Photo({ root: $('ui'), name: 'planets', grab: () => new Promise((ok, no) => { shot = { ok, no }; }), onCount: () => { photo.title = space.focus ? `أنا و${BODIES[space.focus].name}` : 'أنا والمجموعة الشمسية'; } });
+photo.button.id = 'shot'; photo.button.hidden = true; $('hud').append(photo.button); photo.button.addEventListener('beforexrselect', e => e.preventDefault());
+
+/* ---------- البداية ---------- */
+renderer.setAnimationLoop(tick); Object.assign(orbit, homeCam(), { yaw: .2 }); Object.assign(orbitTo, homeCam());
+try {
+  await Promise.all([document.fonts.load('600 44px Alexandria', 'الأرض 2'), document.fonts.load('700 40px Ruqaa', 'زحل')]).catch(() => {});
+  await space.load(k => { $('load').firstElementChild.style.transform = `scaleX(${k})`; }); ready = placed = true; setMode('home');
+  $('load').hidden = true; $('levels').hidden = false;
+} catch (e) { console.error(e); $('load').querySelector('span').textContent = 'تعذّر تحميل الكواكب. تحقق من الاتصال ثم أعد فتح الصفحة.'; }
+if (new URLSearchParams(location.search).has('test')) window.app = { THREE, space, renderer, camera, step, tick, bring, release, setView, tap, orbit, orbitTo, first, firstTo, photo, sound, explore, get mode() { return mode; }, get view() { return view; }, get quiz() { return quiz; }, get playing() { return playing; } };
