@@ -35,11 +35,12 @@ export class QR {
     const svg = await qrSVG(link).catch(e => (console.warn('qr', e), ''));
     if (this.link === link) this.el.firstElementChild.innerHTML = svg;
   }
-  async open() {
+  // text: جملة بدل المعتادة. extra: [نص، دالة] زر إضافي
+  async open({ text = 'وجّه كاميرا هاتف آخر نحو الرمز ليفتح هذا العرض مباشرة.', extra } = {}) {
     const url = new URL(this.link, SITE).href, d = make('dialog', 'qr-card');
     d.style.cssText = ['--qr-paper', '--qr-ink', '--qr-glass'].map(k => [k, getComputedStyle(this.el).getPropertyValue(k)]).filter(([, v]) => v).map(a => a.join(':')).join(';');
     d.setAttribute('aria-label', `رمز QR: ${this.title}`);
-    const name = make('h2', '', { textContent: this.title }), code = make('div', 'qr-big'), how = make('p', '', { textContent: 'وجّه كاميرا هاتف آخر نحو الرمز ليفتح هذا العرض مباشرة.' }), row = make('div', 'qr-row');
+    const name = make('h2', '', { textContent: this.title }), code = make('div', 'qr-big'), how = make('p', '', { textContent: text }), row = make('div', 'qr-row');
     const send = make('button', '', { type: 'button', textContent: navigator.share ? 'أرسل الرابط' : 'انسخ الرابط' }), shut = make('button', '', { type: 'button', textContent: 'إغلاق' });
     const print = make('a', '', { href: new URL('stickers.html', here).href + '#' + encodeURIComponent(this.link.replace(/^#/, '')), target: '_blank', textContent: 'اطبع الملصق' });
     send.onclick = async () => {
@@ -47,7 +48,8 @@ export class QR {
       catch (e) { if (e.name !== 'AbortError') send.textContent = 'تعذّر، صوّر الرمز'; }
     };
     shut.onclick = () => d.close(); d.onclick = e => { if (e.target === d) d.close(); }; d.onclose = () => d.remove();
-    row.append(send, print, shut); d.append(name, code, how, row); document.body.append(d); d.showModal();
+    row.append(send, print, shut);
+    if (extra) { const b = make('button', 'qr-extra', { type: 'button', textContent: extra[0] }); b.onclick = () => { d.close(); extra[1](); }; row.append(b); } d.append(name, code, how, row); document.body.append(d); d.showModal();
     code.innerHTML = await qrSVG(this.link).catch(() => '');
   }
 }

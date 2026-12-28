@@ -1,6 +1,6 @@
 // الراوي: عنصر <audio> واحد، لأن iOS يكتم Web Audio حين يكون الهاتف على الصامت ولا يكتم هذا العنصر.
 // صوت الحيوان وخطواته: Web Audio، ليأتي من مكانه في الغرفة.
-const path = (id, f) => `animals/${id}/audio/${f}.mp3?v=18`;
+const path = (id, f) => `animals/${id}/audio/${f}.mp3?v=19`;
 const SILENCE = 'data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQIAAAAAAA==';
 
 export class Sound {
@@ -28,6 +28,7 @@ export class Sound {
     if (this.ctx) { this.ctx.resume(); return; }
     const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
     const c = this.ctx = new C(); this.out = c.createGain(); this.out.connect(c.destination); this.out.gain.value = this.muted ? 0 : 1; c.resume();
+    this.fx2 = c.createGain(); this.fx2.connect(this.out);                    // أصوات الحيوان تنخفض تحت الراوي
     this.fetchFx();
     const n = c.createBuffer(1, c.sampleRate * 3, c.sampleRate), d = n.getChannelData(0); let l = 0;
     for (let i = 0; i < d.length; i++) d[i] = l = l * .97 + (Math.random() * 2 - 1) * .06;
@@ -35,6 +36,9 @@ export class Sound {
     this.wind = c.createGain(); this.wind.gain.value = 0; s.connect(f).connect(this.wind).connect(this.out); s.start();
   }
   mute(m) { this.muted = m; this.el.muted = m; if (this.out) this.out.gain.setTargetAtTime(m ? 0 : 1, this.ctx.currentTime, .05); }
+  duck(on) { if (on !== this.low && this.fx2) { this.low = on; this.fx2.gain.setTargetAtTime(on ? .22 : 1, this.ctx.currentTime, on ? .12 : .5); } }
+  // تجميد كل الأصوات حين يضيع تتبّع المكان، ثم متابعتها من الموضع نفسه
+  freeze(on) { if (on) { this.el.pause(); this.ctx?.suspend(); } else { this.ctx?.resume(); this.nudge(); } }
   setWind(v) { this.wind?.gain.setTargetAtTime(v, this.ctx.currentTime, .6); }
   // يعيد 'on' إن بدأ الصوت فعلًا، و'blocked' إن منعه المتصفح، وnull إن حلّ محله مقطع آخر
   async say(name) {
@@ -53,7 +57,7 @@ export class Sound {
     const c = this.ctx, s = c.createBufferSource(), g = c.createGain(), p = c.createPanner();
     s.buffer = this.buf[name]; g.gain.value = vol; p.panningModel = 'HRTF'; p.refDistance = 2; p.rolloffFactor = .8;
     if (p.positionX) { p.positionX.value = pos.x; p.positionY.value = pos.y; p.positionZ.value = pos.z; } else p.setPosition(pos.x, pos.y, pos.z);
-    s.connect(g).connect(p).connect(this.out); s.start();
+    s.connect(g).connect(p).connect(this.fx2); s.start();
   }
   listen(cam) {
     if (!this.ctx) return; const l = this.ctx.listener, e = cam.matrixWorld.elements, v = [e[12], e[13], e[14]], f = [-e[8], -e[9], -e[10]], u = [e[4], e[5], e[6]];

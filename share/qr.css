@@ -14,3 +14,4 @@
 .qr-row>*{display:grid;place-items:center;min-height:48px;padding:8px;border:0;border-radius:13px;background:color-mix(in srgb,var(--ink) 11%,transparent);color:var(--ink);font:600 14.5px/1.3 Alexandria,Tahoma,sans-serif;text-decoration:none;cursor:pointer}
 .qr-row>:first-child{grid-column:1/-1;background:var(--ink);color:var(--paper)}
 .qr-row>:focus-visible,.qr:focus-visible{outline:3px solid #d08a1e;outline-offset:2px}
+.qr-row>.qr-extra{grid-column:1/-1}

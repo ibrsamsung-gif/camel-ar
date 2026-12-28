@@ -24,7 +24,7 @@ export async function loadAnimal(id, cfg, onProgress = () => {}) {
   let gltf;
   try { gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(bytes, ''); } finally { self.createImageBitmap = cib; }
   // driver: ملف اختياري لحيوان يحتاج إلى حركات خاصة. من دونه تكفي البيانات
-  const Kind = cfg.driver ? (await import(`./${cfg.driver}?v=18`)).default : Animal;
+  const Kind = cfg.driver ? (await import(`./${cfg.driver}?v=19`)).default : Animal;
   return new Kind(gltf, cfg, id);
 }
 
@@ -121,8 +121,9 @@ export class Animal {
     const f = this.goal.done; this.goal = null; f?.(); return 0;
   }
 
+  // cues: [[لحظة في اللقطة، صوت]]. stretch: [من، إلى، سرعة] يمدّ جزءًا من اللقطة، مثل عواء طويل.
   // act: لقطة تُعرض بدل الوقوف. swing يكررها ذهابًا وإيابًا بين from وto
-  play(act) { this.act = act && { ...act, t: 0 }; if (act) { const a = this.acts[act.clip]; a.time = act.from || 0; } }
+  play(act) { this.act = act && { ...act, t: 0, cues: [...(act.cues || [])] }; if (act) { const a = this.acts[act.clip]; a.time = act.from || 0; } }
   react() { if (this.cfg.react) this.play({ ...this.cfg.react, once: true }); }
   begin(id) {
     const s = this.spots[id]; if (!s) return;
@@ -148,12 +149,13 @@ export class Animal {
     if (a && walking) this.act = null;
     if (a) {
       const x = this.acts[a.clip], to = a.to || x.getClip().duration; a.t += dt;
+      while (a.cues.length && x.time >= a.cues[0][0]) { const n = a.cues.shift()[1]; this.onCue?.(Array.isArray(n) ? n[Math.random() * n.length | 0] : n); }   // صوت الحيوان حين يفتح فمه
       if (a.once && x.time >= to - .05) this.act = null;
       else if (a.swing) { const n = (to - a.from) / 1.1, p = (a.t / n) % 2; x.time = a.from + (to - a.from) * (.5 - .5 * Math.cos(Math.PI * p)); }
     }
     const lead = walking ? c.clips.walk : this.act?.clip || c.clips.idle; let sum = 0;
     for (const n in this.w) sum += this.w[n] = damp(this.w[n], n === lead ? 1 : 0, 4.5, dt);
-    for (const n in this.w) { const x = this.acts[n]; x.setEffectiveWeight(this.w[n] / sum); x.setEffectiveTimeScale(n === this.act?.clip && this.act.swing ? 0 : n === c.clips.walk && walking ? c.walk.rate || 1 : this.slow || 1); }
+    for (const n in this.w) { const x = this.acts[n]; x.setEffectiveWeight(this.w[n] / sum); x.setEffectiveTimeScale(n === this.act?.clip && this.act.swing ? 0 : n === this.act?.clip && this.act.stretch && x.time > this.act.stretch[0] && x.time < this.act.stretch[1] ? this.act.stretch[2] : n === c.clips.walk && walking ? c.walk.rate || 1 : this.slow || 1); }
     this.kept.forEach((b, i) => b.quaternion.copy(this.saved[i]));
     this.mixer.update(dt);
     this.kept.forEach((b, i) => this.saved[i].copy(b.quaternion));

@@ -17,6 +17,11 @@
 | قارئ الضغط `vendor/addons/libs/meshopt_decoder.module.js` | meshoptimizer, Arseny Kapoulkine | MIT | |
 | صوت الجمل (`animals/camel/audio/call_*`) | Camel Groan, AntumDeluge from a recording by craigsmith, https://opengameart.org/content/camel-groan | CC0 1.0 | قص وتلاشٍ |
 | خطوات الجمل (`animals/*/audio/step_*`) | Fantozzi's Footsteps, https://opengameart.org/content/fantozzis-footsteps-grasssand-stone | CC0 1.0 | إبطاء وتصفية |
+| زئير الأسد (`animals/lion/audio/call_*`) | "G12-47-Lions Roaring" by craigsmith, https://freesound.org/people/craigsmith/sounds/437980/ | CC0 1.0 | قص وتنقية خفيفة |
+| عواء الذئب (`animals/wolf/audio/call_1`)، ذئب بري في متنزه رانغل سانت إلياس، ألاسكا | "Cooper Creek 20160313_014852 solitary wolf howl very clear" by betchkal, https://freesound.org/people/betchkal/sounds/500646/ | CC0 1.0 | قص |
+| بوق الفيل (`animals/elephant/audio/call_1`) | "G12-17-Elephant Trumpeting" by craigsmith, https://freesound.org/people/craigsmith/sounds/437949/ | CC0 1.0 | قص وتنقية خفيفة |
+| صهيل الحصان (`animals/horse/audio/call_1`) | "G38-15-Perfect Horse Whinny" by craigsmith, https://freesound.org/people/craigsmith/sounds/437110/ | CC0 1.0 | قص وتنقية خفيفة |
+| نخير الحصان (`animals/horse/audio/call_2`) | "horse snort" by bruno.auzet, https://freesound.org/people/bruno.auzet/sounds/538697/ | CC0 1.0 | قص |
 | صوت الراوي للجمل | مولّد بالذكاء الاصطناعي: ElevenLabs، https://elevenlabs.io، بصوتي «أرين» و«مالك» | الخطة المجانية: استخدام غير تجاري مع ذكر elevenlabs.io | قص وتوحيد المستوى |
 | صوت الراوي لبقية الحيوانات (مؤقت) | مولّد بالذكاء الاصطناعي: Supertonic 3 (Supertone Inc.) | الشيفرة MIT، والنموذج برخصته الخاصة | — |
 | تتبّع الحركة على آيفون (`vendor/xr8/`) | 8th Wall XR Engine 1.0.0, © 2026 Niantic Spatial, Inc., https://github.com/8thwall/engine | XR Engine License Agreement، نصها في `vendor/xr8/LICENSE`. ليست مفتوحة المصدر: يُمنع تعديل المحرّك أو بيعه، ويُقدَّم بلا ضمان | — |

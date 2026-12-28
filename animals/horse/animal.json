@@ -1,199 +1,212 @@
 {
- "name": "حصان أخال تيكيه",
- "the": "الحصان",
- "short": "الحصان",
- "lead": "أدره والمس جسمه هنا، ثم أحضره إلى مكانك بحجمه الحقيقي وامشِ حوله.",
- "photo": "أنا والحصان",
- "credit": "مجسم الحصان: AnimalAnimator.com، ‏CC BY 4.0",
- "scale": 1,
- "turn": 0,
- "unit": 1,
- "print": 1,
- "clear": 2,
- "body": [
-  [
-   -0.35,
-   0,
-   -1.1
+  "name": "حصان أخال تيكيه",
+  "the": "الحصان",
+  "short": "الحصان",
+  "lead": "أدره والمس جسمه هنا، ثم اعرضه بالواقع المعزز بحجمه الحقيقي وامشِ حوله.",
+  "photo": "أنا والحصان",
+  "credit": "مجسم الحصان: AnimalAnimator.com، ‏CC BY 4.0",
+  "scale": 1,
+  "turn": 0,
+  "unit": 1,
+  "print": 1,
+  "clear": 2,
+  "body": [
+    [
+      -0.35,
+      0,
+      -1.1
+    ],
+    [
+      0.35,
+      2.15,
+      1.7
+    ]
   ],
-  [
-   0.35,
-   2.15,
-   1.7
-  ]
- ],
- "clips": {
-  "idle": "Chewing",
-  "walk": "Trot"
- },
- "react": {
-  "clip": "Trot",
-  "from": 0,
-  "to": 1.4
- },
- "walk": {
-  "speed": 2.2,
-  "rate": 0.7,
-  "steps": 8,
-  "turn": 1.3
- },
- "look": {
-  "bones": [
-   "DEF-neck_03",
-   "DEF-neck_05",
-   "DEF-head"
+  "clips": {
+    "idle": "Chewing",
+    "walk": "Trot"
+  },
+  "react": {
+    "clip": "Trot",
+    "from": 0,
+    "to": 1.4,
+    "cues": [
+      [
+        0,
+        [
+          "call_1",
+          "call_1",
+          "call_2"
+        ]
+      ]
+    ]
+  },
+  "walk": {
+    "speed": 2.2,
+    "rate": 0.7,
+    "steps": 8,
+    "turn": 1.3
+  },
+  "look": {
+    "bones": [
+      "DEF-neck_03",
+      "DEF-neck_05",
+      "DEF-head"
+    ],
+    "yaw": 0.6,
+    "pitch": 0.2
+  },
+  "sizes": {
+    "start": 1,
+    "alt": 0.25,
+    "min": 0.1,
+    "max": 1.3
+  },
+  "place": "يحتاج نحو 3 أمتار. المس الشاشة ليقف الحصان هنا",
+  "view": {
+    "home": 6.4,
+    "tall": 6.8,
+    "wide": 4.7,
+    "min": 1.4,
+    "max": 12,
+    "y": 1.1,
+    "z": 0.25
+  },
+  "scene": {
+    "sky": [
+      "#fff1d6",
+      "#a9cfe0",
+      "#3f86b5"
+    ],
+    "ground": "#7f8f4a",
+    "dunes": 0.45,
+    "fog": "#d9e2c8",
+    "sun": "#fff0d2",
+    "grass": {
+      "color": "#5f8f3a",
+      "tip": "#c3d977",
+      "n": 9000,
+      "h": 0.3,
+      "from": 2.2
+    }
+  },
+  "ruler": {
+    "h": 1.62,
+    "name": "الكتف",
+    "own": "كتفه",
+    "x": 0.85,
+    "z": 0.6,
+    "reach": 0.75
+  },
+  "sounds": {
+    "call": [
+      "call_1",
+      "call_2"
+    ],
+    "step": [
+      "step_1",
+      "step_2"
+    ]
+  },
+  "spots": {
+    "eye": {
+      "label": "العين",
+      "bone": "DEF-eye.L",
+      "off": [
+        0.03,
+        0,
+        0.01
+      ],
+      "n": [
+        1,
+        0.1,
+        0.4
+      ],
+      "goff": [
+        0,
+        0,
+        0
+      ],
+      "r": 0.12,
+      "mirror": "x",
+      "zoom": 0.42,
+      "view": 0.95
+    },
+    "ear": {
+      "label": "الأذن",
+      "bone": "DEF-ear_02.L",
+      "off": [
+        0.01,
+        0.03,
+        0
+      ],
+      "n": [
+        0.8,
+        0.4,
+        0.4
+      ],
+      "goff": [
+        0,
+        0.02,
+        0
+      ],
+      "r": 0.13,
+      "mirror": "x",
+      "zoom": 0.42,
+      "view": 0.8
+    },
+    "foot": {
+      "label": "الحافر",
+      "bone": "DEF-fore_hoof.L",
+      "off": [
+        0.04,
+        -0.03,
+        0.05
+      ],
+      "n": [
+        0.7,
+        0.1,
+        1
+      ],
+      "goff": [
+        0,
+        -0.04,
+        0.03
+      ],
+      "r": 0.14,
+      "mirror": "x",
+      "zoom": 0.42,
+      "view": 0.8
+    },
+    "leg": {
+      "label": "الساق",
+      "bone": "DEF-metacarpus.L",
+      "off": [
+        0.05,
+        -0.02,
+        0
+      ],
+      "n": [
+        1,
+        0,
+        0.4
+      ],
+      "chain": [
+        "DEF-radius.L",
+        "DEF-metacarpus.L",
+        "DEF-fore_pastern.L"
+      ],
+      "r": 0.17,
+      "mirror": "x",
+      "power": 0.35,
+      "zoom": 0.6,
+      "view": 1.1
+    }
+  },
+  "quiz": [
+    "foot",
+    "ear",
+    "eye"
   ],
-  "yaw": 0.6,
-  "pitch": 0.2
- },
- "sizes": {
-  "start": 1,
-  "alt": 0.25,
-  "min": 0.1,
-  "max": 1.3
- },
- "place": "يحتاج نحو 3 أمتار. المس الشاشة ليقف الحصان هنا",
- "view": {
-  "home": 6.4,
-  "tall": 6.8,
-  "wide": 4.7,
-  "min": 1.4,
-  "max": 12,
-  "y": 1.1,
-  "z": 0.25
- },
- "scene": {
-  "sky": [
-   "#fff1d6",
-   "#a9cfe0",
-   "#3f86b5"
-  ],
-  "ground": "#7f8f4a",
-  "dunes": 0.45,
-  "fog": "#d9e2c8",
-  "sun": "#fff0d2",
-  "grass": {
-   "color": "#5f8f3a",
-   "tip": "#c3d977",
-   "n": 9000,
-   "h": 0.3,
-   "from": 2.2
-  }
- },
- "ruler": {
-  "h": 1.62,
-  "name": "الكتف",
-  "own": "كتفه",
-  "x": 0.85,
-  "z": 0.6,
-  "reach": 0.75
- },
- "sounds": {
-  "call": [],
-  "step": [
-   "step_1",
-   "step_2"
-  ]
- },
- "spots": {
-  "eye": {
-   "label": "العين",
-   "bone": "DEF-eye.L",
-   "off": [
-    0.03,
-    0,
-    0.01
-   ],
-   "n": [
-    1,
-    0.1,
-    0.4
-   ],
-   "goff": [
-    0,
-    0,
-    0
-   ],
-   "r": 0.12,
-   "mirror": "x",
-   "zoom": 0.42,
-   "view": 0.95
-  },
-  "ear": {
-   "label": "الأذن",
-   "bone": "DEF-ear_02.L",
-   "off": [
-    0.01,
-    0.03,
-    0
-   ],
-   "n": [
-    0.8,
-    0.4,
-    0.4
-   ],
-   "goff": [
-    0,
-    0.02,
-    0
-   ],
-   "r": 0.13,
-   "mirror": "x",
-   "zoom": 0.42,
-   "view": 0.8
-  },
-  "foot": {
-   "label": "الحافر",
-   "bone": "DEF-fore_hoof.L",
-   "off": [
-    0.04,
-    -0.03,
-    0.05
-   ],
-   "n": [
-    0.7,
-    0.1,
-    1
-   ],
-   "goff": [
-    0,
-    -0.04,
-    0.03
-   ],
-   "r": 0.14,
-   "mirror": "x",
-   "zoom": 0.42,
-   "view": 0.8
-  },
-  "leg": {
-   "label": "الساق",
-   "bone": "DEF-metacarpus.L",
-   "off": [
-    0.05,
-    -0.02,
-    0
-   ],
-   "n": [
-    1,
-    0,
-    0.4
-   ],
-   "chain": [
-    "DEF-radius.L",
-    "DEF-metacarpus.L",
-    "DEF-fore_pastern.L"
-   ],
-   "r": 0.17,
-   "mirror": "x",
-   "power": 0.35,
-   "zoom": 0.6,
-   "view": 1.1
-  }
- },
- "quiz": [
-  "foot",
-  "ear",
-  "eye"
- ],
- "bytes": 6006088
+  "bytes": 6006088
 }

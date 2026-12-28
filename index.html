@@ -11,12 +11,12 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<title>حيوانات بحجمها الحقيقي في غرفتك</title>
+<title>موسوعة الحيوانات التفاعلية</title>
 <meta name="claude:search" content="تجربة واقع معزز تعليمية تضع حيوانات متحركة بحجمها الحقيقي في مكان المشاهد (الجمل والفيل والطائر الطنّان والحرباء وحصان البحر والذئب الرمادي والحصان والزرافة والأسد وثعلب الفنك)، مع شرح صوتي عربي ونقاط لمس واختبار قصير. AR animals, camel, elephant, hummingbird, fennec fox, lion, giraffe, horse, gray wolf, seahorse, chameleon, WebXR, 3D animal encyclopedia.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#3a1d2b">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23b8322a'/><path d='M5 24c1-8 5-8 7-13 2 5 7 4 9 9l3-10 4-1' fill='none' stroke='%23ffc266' stroke-width='3' stroke-linecap='round'/></svg>">
-<link rel="stylesheet" href="style.css?v=18">
+<link rel="stylesheet" href="style.css?v=19">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
 </head>
 <body data-mode="home">
@@ -30,7 +30,7 @@
   <section id="home">
     <header>
       <h1 id="name">الجمل العربي</h1>
-      <p id="lead">أدره والمس جسمه هنا، ثم ضعه في غرفتك بحجمه الحقيقي وامشِ حوله.</p>
+      <p id="lead">أدره والمس جسمه هنا، ثم اعرضه بالواقع المعزز بحجمه الحقيقي وامشِ حوله.</p>
     </header>
     <div id="start">
       <div id="pick" role="radiogroup" aria-label="اختر حيوانًا"></div>
@@ -52,6 +52,7 @@
       <button id="mute" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg><span>الصوت</span></button>
     </div>
     <button id="dots" aria-pressed="true" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg><span>أخفِ النقاط</span></button>
+    <p id="plain" hidden>عرض فوق الكاميرا: يلتفت معك، ولا يتتبّع مشيك</p>
     <p id="guide" role="status" hidden></p>
     <button id="unlock" hidden>المس هنا لسماع الراوي</button>
     <div id="cap" hidden>
@@ -60,7 +61,7 @@
       <button id="again"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7 7 0 1 0 2.2-5.1M5 4v4h4"/></svg><span>إعادة</span></button>
     </div>
     <nav id="dock" hidden>
-      <button id="go">ضعه في غرفتك</button>
+      <button id="go">عرض بالواقع المعزز</button>
       <button id="call">نادِه</button>
       <button id="back">أمامي</button>
       <button id="rule" aria-pressed="false">قِسه</button>
@@ -70,6 +71,6 @@
   </section>
 
 </div>
-<script type="module" src="app.js?v=18"></script>
+<script type="module" src="boot.js?v=19"></script>
 </body>
 </html>
