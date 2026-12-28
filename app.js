@@ -1,17 +1,17 @@
 import * as THREE from 'three';
-import { loadAnimal } from './animal.js?v=16';
-import { World } from './world.js?v=16';
-import { Marks } from './marks.js?v=16';
-import { Sound } from './sound.js?v=16';
-import { Photo, compose, renderOver } from './photo.js?v=16';
-import * as slam from './slam.js?v=16';
+import { loadAnimal } from './animal.js?v=17';
+import { World } from './world.js?v=17';
+import { Marks } from './marks.js?v=17';
+import { Sound } from './sound.js?v=17';
+import { Photo, compose, renderOver } from './photo.js?v=17';
+import * as slam from './slam.js?v=17';
 
 const $ = id => document.getElementById(id);
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
-const data = async f => { const r = await fetch(`animals/${f}?v=16`); if (!r.ok) throw new Error(f + ' ' + r.status); return r.json(); };
+const data = async f => { const r = await fetch(`animals/${f}?v=17`); if (!r.ok) throw new Error(f + ' ' + r.status); return r.json(); };
 const QUIZ = ['quiz', 'quiz2', 'quiz3'];                   // نصوص الأسئلة، وإجاباتها في quiz من ملف الحيوان
 
 const renderer = new THREE.WebGLRenderer({ canvas: $('view'), antialias: true, alpha: true, powerPreference: 'high-performance' });
@@ -34,7 +34,7 @@ const resize = () => {
     camera.fov = 2 * THREE.MathUtils.radToDeg(Math.atan(Math.min(h, w / camera.aspect) / 2 / f));
   } camera.updateProjectionMatrix();
 };
-addEventListener('resize', resize); resize();
+addEventListener('resize', () => { shift = -1; resize(); }); resize();
 
 /* ---------- النص المرافق والرواية ---------- */
 const NAMES = { intro: 'المقدمة', win: 'النتيجة' };
@@ -340,7 +340,7 @@ $('quiz').onclick = () => { quiz = { i: 0 }; pet.halt(); tell('quiz'); };
 for (const b of document.querySelectorAll('#hud button')) b.addEventListener('beforexrselect', e => e.preventDefault());
 
 /* ---------- الإطار ---------- */
-let last = 0, chipT = 0;
+let last = 0, chipT = 0, shift = 0;
 function tick(ms, frame) {
   const t = ms / 1000, dt = Math.min(.05, Math.max(0, t - last)); last = t; step(dt, t, frame);
 }
@@ -361,6 +361,9 @@ function step(dt, t, frame) {
     camera.position.set(0, 1.5, 0);
     if (look.q) camera.quaternion.slerp(look.q, .5); else camera.quaternion.setFromEuler(new THREE.Euler(look.pitch, look.yaw, 0, 'YXZ'));
   }
+  // على الشاشة العريضة يقف الحيوان في المساحة الفارغة بجانب القائمة، لا خلفها
+  const side = mode === 'home' && innerWidth >= 800 ? Math.min(250, innerWidth * .2) : 0;
+  if (side !== shift) { shift = side; if (side) camera.setViewOffset(innerWidth, innerHeight, side, 0, innerWidth, innerHeight); else camera.clearViewOffset(); }
   camera.updateMatrixWorld();
   if (mode === 'xr') xrFrame(frame);
   if (mode === 'slam' && !placed) aimSlam(dt);
@@ -433,7 +436,7 @@ try {
   const cards = await Promise.all(list.map(async id => [id, await data(`${id}/animal.json`)]));
   for (const [id, c] of cards) {
     const b = document.createElement('button'), i = new Image(), s = document.createElement('span');
-    b.dataset.id = id; b.setAttribute('role', 'radio'); i.src = `animals/${id}/card.jpg?v=16`; i.alt = ''; s.textContent = c.short; b.append(i, s);
+    b.dataset.id = id; b.setAttribute('role', 'radio'); i.src = `animals/${id}/card.jpg?v=17`; i.alt = ''; s.textContent = c.short; b.append(i, s);
     b.onclick = () => { if (b.getAttribute('aria-checked') !== 'true') choose(id); }; $('pick').append(b);
   }
   const want = decodeURIComponent(location.hash.slice(1));
