@@ -83,7 +83,7 @@
 
 تستعمل `style.css` و`slam.js` و`photo.js` و`world.js` (دالة `label`) و`vendor` من الجمل، فأي تغيير فيها يؤثر هنا.
 
-**تغيير الصوت:** ملفات باسم مثل `kids_mars.mp3` و`school_intro.mp3` في مجلد، ثم `python3 tools/planets/build_narration.py <المجلد>`، ثم ارفع أرقام `?v=`.
+**تغيير الصوت:** النص المشكول للنطق في `tools/planets/narration_spoken.json`، ويُفحص بالأمر `python3 tools/check_spoken.py tools/planets`. ولّد منه ملفات باسم مثل `kids_mars.mp3` و`school_intro.mp3` في مجلد، ثم `python3 tools/planets/build_narration.py <المجلد>`، ثم ارفع أرقام `?v=`.
 
 **الحالة:** مُختبر على الحاسوب، وبمحاكاة أندرويد وآيفون. لم يُجرّب على هاتف حقيقي. الصوت مؤقت.
 
