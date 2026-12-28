@@ -1,8 +1,8 @@
 // العرض المبسّط: كواكب ثنائية الأبعاد مع الشرح نفسه، للأجهزة التي لا تدعم WebGL أو حين يفشل تحميل المشهد الثلاثي
-import { BODIES, IDS, FACTS } from './data.js?v=5';
-import { Sound } from './sound.js?v=5';
+import { BODIES, IDS, FACTS } from './data.js?v=6';
+import { Sound } from './sound.js?v=6';
 import { QR } from '../share/qr.js';
-import { TEXT, LEN } from './text.js?v=5';
+import { TEXT, LEN } from './text.js?v=6';
 
 const WHY = { webgl: 'هذا الجهاز لا يدعم العرض الثلاثي ولا الواقع المعزز، فإليك عرضًا مبسّطًا بالشرح نفسه.', load: 'تعذّر تحميل المشهد الثلاثي، فإليك عرضًا مبسّطًا بالشرح نفسه.' };
 const make = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };

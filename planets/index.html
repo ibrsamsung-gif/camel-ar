@@ -14,7 +14,7 @@
 <meta name="theme-color" content="#0b060b">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%231c1019'/><circle cx='16' cy='16' r='7' fill='%23ffc266'/><ellipse cx='16' cy='16' rx='13' ry='4' transform='rotate(-22 16 16)' fill='none' stroke='%23b8322a' stroke-width='2.5'/></svg>">
 <link rel="stylesheet" href="style.css?v=5">
-<link rel="stylesheet" href="planets/planets.css?v=5">
+<link rel="stylesheet" href="planets/planets.css?v=6">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
 </head>
 <body data-mode="home">
@@ -57,10 +57,16 @@
       <p id="say" aria-live="polite"></p>
       <button id="again"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7 7 0 1 0 2.2-5.1M5 4v4h4"/></svg><span>إعادة</span></button>
     </div>
+    <section id="lab" hidden>
+      <canvas id="eye" width="176" height="176" aria-hidden="true"></canvas>
+      <div><b id="state" aria-live="polite"></b><span id="sub"></span><input id="move" type="range" min="0" max="1000"></div>
+      <button id="tilt" aria-pressed="false">ميل المدار</button>
+    </section>
     <p id="badge" hidden>كاميرا فقط: بلا تثبيت في المكان</p>
     <nav id="tools" hidden>
       <button id="lift">انقلها</button>
       <button id="back">أمامي</button>
+      <button id="all">كل الكواكب</button>
       <button id="space">المقاس: غرفة</button>
       <button id="lock" aria-pressed="false">تثبيت الحجم</button>
       <button id="dark" aria-pressed="false">تعتيم</button>
@@ -70,6 +76,12 @@
       <button id="orbits" data-view aria-pressed="true">المدارات</button>
       <button id="sizes" data-view aria-pressed="false">الأحجام</button>
       <button id="distances" data-view aria-pressed="false">المسافات</button>
+      <button id="trio" data-view aria-pressed="false">الأرض والقمر</button>
+      <button id="s-day" data-stage="day" aria-pressed="false">الليل والنهار</button>
+      <button id="s-phases" data-stage="phases" aria-pressed="false">أطوار القمر</button>
+      <button id="s-solar" data-stage="solar" aria-pressed="false">كسوف الشمس</button>
+      <button id="s-lunar" data-stage="lunar" aria-pressed="false">خسوف القمر</button>
+      <button id="dare">تحدَّ نفسك</button>
       <button id="quiz">اختبرني</button>
       <button id="fix">ثبّتها هنا</button>
       <button id="fit">المقاس: غرفة</button>
@@ -84,6 +96,6 @@
 </div>
 <noscript><p id="old">فعّل JavaScript في متصفحك لتعمل موسوعة الفلك.</p></noscript>
 <script nomodule>document.getElementById('load').lastChild.textContent = 'هذا المتصفح قديم. حدّثه، أو افتح الصفحة في Chrome أو Safari.';</script>
-<script type="module" src="planets/boot.js?v=5"></script>
+<script type="module" src="planets/boot.js?v=6"></script>
 </body>
 </html>
