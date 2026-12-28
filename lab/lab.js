@@ -12,9 +12,9 @@
 import * as THREE from 'three';
 import { Stage, V, damp as D, clamp, wrap } from './stage.js?v=2';
 import { Sound } from './sound.js?v=2';
-import { Photo, compose, renderOver } from '../photo.js?v=2';
+import { Photo, compose, renderOver } from '../photo.js?v=17';
 import { QR } from '../share/qr.js';
-import * as slam from '../slam.js?v=2';
+import * as slam from '../slam.js?v=17';
 
 const PAGE = `<video id="cam" playsinline muted hidden></video><canvas id="feed" hidden></canvas><canvas id="view"></canvas>
 <div id="ui"><div id="touch" role="application" aria-label="نموذج ثلاثي الأبعاد. اسحب لتديره، وقرّب بإصبعين، والمس أجزاءه"></div>
