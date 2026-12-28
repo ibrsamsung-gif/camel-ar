@@ -12,6 +12,7 @@
 | مجسم الذئب الرمادي وحركاته (`animals/wolf/model.glb`) | "Gray Wolf" by AnimalAnimator.com, https://sketchfab.com/3d-models/747ff8f2e4ca4a4c8df2ae315db97c7b | CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ | تصغير صور السطح وضغط الملف، والتفات الرأس، وتلوين تعليمي لبعض الأجزاء |
 | مجسم حصان البحر وحركته (`animals/seahorse/model.glb`) | "Seahorse Sf" by kenchoo, https://sketchfab.com/3d-models/seahorse-sf-a803bd39df534becb587453c27a0a9a9 , based on "Sea Horse" by all of life, https://skfb.ly/oFtvA | CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ | ضغط الملف، ورفرفة الزعانف وحركة العينين والذيل والصغار، وتلوين تعليمي لبعض الأجزاء |
 | مجسم الحرباء والغصن (`animals/chameleon/model.glb`) | "Chameleon" by Trouvaille, https://sketchfab.com/3d-models/chameleon-3877371976754df68d2b93a181bd4893 | CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ | أضفنا الهيكل والحركات وفتح الفم واللسان والذبابة وتغيّر اللون، وضغطنا الملف |
+| مولّد رمز QR (`vendor/qrcode/qrcode.js`) | qrcode-generator 2.0.4 by Kazuhiko Arase, https://github.com/kazuhikoarase/qrcode-generator | MIT | — |
 | صوت الطائر الطنان (`animals/hummingbird/audio/call_1.mp3`) | مولّد بالحساب في `tools/hummingbird_sound.py` | من عمل المشروع | |
 | قارئ الضغط `vendor/addons/libs/meshopt_decoder.module.js` | meshoptimizer, Arseny Kapoulkine | MIT | |
 | صوت الجمل (`animals/camel/audio/call_*`) | Camel Groan, AntumDeluge from a recording by craigsmith, https://opengameart.org/content/camel-groan | CC0 1.0 | قص وتلاشٍ |

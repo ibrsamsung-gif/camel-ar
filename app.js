@@ -1,17 +1,18 @@
 import * as THREE from 'three';
-import { loadAnimal } from './animal.js?v=17';
-import { World } from './world.js?v=17';
-import { Marks } from './marks.js?v=17';
-import { Sound } from './sound.js?v=17';
-import { Photo, compose, renderOver } from './photo.js?v=17';
-import * as slam from './slam.js?v=17';
+import { loadAnimal } from './animal.js?v=18';
+import { World } from './world.js?v=18';
+import { Marks } from './marks.js?v=18';
+import { Sound } from './sound.js?v=18';
+import { Photo, compose, renderOver } from './photo.js?v=18';
+import * as slam from './slam.js?v=18';
+import { QR } from './share/qr.js?v=18';
 
 const $ = id => document.getElementById(id);
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
-const data = async f => { const r = await fetch(`animals/${f}?v=17`); if (!r.ok) throw new Error(f + ' ' + r.status); return r.json(); };
+const data = async f => { const r = await fetch(`animals/${f}?v=18`); if (!r.ok) throw new Error(f + ' ' + r.status); return r.json(); };
 const QUIZ = ['quiz', 'quiz2', 'quiz3'];                   // نصوص الأسئلة، وإجاباتها في quiz من ملف الحيوان
 
 const renderer = new THREE.WebGLRenderer({ canvas: $('view'), antialias: true, alpha: true, powerPreference: 'high-performance' });
@@ -406,6 +407,8 @@ function measure(eye) {
   return `بعدك عنه ${d.toFixed(1)} م. ${up >= 0 ? `${cfg.ruler.own} أعلى من هاتفك بـ ${up} سم` : `هاتفك أعلى من ${cfg.ruler.own} بـ ${-up} سم`}`;
 }
 
+const qr = new QR(); qr.el.id = 'qr'; $('ui').append(qr.el);
+
 /* ---------- البداية واختيار الحيوان ---------- */
 let turn = 0;
 // يبدّل الحيوان المعروض: بياناته ونصوصه ومجسمه ومكانه. لا شيء هنا يخص حيوانًا بعينه
@@ -421,7 +424,7 @@ async function choose(id) {
     if (me !== turn) return next.dispose();
     pet?.dispose(); pet = next; cfg = c; SPOTS = c.spots; TEXT = text.TEXT; LEN = text.LEN; lastTold = playing = null;
     pet.onStep = i => { const s = cfg.sounds.step; if (s.length) sound.at(s[i % s.length], pet.root.position, .7 * Math.min(1, pet.size)); };
-    photo.name = id; photo.title = c.photo; $('rule').hidden = !c.ruler; $('call').textContent = word('call'); $('go').textContent = word('go');
+    qr.set('#' + id, c.name); photo.name = id; photo.title = c.photo; $('rule').hidden = !c.ruler; $('call').textContent = word('call'); $('go').textContent = word('go');
     world.setScene(c.scene); world.setRuler(c.ruler); world.reticle.scale.setScalar(c.print); sound.effects(id, c.sounds);
     scene.add(pet.root); marks.build(pet); placed = true;
     Object.assign(orbitTo, { yaw: .75, pitch: .04, dist: c.view.home, ty: c.view.y }); Object.assign(orbit, orbitTo, { dist: c.view.home * 1.25 });
@@ -436,11 +439,12 @@ try {
   const cards = await Promise.all(list.map(async id => [id, await data(`${id}/animal.json`)]));
   for (const [id, c] of cards) {
     const b = document.createElement('button'), i = new Image(), s = document.createElement('span');
-    b.dataset.id = id; b.setAttribute('role', 'radio'); i.src = `animals/${id}/card.jpg?v=17`; i.alt = ''; s.textContent = c.short; b.append(i, s);
+    b.dataset.id = id; b.setAttribute('role', 'radio'); i.src = `animals/${id}/card.jpg?v=18`; i.alt = ''; s.textContent = c.short; b.append(i, s);
     b.onclick = () => { if (b.getAttribute('aria-checked') !== 'true') choose(id); }; $('pick').append(b);
   }
   const want = decodeURIComponent(location.hash.slice(1));
   if (/[?&]preview\b/.test(location.search) && /^[a-z]+$/.test(want) && !list.includes(want)) list.push(want);   // معاينة حيوان قبل ظهوره للزوار
   await choose(list.includes(want) ? want : list[0]);
+  addEventListener('hashchange', () => { const id = decodeURIComponent(location.hash.slice(1)) || list[0]; if (mode === 'home' && list.includes(id) && id !== pet?.id) choose(id); });   // مُسح رمز آخر والصفحة مفتوحة
 } catch (e) { console.error(e); $('load').lastElementChild.textContent = 'تعذّر التحميل. تحقق من الاتصال ثم أعد فتح الصفحة.'; }
 if (new URLSearchParams(location.search).has('test')) window.app = { renderOver, photo, THREE, tick, renderer, camera, world, orbit, orbitTo, step, tell, tap, setMode, place, look, bringBack, choose, explore, sound, get pet() { return pet; }, marks, get cfg() { return cfg; }, get mode() { return mode; }, get playing() { return playing; }, get quiz() { return quiz; } };

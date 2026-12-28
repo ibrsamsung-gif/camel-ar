@@ -62,3 +62,8 @@ body[data-level=kids] #rule{display:none}
 #pick button{gap:3px;min-height:0;padding:5px 4px 6px;border-radius:14px;font-size:12.5px;white-space:nowrap}#pick button:hover{background:#5a2f3c}#pick button[aria-checked=true]:hover{background:var(--cream)}}
 @media(min-width:800px) and (max-height:760px){#home{padding:28px 56px 14px}h1{font-size:60px}#start{gap:8px}#levels button{min-height:72px}#who{line-height:1.4}#credit{padding:2px}}
 @media(min-width:800px) and (max-height:600px){h1{font-size:46px}#pick img{aspect-ratio:2/1}#levels button{min-height:58px;gap:0;padding:6px}}
+/* رمز QR في الهامش: على الهاتف بجانب سطر المصمم، وعلى الحاسوب في الزاوية الفارغة. ولا يظهر في الواقع المعزز */
+#qr{position:absolute;left:14px;bottom:calc(8px + var(--b))}
+body:not([data-mode=home]):not([data-mode=studio]) #qr{display:none}
+@media(min-width:900px) and (hover:hover) and (pointer:fine){#qr{left:24px;bottom:22px}}
+@media not all and (min-width:900px) and (hover:hover) and (pointer:fine){body[data-mode=studio] #qr{display:none}#credit{max-width:calc(100% - 92px);margin-inline-end:auto;text-align:start}}

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>ملصقات للطباعة</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Ruqaa;src:url(../assets/fonts/aref-ruqaa-arabic-700-normal.woff2);font-weight:700}
+@font-face{font-family:Alexandria;src:url(../assets/fonts/alexandria-arabic-wght-normal.woff2);font-weight:100 900;unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
+@font-face{font-family:Alexandria;src:url(../assets/fonts/alexandria-latin-wght-normal.woff2);font-weight:100 900;unicode-range:U+0000-00FF,U+2000-200B,U+2010-206F}
+@page{size:A4;margin:10mm}
+*{box-sizing:border-box}
+body{margin:0;padding:20px;background:#e9e2d8;color:#2b1420;font:400 15px/1.6 Alexandria,Tahoma,sans-serif}
+#bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;max-width:190mm;margin:0 auto 16px}
+#bar p{margin:0;flex:1 1 220px}
+#bar button{font:600 15px/1.2 Alexandria,Tahoma,sans-serif;min-height:48px;padding:10px 20px;border:0;border-radius:13px;background:#b8322a;color:#fff;cursor:pointer}
+#bar #all{background:#2b1420}
+#sheet{display:grid;grid-template-columns:repeat(auto-fill,92mm);gap:4mm;justify-content:center;max-width:190mm;margin:auto}
+.st{width:92mm;height:52mm;display:grid;grid-template-columns:1fr 40mm;gap:4mm;align-items:center;padding:5mm;background:#fff;border:.3mm dashed #b9aa9c;border-radius:4mm;break-inside:avoid}
+.st .t{display:grid;gap:1.5mm;align-content:center;min-width:0}
+.st img{width:100%;height:20mm;object-fit:cover;border-radius:2.5mm}
+.st h2{font:700 19pt/1.35 Ruqaa,serif;margin:0}
+.st p{margin:0;font-size:8pt;line-height:1.55}
+.st svg{width:40mm;height:40mm}
+@media(max-width:480px){body{padding:12px}#sheet{zoom:.92}}
+@media print{body{padding:0;background:none}#bar{display:none}#sheet{zoom:1}}
+</style>
+</head>
+<body>
+<div id="bar"><p>قصّ على الخط المتقطع. اطبع بحجم 100% ليبقى الرمز سهل القراءة.</p><button id="all" hidden>كل الملصقات</button><button id="go">اطبع</button></div>
+<main id="sheet"></main>
+<script type="module">
+import { qrSVG } from './qr.js';
+const get = f => fetch(new URL('../' + f, import.meta.url), { cache: 'no-cache' }).then(r => r.json()), root = new URL('..', import.meta.url).href;
+const [places, ids] = await Promise.all([get('share/places.json'), get('animals/list.json')]);
+const animals = await Promise.all(ids.map(async id => { const c = await get(`animals/${id}/animal.json`); return { link: '#' + id, title: c.name, note: 'موسوعة الحيوانات التفاعلية', img: `animals/${id}/card.jpg` }; }));
+const list = [...places, ...animals], sheet = document.getElementById('sheet'), all = document.getElementById('all');
+async function draw() {
+  const want = decodeURIComponent(location.hash.slice(1)), one = location.hash.length > 1 && list.filter(p => p.link.replace(/^#/, '') === want), show = one && one.length ? one : list;
+  all.hidden = show === list;
+  sheet.replaceChildren(...await Promise.all(show.map(async p => {
+    const d = Object.assign(document.createElement('article'), { className: 'st' }), t = Object.assign(document.createElement('div'), { className: 't' });
+    if (p.img) t.append(Object.assign(new Image(), { src: root + p.img, alt: '' }));
+    t.append(Object.assign(document.createElement('h2'), { textContent: p.title }), Object.assign(document.createElement('p'), { textContent: p.note ? `${p.note}. وجّه كاميرا هاتفك نحو الرمز.` : 'وجّه كاميرا هاتفك نحو الرمز.' }));
+    d.append(t); d.insertAdjacentHTML('beforeend', await qrSVG(p.link, { quiet: 2, ink: '#1c0d15' })); return d;
+  })));
+}
+all.onclick = () => { location.hash = ''; }; addEventListener('hashchange', draw);
+document.getElementById('go').onclick = () => print();
+await draw();
+document.body.dataset.ready = 1;
+</script>
+</body>
+</html>
