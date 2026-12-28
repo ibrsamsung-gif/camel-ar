@@ -1,8 +1,6 @@
 // الراوي: عنصر <audio> واحد، لأن iOS يكتم Web Audio حين يكون الهاتف على الصامت ولا يكتم هذا العنصر.
-// صوت الجمل وخطواته: Web Audio، ليأتي من مكانه في الغرفة.
-const TALK = ['intro', 'hump', 'eye', 'nose', 'foot', 'mouth', 'body', 'quiz', 'quiz2', 'quiz3', 'win', 'wrong'];
-const FX = ['camel_1', 'camel_2', 'camel_step_1', 'camel_step_2'];
-const path = f => `assets/audio/${f}.mp3`;
+// صوت الحيوان وخطواته: Web Audio، ليأتي من مكانه في الغرفة.
+const path = (id, f) => `animals/${id}/audio/${f}.mp3?v=6`;
 const SILENCE = 'data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQIAAAAAAA==';
 
 export class Sound {
@@ -11,9 +9,17 @@ export class Sound {
     this.el = new Audio(); this.el.preload = 'auto'; this.el.setAttribute('playsinline', '');
   }
   // لكل فئة صوتها. نحمّل المقاطع مسبقًا ليبدأ الراوي فور اللمس
-  load(level) {
+  load(level, id, clips) {
     this.level = level;
-    for (const f of TALK) { const k = `${level}/${f}`; if (this.url[k] === undefined) { this.url[k] = ''; fetch(path(k)).then(r => r.ok ? r.blob() : Promise.reject(r.status)).then(b => { this.url[k] = URL.createObjectURL(new Blob([b], { type: 'audio/mpeg' })); }).catch(e => console.warn('audio', k, e)); } }
+    if (this.id !== id) { this.id = id; for (const k in this.url) if (this.url[k]) URL.revokeObjectURL(this.url[k]); this.url = {}; }
+    const url = this.url;
+    for (const f of clips) { const k = `${level}/${f}`; if (url[k] === undefined) { url[k] = ''; fetch(path(id, k)).then(r => r.ok ? r.blob() : Promise.reject(r.status)).then(b => { if (url === this.url) url[k] = URL.createObjectURL(new Blob([b], { type: 'audio/mpeg' })); }).catch(e => console.warn('audio', k, e)); } }
+  }
+  // أصوات الحيوان نفسه. تُحمّل بعد أول لمسة، لأن المتصفح لا يفتح Web Audio قبلها
+  effects(id, { call = [], step = [] }) { this.fx = { id, names: [...call, ...step] }; this.buf = {}; if (this.ctx) this.fetchFx(); }
+  fetchFx() {
+    const { id, names } = this.fx || { names: [] }, buf = this.buf;
+    for (const f of names) fetch(path(id, f)).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).then(b => new Promise((ok, no) => this.ctx.decodeAudioData(b, ok, no))).then(d => { buf[f] = d; }).catch(e => console.warn('audio', f, e));
   }
   // يجب أن يُستدعى من لمسة المستخدم
   start() {
@@ -22,7 +28,7 @@ export class Sound {
     if (this.ctx) { this.ctx.resume(); return; }
     const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
     const c = this.ctx = new C(); this.out = c.createGain(); this.out.connect(c.destination); this.out.gain.value = this.muted ? 0 : 1; c.resume();
-    for (const f of FX) fetch(path(f)).then(r => r.arrayBuffer()).then(b => new Promise((ok, no) => c.decodeAudioData(b, ok, no))).then(d => { this.buf[f] = d; }).catch(e => console.warn('audio', f, e));
+    this.fetchFx();
     const n = c.createBuffer(1, c.sampleRate * 3, c.sampleRate), d = n.getChannelData(0); let l = 0;
     for (let i = 0; i < d.length; i++) d[i] = l = l * .97 + (Math.random() * 2 - 1) * .06;
     const s = c.createBufferSource(); s.buffer = n; s.loop = true; const f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 520; f.Q.value = .5;
@@ -33,7 +39,7 @@ export class Sound {
   // يعيد 'on' إن بدأ الصوت فعلًا، و'blocked' إن منعه المتصفح، وnull إن حلّ محله مقطع آخر
   async say(name) {
     const token = this.token = {};
-    this.el.pause(); this.el.src = this.url[`${this.level}/${name}`] || path(`${this.level}/${name}`); this.el.muted = this.muted;
+    this.el.pause(); this.el.src = this.url[`${this.level}/${name}`] || path(this.id, `${this.level}/${name}`); this.el.muted = this.muted;
     try { await this.el.play(); return token === this.token ? 'on' : null; }
     catch (e) { if (token !== this.token) return null; console.warn('say', name, e.name); return 'blocked'; }
   }

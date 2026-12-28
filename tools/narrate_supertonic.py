@@ -1,15 +1,15 @@
 """صوت الراوي المؤقت: Supertonic 3 عبر sherpa-onnx.
 
   pip install sherpa-onnx soundfile
-  python3 tools/narrate_supertonic.py <مجلد النموذج> <مجلد الخرج> [kids|school] [مقطع,مقطع]
+  python3 tools/narrate_supertonic.py <الحيوان> <مجلد النموذج> <مجلد الخرج> [kids|school] [مقطع,مقطع]
 
 النموذج: sherpa-onnx-supertonic-3-tts-int8-2026-05-11 من إصدارات k2-fsa/sherpa-onnx على GitHub.
 """
 import json, pathlib, sys
 import sherpa_onnx as so, soundfile as sf
 
-model, out = sys.argv[1].rstrip('/') + '/', pathlib.Path(sys.argv[2]); out.mkdir(parents=True, exist_ok=True)
-text = json.loads((pathlib.Path(__file__).parent / 'narration.json').read_text())
+animal = sys.argv.pop(1); model, out = sys.argv[1].rstrip('/') + '/', pathlib.Path(sys.argv[2]); out.mkdir(parents=True, exist_ok=True)
+text = json.loads((pathlib.Path(__file__).resolve().parent.parent / 'animals' / animal / 'narration.json').read_text())
 tts = so.OfflineTts(so.OfflineTtsConfig(model=so.OfflineTtsModelConfig(num_threads=4, supertonic=so.OfflineTtsSupertonicModelConfig(
     duration_predictor=model + 'duration_predictor.int8.onnx', text_encoder=model + 'text_encoder.int8.onnx',
     vector_estimator=model + 'vector_estimator.int8.onnx', vocoder=model + 'vocoder.int8.onnx',

@@ -1,56 +1,14 @@
-// الجمل: التحميل والحركة والالتفات والمؤثرات التعليمية على الجسم
+// الجمل: التفات العنق، والوبر، وميل السنام، والعاصفة والحوض وحرارة الجسم. والباقي مشترك في animal.js
 import * as THREE from 'three';
-import { GLTFLoader } from './vendor/addons/loaders/GLTFLoader.js';
+import { Animal, V } from './animal.js?v=6';
 
-const V = (x, y, z) => new THREE.Vector3(x, y, z);
-export const REAL = 1.15;            // يجعل قمة السنام على ارتفاع 2.15 م تقريبًا
-const WALK = 1.017;                  // م/ث: سرعة القدم الثابتة في لقطة المشي
-const clamp = THREE.MathUtils.clamp, damp = THREE.MathUtils.damp;
+const { clamp, damp } = THREE.MathUtils;
 
-// النقاط: عظمة + إزاحة بمحاور الجمل (x يساره، y أعلى، z أمامه)، واتجاه الظهور، ومركز التوهج في فضاء المجسم
-export const SPOTS = {
-  hump: { label: 'السنام', bone: 'Back002', off: [0, 0, 0], n: [0, 1, 0], glow: [0, .02, 1.78], r: .42 },
-  eye:  { label: 'العين', bone: 'Eye_L', off: [.02, .01, .01], n: [1, 0, .4], glow: [0, 1.343, 1.76], r: .16 },
-  nose: { label: 'الأنف', bone: 'UpperNose002_L', off: [0, .03, .03], n: [0, .4, 1], glow: [0, 1.56, 1.72], r: .12 },
-  mouth:{ label: 'الفم', bone: 'Jaw', off: [0, -.07, .06], n: [0, -.2, 1], glow: [0, 1.5, 1.63], r: .15 },
-  body: { label: 'حرارة الجسم', bone: 'Belly001', off: [.36, .1, 0], n: [1, 0, 0], glow: [0, 0, 1.2], r: 3 },
-  foot: { label: 'الخُفّ', bone: 'FrontFoot_L', off: [.05, .02, .1], n: [.5, .2, 1], glow: [-.13, .8, .05], r: .3 },
-};
+export default class Camel extends Animal {
+  boneName(n) { return n.replace(/_0?\d+$/, ''); }
 
-async function fetchBytes(url, onProgress) {
-  const r = await fetch(url);
-  if (!r.ok) throw new Error(url + ' ' + r.status);
-  const total = 4109900, reader = r.body?.getReader();
-  if (!reader) return r.arrayBuffer();
-  const parts = []; let n = 0;
-  for (;;) { const { done, value } = await reader.read(); if (done) break; parts.push(value); n += value.length; onProgress(Math.min(1, n / total)); }
-  return new Blob(parts).arrayBuffer();
-}
-
-export async function loadCamel(url, onProgress) {
-  const bytes = await fetchBytes(url, onProgress);
-  // بعض الاستضافات تمنع fetch لعناوين blob، فنجبر المحمّل على استعمال <img>
-  const cib = self.createImageBitmap; self.createImageBitmap = undefined;
-  let gltf;
-  try { gltf = await new GLTFLoader().parseAsync(bytes, ''); } finally { self.createImageBitmap = cib; }
-  return new Camel(gltf);
-}
-
-export class Camel {
-  constructor(gltf) {
-    this.root = new THREE.Group();                 // الموضع والاتجاه والحجم، وأمام الجمل هو +Z
-    const model = gltf.scene; model.rotation.y = Math.PI; model.scale.setScalar(REAL);
-    this.root.add(model);
-    this.u = { uGlow: { value: 0 }, uC: { value: V(0, 0, 0) }, uR: { value: .3 }, uCol: { value: new THREE.Color(0xffb347) }, uHump: { value: 0 }, uHeat: { value: 0 }, uHeatCol: { value: new THREE.Color() } };
-    this.bones = {};
-    model.traverse(o => {
-      if (o.isBone) this.bones[o.name.replace(/_0?\d+$/, '')] ??= o;
-      if (o.isMesh) {
-        o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false;
-        this.patch(o.material);
-        for (const t of ['map', 'normalMap', 'roughnessMap']) if (o.material[t]) o.material[t].anisotropy = 8;
-      }
-    });
+  setup() {
+    const model = this.model;
     // الوبر على مرحلتين: قلب معتم ثم أطراف شفافة ناعمة
     let hair; model.traverse(o => { if (o.isMesh && /Hair/.test(o.material.name)) hair = o; });
     hair.material.alphaTest = .55;
@@ -59,8 +17,7 @@ export class Camel {
     soft.bind(hair.skeleton, hair.bindMatrix); soft.castShadow = false; soft.renderOrder = 2;
     hair.parent.add(soft);
 
-    this.mixer = new THREE.AnimationMixer(model);
-    const [idle, look, walk] = gltf.animations.map(a => this.mixer.clipAction(a));
+    const [idle, look, walk] = this.gltf.animations.map(a => this.mixer.clipAction(a));
     this.clips = { idle, look, walk };
     for (const a of [idle, look, walk]) { a.play(); a.setEffectiveWeight(0); }
     idle.setEffectiveWeight(1);
@@ -68,14 +25,13 @@ export class Camel {
     this.neck = ['Neck001', 'Neck002', 'Neck003', 'Neck004', 'Neck005', 'Neck006', 'Head'].map(n => this.bones[n]).filter(Boolean);
     this.posed = [...this.neck, ...['Jaw', 'Ear001_L', 'Ear001_R', 'UpperNose001_L', 'UpperNose001_R', 'LowerNose001_L', 'LowerNose001_R', 'Tail001', 'Tail002'].map(n => this.bones[n]).filter(Boolean)];
     this.saved = this.posed.map(b => b.quaternion.clone());
-    this.yaw = 0; this.pitch = 0; this.jaw = 0; this.nostril = 0; this.t = 0;
-    this.fx = { jaw: 0, nostril: 0, ears: 0 };
-    this.goal = null; this.size = 1; this.sizeTo = 1; this.phase = 0; this.onStep = () => {};
+    this.jaw = 0; this.nostril = 0; this.fx = { jaw: 0, nostril: 0, ears: 0 };
   }
 
   patch(m) {
+    const u = this.cu ??= { uGlow: { value: 0 }, uC: { value: V() }, uR: { value: .3 }, uCol: { value: new THREE.Color(0xff9a2e) }, uHump: { value: 0 }, uHeat: { value: 0 }, uHeatCol: { value: new THREE.Color() } };
     m.onBeforeCompile = s => {
-      Object.assign(s.uniforms, this.u);
+      Object.assign(s.uniforms, u);
       s.vertexShader = s.vertexShader
         .replace('#include <common>', '#include <common>\nuniform float uHump; varying vec3 vBind;')
         .replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -100,43 +56,39 @@ export class Camel {
     m.customProgramCacheKey = () => 'camel' + m.alphaTest + m.name;
   }
 
-  spotWorld(id, out = V(0, 0, 0)) {
-    const s = SPOTS[id], b = this.bones[s.bone];
-    b.getWorldPosition(out);
-    const o = V(...s.off).multiplyScalar(this.size * REAL).applyQuaternion(this.facing(id));
-    if (id === 'hump') { out.copy(this.root.position); o.set(0, 1.9 * this.size * REAL, 0); }
-    return out.add(o);
+  spotWorld(id, out = V()) {
+    if (id === 'hump') return out.copy(this.root.position).add(V(0, 1.9 * this.size * this.cfg.scale, 0));
+    this.bones[this.spots[id].bone].getWorldPosition(out);
+    return out.add(V(...this.spots[id].off).multiplyScalar(this.size * this.cfg.scale).applyQuaternion(this.facing(id)));
   }
-  spotNormal(id) { return V(...SPOTS[id].n).normalize().applyQuaternion(this.facing(id)); }
-  facing(id) { return /eye|nose|mouth/.test(id) ? this.root.quaternion.clone().multiply(new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), this.yaw)) : this.root.quaternion; }
 
-  walkTo(p, stop = 0, done = null) { this.goal = { p: p.clone(), stop, done, start: this.t }; }
-  halt() { this.goal = null; }
+  react() { this.fx.jaw = this.fx.ears = 1; clearTimeout(this.calm); this.calm = setTimeout(() => { if (!this.telling) this.fx.jaw = this.fx.ears = 0; }, 1900); }
+  begin(id) { const s = this.spots[id]; this.telling = !!s; if (s) { this.cu.uC.value.set(...s.glow); this.cu.uR.value = s.r; } }
+  end({ world, sound }) { this.telling = false; Object.assign(this.fx, { jaw: 0, nostril: 0, ears: 0 }); world.sandTo = 0; sound.setWind(0); world.tank.visible = false; }
+  story(n, k, t, { world, sound, calm, chip }) {
+    const u = this.cu, to = this.to = { glow: 0, hump: 0, heat: 0 };
+    to.glow = n === 'body' ? 0 : (.34 + .16 * Math.sin(t * 4)) * (n === 'eye' ? Math.max(0, .5 - k * 2) : k < .45 || n === 'foot' ? 1 : .25);
+    if (n === 'hump' && k > .68) to.hump = 1;
+    if (n === 'nose') { world.sandTo = calm ? .15 : k < .8 ? 1 : 0; sound.setWind(k < .8 ? .5 : 0); this.fx.nostril = k > .3 ? 1 : 0; this.fx.ears = 1; }
+    if (n === 'mouth') {
+      const w = world.tank; w.visible = true; w.scale.setScalar(this.size);
+      w.position.set(.75, 0, 1.75).multiplyScalar(this.size).applyQuaternion(this.root.quaternion).add(this.root.position);
+      world.water.scale.y = Math.max(.02, 1 - Math.max(0, k - .2) / .75); this.fx.jaw = k > .2 && k < .95 ? .3 + .3 * Math.sin(t * 9) : 0;
+    }
+    if (n === 'body') { to.heat = Math.sin(Math.min(1, k * 1.15) * Math.PI); const hot = THREE.MathUtils.smoothstep(k, .1, .5); chip(`حرارة جسمه ${Math.round(34 + 7 * hot)}°`); u.uHeatCol.value.setRGB(.12 + .9 * hot, .35 - .15 * hot, .95 - .9 * hot); }
+  }
 
   update(dt, eye) {
+    const u = this.cu, to = this.to || {}; this.to = null;
+    u.uGlow.value = damp(u.uGlow.value, to.glow || 0, 5, dt); u.uHump.value = damp(u.uHump.value, to.hump || 0, 1.6, dt); u.uHeat.value = damp(u.uHeat.value, (to.heat || 0) * .85, 4, dt);
     this.t += dt;
     this.size = damp(this.size, this.sizeTo, 5, dt); this.root.scale.setScalar(this.size);
-    // المشي نحو الهدف مع الدوران التدريجي
-    let walking = 0;
-    if (this.goal) {
-      const d = this.goal.p.clone().sub(this.root.position); d.y = 0;
-      const dist = d.length(), want = Math.atan2(d.x, d.z);
-      let turn = want - this.root.rotation.y; turn = Math.atan2(Math.sin(turn), Math.cos(turn));
-      if (dist > this.goal.stop + .05 && this.t - this.goal.start < 25) {
-        walking = 1;
-        this.root.rotation.y += clamp(turn, -dt * .9, dt * .9);
-        // يدور في مكانه أولًا إن كان الهدف خلفه، ثم يتقدم
-        const fwd = Math.max(0, Math.cos(turn)) ** 2;
-        const v = WALK * this.size * this.w.walk * fwd * dt;
-        this.root.position.x += Math.sin(this.root.rotation.y) * Math.min(v, dist);
-        this.root.position.z += Math.cos(this.root.rotation.y) * Math.min(v, dist);
-      } else { const f = this.goal.done; this.goal = null; f?.(); }
-    }
+    const walking = this.stride(dt, this.w.walk);
     this.idleT += dt;
     const looking = !walking && this.idleT % 22 > 13 ? 1 : 0;   // يتناوب بين وضعيتي وقوف
-    const to = { walk: walking, look: looking * (1 - walking), idle: (1 - looking) * (1 - walking) };
-    let sum = 0; for (const k in to) sum += this.w[k] = damp(this.w[k], to[k], k === 'walk' ? 5 : 3, dt);
-    for (const k in to) this.clips[k].setEffectiveWeight(this.w[k] / sum);
+    const mix = { walk: walking, look: looking * (1 - walking), idle: (1 - looking) * (1 - walking) };
+    let sum = 0; for (const k in mix) sum += this.w[k] = damp(this.w[k], mix[k], k === 'walk' ? 5 : 3, dt);
+    for (const k in mix) this.clips[k].setEffectiveWeight(this.w[k] / sum);
 
     this.posed.forEach((b, i) => b.quaternion.copy(this.saved[i]));
     this.mixer.update(dt);
@@ -183,14 +135,5 @@ export class Camel {
       this.turn(this.bones['LowerNose001_' + s], side, -this.nostril * .16);
     }
     this.root.updateMatrixWorld(true);
-  }
-
-  // تدوير عظمة حول محور عالمي
-  turn(b, axis, a) {
-    if (!b || !a) return;
-    const pq = b.parent.getWorldQuaternion(new THREE.Quaternion());
-    const local = axis.clone().applyQuaternion(pq.invert());
-    b.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(local, a));
-    b.updateMatrixWorld(true);
   }
 }

@@ -5,15 +5,16 @@ const NOISE = `
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn(p);p=p*2.03+7.1;a*=.5;}return s;}`;
+const SKY = { lo: { value: new THREE.Color() }, mid: { value: new THREE.Color() }, hi: { value: new THREE.Color() } };   // ألوان الأفق والوسط والأعلى
+const DESERT = { sky: [[1, .46, .17], [.52, .13, .12], [.09, .035, .10]], ground: '#d9955a', dunes: 1, fog: '#e08a55', sun: '#ffb877' };
 const SUN = new THREE.Vector3(-1.2, .34, .12).normalize();
 
 function skyMaterial() {
   return new THREE.ShaderMaterial({
-    side: THREE.BackSide, depthWrite: false, uniforms: { sun: { value: SUN } },
+    side: THREE.BackSide, depthWrite: false, uniforms: { sun: { value: SUN }, ...SKY },
     vertexShader: 'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader: `varying vec3 d;uniform vec3 sun;${NOISE}
+    fragmentShader: `varying vec3 d;uniform vec3 sun,lo,mid,hi;${NOISE}
     void main(){vec3 n=normalize(d);float h=max(n.y,0.);
-      vec3 lo=vec3(1.0,.46,.17),mid=vec3(.52,.13,.12),hi=vec3(.09,.035,.10);
       vec3 c=mix(lo,mid,smoothstep(0.,.22,h));c=mix(c,hi,smoothstep(.10,.55,h));
       float s=max(dot(n,sun),0.);c+=vec3(1.,.62,.3)*(pow(s,10.)*.16+pow(s,120.)*.45);
       c=mix(c,vec3(1.5,1.2,.85),smoothstep(.9982,.9988,s));
@@ -50,6 +51,24 @@ function dunes() {
   const mesh = new THREE.Mesh(g, m); mesh.receiveShadow = true; return mesh;
 }
 
+// عشب بعيد عن الأقدام: خصل من ثلاث شفرات تتمايل مع الريح
+function grass({ color, tip, n, h, from }) {
+  const v = [], up = [];
+  for (let b = 0; b < 5; b++) { const a = b * 2.4, x = Math.cos(a) * .06, z = Math.sin(a) * .06, l = .7 + .3 * ((b * 7) % 5) / 4, dx = Math.cos(a + 1) * .012, dz = Math.sin(a + 1) * .012; v.push(x - dx, 0, z - dz, x + dx, 0, z + dz, x * 3.2, l, z * 3.2); up.push(0, 0, 1); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.setAttribute('up1', new THREE.Float32BufferAttribute(up, 1)); g.computeVertexNormals();
+  const t = { value: 0 }, m = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide });
+  m.onBeforeCompile = s => {
+    Object.assign(s.uniforms, { t, tipC: { value: new THREE.Color(tip) }, lowC: { value: new THREE.Color(color) } });
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float up1;varying float vUp;uniform float t;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvUp=up1;vec2 at=vec2(instanceMatrix[3][0],instanceMatrix[3][2]);transformed.xz+=up1*vec2(sin(t*1.6+at.x*.7+at.y*.4),cos(t*1.2+at.y*.8))*.09;')
+      .replace('#include <beginnormal_vertex>', 'vec3 objectNormal=vec3(0.,1.,0.);');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vUp;uniform vec3 tipC,lowC;').replace('#include <color_fragment>', 'diffuseColor.rgb=mix(lowC*.55,tipC,vUp);');
+  };
+  const mesh = new THREE.InstancedMesh(g, m, n), o = new THREE.Object3D(); let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  for (let i = 0; i < n; i++) { const r = from + (rnd() ** 1.7) * 26, a = rnd() * 6.283, k = h * (.55 + rnd() * .9) * Math.min(1, .35 + (r - from) / (from * .8)); o.position.set(Math.cos(a) * r, 0, Math.sin(a) * r); o.rotation.y = rnd() * 6; o.scale.set(k * 1.2, k, k * 1.2); o.updateMatrix(); mesh.setMatrixAt(i, o.matrix); }
+  mesh.frustumCulled = false; mesh.userData.t = t; return mesh;
+}
+
 export function label(text, { size = 44, bg = '#2b1420', fg = '#fff3df' } = {}) {
   const c = document.createElement('canvas'), x = c.getContext('2d'), f = `600 ${size}px Alexandria, Tahoma, sans-serif`;
   x.font = f; const w = Math.ceil(x.measureText(text).width) + size * 1.2, h = size * 1.9;
@@ -64,20 +83,19 @@ export function label(text, { size = 44, bg = '#2b1420', fg = '#fff3df' } = {}) 
 export class World {
   constructor(renderer) {
     this.scene = new THREE.Scene();
-    const pm = new THREE.PMREMGenerator(renderer);
+    const pm = this.pm = new THREE.PMREMGenerator(renderer);
     // بيئة الغروب
-    const e1 = new THREE.Scene(); e1.add(new THREE.Mesh(new THREE.SphereGeometry(10, 32, 16), skyMaterial()));
-    const gr = new THREE.Mesh(new THREE.CircleGeometry(9, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x9a5a35 })); gr.position.y = -1; e1.add(gr);
-    this.envDusk = pm.fromScene(e1, .02).texture;
+    const e1 = this.duskScene = new THREE.Scene(); e1.add(new THREE.Mesh(new THREE.SphereGeometry(10, 32, 16), skyMaterial()));
+    const gr = new THREE.Mesh(new THREE.CircleGeometry(9, 24).rotateX(-Math.PI / 2), this.duskGround = new THREE.MeshBasicMaterial({ color: 0x9a5a35 })); gr.position.y = -1; e1.add(gr);
     // بيئة غرفة محايدة: سقف مضيء ونافذة
     const e2 = new THREE.Scene(); e2.background = new THREE.Color(.42, .41, .4);
     const box = (w, h, d, x, y, z, v) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({ color: new THREE.Color(v, v, v) })); m.position.set(x, y, z); e2.add(m); };
     box(6, .1, 6, 0, 5, 0, 3.2); box(.1, 3, 3, 6, 2, 1, 3.5); box(.1, 3, 5, -6, 1.5, 0, .9); box(20, .1, 20, 0, -3, 0, .28);
-    this.envRoom = pm.fromScene(e2, .04).texture; pm.dispose();
+    this.envRoom = pm.fromScene(e2, .04).texture;
 
     this.studio = new THREE.Group();
     this.sky = new THREE.Mesh(new THREE.SphereGeometry(120, 48, 24), skyMaterial());
-    this.studio.add(this.sky, dunes()); this.scene.add(this.studio);
+    this.land = dunes(); this.studio.add(this.sky, this.land); this.scene.add(this.studio);
 
     this.sun = new THREE.DirectionalLight(0xffffff, 3); this.sun.castShadow = true;
     this.sun.shadow.mapSize.set(2048, 2048); this.sun.shadow.bias = -.0004; this.sun.shadow.normalBias = .02;
@@ -86,25 +104,37 @@ export class World {
     this.catcher = new THREE.Mesh(new THREE.CircleGeometry(6, 48).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: .42 }));
     this.catcher.receiveShadow = true; this.scene.add(this.catcher);
 
-    this.buildReticle(); this.buildRuler(); this.buildTank(); this.buildSand();
-    this.setStudio(true);
+    this.buildReticle(); this.buildTank(); this.buildSand(); this.setRuler(null);
+    this.setScene(null); this.setStudio(true);
+  }
+
+  // المكان في صفحة الاستكشاف: ألوان السماء والأرض وارتفاع التلال والعشب
+  setScene(s) {
+    s = { ...DESERT, ...s }; const at = this.at = JSON.stringify(s);
+    ['lo', 'mid', 'hi'].forEach((k, i) => { const c = s.sky[i]; Array.isArray(c) ? SKY[k].value.setRGB(...c) : SKY[k].value.set(c); });
+    this.land.material.color.set(s.ground); this.land.scale.y = s.dunes; this.fogColor = s.fog; this.sunColor = s.sun; this.duskGround.color.set(s.ground).multiplyScalar(.7);
+    this.envDusk?.dispose(); this.envDusk = this.pm.fromScene(this.duskScene, .02).texture;
+    if (this.grass) { this.grass.removeFromParent(); this.grass.geometry.dispose(); this.grass.material.dispose(); this.grass.dispose(); this.grass = null; }
+    if (s.grass) this.studio.add(this.grass = grass(s.grass));
+    if (this.on) this.setStudio(true);
   }
 
   setStudio(on) {
+    this.on = on;
     this.studio.visible = on; this.catcher.visible = !on;
     this.scene.environment = on ? this.envDusk : this.envRoom;
     this.scene.environmentIntensity = on ? 1.15 : .85;
-    this.scene.fog = on ? new THREE.Fog(0xe08a55, 22, 95) : null;
-    this.sun.color.set(on ? 0xffb877 : 0xfff4e6); this.sun.intensity = on ? 4.2 : 2.4;
+    this.scene.fog = on ? new THREE.Fog(this.fogColor, 22, 95) : null;
+    this.sun.color.set(on ? this.sunColor : 0xfff4e6); this.sun.intensity = on ? 4.2 : 2.4;
     this.sunDir = on ? new THREE.Vector3(-.8, .62, .55).normalize() : new THREE.Vector3(.35, 1, .45).normalize();
     this.fill.intensity = on ? .35 : .5;
   }
 
-  follow(root, size) {
-    const r = 2.6 * Math.max(size, .2), s = this.sun.shadow.camera;
-    this.sun.target.position.copy(root.position); this.sun.target.position.y += r * .35;
-    this.sun.position.copy(this.sun.target.position).addScaledVector(this.sunDir, 8);
-    if (Math.abs(s.right - r) > .02) { s.left = s.bottom = -r; s.right = s.top = r; s.near = 1; s.far = 16; s.updateProjectionMatrix(); this.sun.shadow.radius = 5; }
+  follow(root, size, hover = 0) {
+    const r = Math.max(2.6 * Math.max(size, .2), hover * .85), s = this.sun.shadow.camera;
+    this.sun.target.position.copy(root.position); this.sun.target.position.y += hover ? hover * .5 : r * .35;
+    this.sun.position.copy(this.sun.target.position).addScaledVector(this.sunDir, 8 * Math.max(1, size));
+    if (Math.abs(s.right - r) > .02) { s.left = s.bottom = -r; s.right = s.top = r; s.near = 1; s.far = 16 * Math.max(1, size); s.updateProjectionMatrix(); this.sun.shadow.radius = 5; }
     this.catcher.position.copy(root.position); this.catcher.position.y += .002;
   }
 
@@ -119,14 +149,15 @@ export class World {
     g.visible = false; this.scene.add(g);
   }
 
-  buildRuler() {
-    const g = this.ruler = new THREE.Group();
-    const a = new THREE.MeshStandardMaterial({ color: 0xfff3df, roughness: .6 }), b = new THREE.MeshStandardMaterial({ color: 0xb8322a, roughness: .6 });
-    for (let i = 0; i < 10; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(.05, .25, .05), i % 2 ? a : b); m.position.y = i * .25 + .125; m.castShadow = true; g.add(m); }
-    for (const [t, y] of [['1 م', 1], ['2 م', 2]]) { const l = label(t, { bg: '#fff3df', fg: '#2b1420' }); l.scale.set(.11 * l.userData.aspect, .11, 1); l.position.set(0, y, 0); l.center.set(-.25, .5); g.add(l); }
-    const line = new THREE.Mesh(new THREE.BoxGeometry(1.15, .008, .008), new THREE.MeshBasicMaterial({ color: 0xffc266, toneMapped: false })); line.position.set(-.55, 2.15, 0); g.add(line);
-    const t = label('قمة السنام 2.15 م', { bg: '#ffc266', fg: '#2b1420' }); t.scale.set(.12 * t.userData.aspect, .12, 1); t.position.set(-.2, 2.31, 0); g.add(t);
-    g.visible = false; this.scene.add(g);
+  // عصا قياس بارتفاع الحيوان، مقسّمة إلى أرباع المتر
+  setRuler(o) {
+    if (this.ruler) { this.ruler.traverse(m => { m.geometry?.dispose(); m.material?.map?.dispose(); m.material?.dispose(); }); this.ruler.removeFromParent(); }
+    const g = this.ruler = new THREE.Group(); g.visible = false; this.scene.add(g); if (!o) return;
+    const a = new THREE.MeshStandardMaterial({ color: 0xfff3df, roughness: .6 }), b = new THREE.MeshStandardMaterial({ color: 0xb8322a, roughness: .6 }), n = Math.ceil(o.h / .25) + 1;
+    for (let i = 0; i < n; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(.05, .25, .05), i % 2 ? a : b); m.position.y = i * .25 + .125; m.castShadow = true; g.add(m); }
+    for (let y = 1; y < o.h; y++) { const l = label(`${y} م`, { bg: '#fff3df', fg: '#2b1420' }); l.scale.set(.11 * l.userData.aspect, .11, 1); l.position.set(0, y, 0); l.center.set(-.25, .5); g.add(l); }
+    const line = new THREE.Mesh(new THREE.BoxGeometry(o.reach, .008, .008), new THREE.MeshBasicMaterial({ color: 0xffc266, toneMapped: false })); line.position.set(.025 - o.reach / 2, o.h, 0); g.add(line);
+    const t = label(`${o.name} ${o.h.toFixed(2)} م`, { bg: '#ffc266', fg: '#2b1420' }); t.scale.set(.12 * t.userData.aspect, .12, 1); t.position.set(-.2, o.h + .16, 0); g.add(t);
   }
 
   buildTank() {
@@ -162,6 +193,7 @@ export class World {
   }
 
   update(dt, center) {
+    if (this.grass) this.grass.userData.t.value += dt;
     this.sandU.t.value += dt; this.sandU.amt.value = THREE.MathUtils.damp(this.sandU.amt.value, this.sandTo, 1.8, dt);
     this.sandU.c.value.copy(center); this.sand.visible = this.sandU.amt.value > .01;
   }

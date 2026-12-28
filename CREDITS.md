@@ -2,9 +2,13 @@
 
 | العنصر | المصدر | الرخصة | التعديل |
 |---|---|---|---|
-| مجسم الجمل وحركاته الثلاث (`assets/camel.glb`, `assets/camel.usdz`) | "Camel" by eb78 (E.A.Cornell), https://sketchfab.com/3d-models/camel-99af7daa5baf450ea7b809937937e6d5 | CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ | نسخة صور السطح 1K، ضغط الصور، معالجة شفافية الوبر، تكبير 1.15، وحركات برمجية للرأس والفم والأذنين والذيل والسنام. نسخة USDZ: تحويل الصيغة، ودمج حركتي الوقوف، ورفع العنق، وإضافة لوحات صوتية تُلمس. حُصل على الملف من المستودع العام Coldwave-Engine/caravan الذي يوثّق المصدر نفسه |
-| صوت الجمل (`camel_1`, `camel_2`) | Camel Groan, AntumDeluge from a recording by craigsmith, https://opengameart.org/content/camel-groan | CC0 1.0 | قص وتلاشٍ |
-| خطوات الجمل (`camel_step_*`) | Fantozzi's Footsteps, https://opengameart.org/content/fantozzis-footsteps-grasssand-stone | CC0 1.0 | إبطاء وتصفية |
+| مجسم الجمل وحركاته الثلاث (`animals/camel/model.glb`, `assets/camel.usdz`) | "Camel" by eb78 (E.A.Cornell), https://sketchfab.com/3d-models/camel-99af7daa5baf450ea7b809937937e6d5 | CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ | نسخة صور السطح 1K، ضغط الصور، معالجة شفافية الوبر، تكبير 1.15، وحركات برمجية للرأس والفم والأذنين والذيل والسنام. نسخة USDZ: تحويل الصيغة، ودمج حركتي الوقوف، ورفع العنق، وإضافة لوحات صوتية تُلمس. حُصل على الملف من المستودع العام Coldwave-Engine/caravan الذي يوثّق المصدر نفسه |
+| مجسم الفيل وحركاته (`animals/elephant/model.glb`) | "African Elephant Bull 3D model" by AnimalAnimator.com, https://animalanimator.com/the-ultimate-african-elephant-for-animal-animators/ , https://github.com/animalanimator/african-elephant-rig-blender | CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ | تصغير صور السطح وضغط الملف، والتفات الرأس، وتلوين تعليمي للأذن والخرطوم |
+| مجسم الطائر الطنان وحركاته (`animals/hummingbird/model.glb`) | "Hummingbird" by Animal Animator (animalanimator.com), https://animalanimator.com/the-ultimate-hummingbird-reference-for-animal-animators/ , https://github.com/animalanimator/hummingbird | CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ | تحويل من Blender، وأربع حركات من ست، وضغط الملف، ولمعان ريش العنق |
+| صوت الطائر الطنان (`animals/hummingbird/audio/call_1.mp3`) | مولّد بالحساب في `tools/hummingbird_sound.py` | من عمل المشروع | |
+| قارئ الضغط `vendor/addons/libs/meshopt_decoder.module.js` | meshoptimizer, Arseny Kapoulkine | MIT | |
+| صوت الجمل (`animals/camel/audio/call_*`) | Camel Groan, AntumDeluge from a recording by craigsmith, https://opengameart.org/content/camel-groan | CC0 1.0 | قص وتلاشٍ |
+| خطوات الجمل (`animals/*/audio/step_*`) | Fantozzi's Footsteps, https://opengameart.org/content/fantozzis-footsteps-grasssand-stone | CC0 1.0 | إبطاء وتصفية |
 | صوت الراوي | مولّد بالذكاء الاصطناعي: Supertonic 3 (Supertone Inc.) | الشيفرة MIT، والنموذج برخصته الخاصة | — |
 | تتبّع الحركة على آيفون (`vendor/xr8/`) | 8th Wall XR Engine 1.0.0, © 2026 Niantic Spatial, Inc., https://github.com/8thwall/engine | XR Engine License Agreement، نصها في `vendor/xr8/LICENSE`. ليست مفتوحة المصدر: يُمنع تعديل المحرّك أو بيعه، ويُقدَّم بلا ضمان | — |
 | three.js r188 | https://threejs.org | MIT | — |
