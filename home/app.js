@@ -16,12 +16,12 @@ const BUILD = [null, () => import('./desert.js?v=10').then(m => m.makeDesert(ren
 const $ = id => document.getElementById(id), { clamp, damp, lerp, smoothstep } = THREE.MathUtils, N = SECTIONS.length, calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const TOP = 8, LOW = -10;                                   // طرفا المسطرة: قوى العشرة بالمتر
 const worlds = [], yaw = SECTIONS.map(() => 0), spinV = SECTIONS.map(() => 0);
-let s = 0, shown = -1, tween = null, wait = null, tour = calm ? 0 : 1, rest = 0, time = 0, drag = null, leaving = 0, stage = { x: 0, y: 0, r: 1 }, renderer, camera, veil;
+let s = 0, shown = -1, tween = null, wait = null, auto = !calm, way = 1, rest = 0, pause = 4, time = 0, drag = null, leaving = 0, stage = { x: 0, y: 0, r: 1 }, renderer, camera, veil;
 
 /* ---------- الواجهة ---------- */
 SECTIONS.forEach((c, i) => {
   const b = document.createElement('button'); b.innerHTML = `<img src="home/img/${c.id}.jpg?v=1" alt="" width="240" height="180"><span>${c.short}</span>`; b.setAttribute('aria-label', c.name);
-  b.onclick = () => { stopTour(); if (i === shown && !tween && !c.soon) enter(); else go(i); }; $('cards').append(b); c.card = b;
+  b.onclick = () => { hold(); if (i === shown && !tween && !c.soon) enter(); else go(i); }; $('cards').append(b); c.card = b;
   c.card.classList.toggle('soon', !!c.soon);
 });
 function show(i) {
@@ -41,8 +41,14 @@ function scale() {
 }
 for (let i = 0; i < TOP - LOW; i++) $('stick').append(document.createElement('i'));
 
-if (matchMedia('(hover:hover) and (pointer:fine)').matches) $('how').textContent = 'حرّك عجلة الفأرة، وانزل من الكواكب إلى الجزيئات.';
-function stopTour() { tour = 0; }
+// الانتقال التلقائي: 4 ثوانٍ عند كل محطة، نزولًا ثم صعودًا بلا توقف. أي لمسة تؤجله 8 ثوانٍ كي لا ينازع الزائر
+const mouse = matchMedia('(hover:hover) and (pointer:fine)').matches;
+function hold() { rest = 0; pause = 8; $('about').setAttribute('aria-live', 'polite'); }
+function stroll(dt) {
+  if (!auto || leaving) return; if (drag || asking() || (mouse && $('panel').matches(':hover')) || $('panel').querySelector(':focus-visible')) { rest = 0; return; }
+  rest += dt; if (rest < pause) return; const at = Math.round(s); if (at + way < 0 || at + way >= N) way = -way; if (!worlds[at + way]) return;
+  rest = 0; pause = 4; $('about').setAttribute('aria-live', 'off'); go(at + way, 2.4);
+}
 function go(i, sec) {
   i = clamp(i, 0, N - 1); wait = null;
   if (renderer && !worlds[i]) { wait = i; show(i); $('enter').classList.toggle('load', true); return; }
@@ -51,13 +57,13 @@ function go(i, sec) {
   tween = { from: s, to: i, t: 0, d: calm ? .35 : sec || .9 + 1.0 * n };
 }
 function enter() { const c = SECTIONS[shown]; if (c.soon || leaving) return; if (!renderer || calm) { location.href = c.href; return; } leaving = .001; ambient.leave(); document.body.style.setProperty('--next', c.bg); document.body.classList.add('leave'); setTimeout(() => { location.href = c.href; }, 620); }
-$('enter').onclick = e => { e.preventDefault(); stopTour(); enter(); };
+$('enter').onclick = e => { e.preventDefault(); hold(); enter(); };
 addEventListener('pageshow', e => { if (e.persisted) { leaving = 0; document.body.classList.remove('leave'); } });
-const qr = new QR({ link: '', title: 'الموسوعة العلمية التفاعلية' }), asking = () => !!document.querySelector('dialog[open]'); document.querySelector('main').append(qr.el); qr.el.addEventListener('click', stopTour);
+const qr = new QR({ link: '', title: 'الموسوعة العلمية التفاعلية' }), asking = () => !!document.querySelector('dialog[open]'); document.querySelector('main').append(qr.el); qr.el.addEventListener('click', hold);
 
 /* ---------- اللمس: عموديًا نغوص في المقياس، وأفقيًا نُدير المجسم ---------- */
 const touch = $('touch');
-touch.onpointerdown = e => { stopTour(); touch.setPointerCapture(e.pointerId); if (drag) return; drag = { id: e.pointerId, x: e.clientX, y: e.clientY, s, axis: 0, v: 0, at: e.timeStamp, lx: e.clientX, ly: e.clientY, i: Math.round(s) }; };
+touch.onpointerdown = e => { hold(); touch.setPointerCapture(e.pointerId); if (drag) return; drag = { id: e.pointerId, x: e.clientX, y: e.clientY, s, axis: 0, v: 0, at: e.timeStamp, lx: e.clientX, ly: e.clientY, i: Math.round(s) }; };
 touch.onpointermove = e => {
   if (drag?.id !== e.pointerId) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
   if (!drag.axis) { if (Math.hypot(dx, dy) < 8) return; drag.axis = Math.abs(dy) > Math.abs(dx) * 1.1 ? 'y' : 'x'; if (drag.axis === 'y') { tween = wait = null; $('enter').classList.remove('load'); drag.y = e.clientY; drag.s = s; return; } }
@@ -65,9 +71,21 @@ touch.onpointermove = e => {
   else { const h = innerHeight * .42; drag.v = lerp(drag.v, (drag.ly - e.clientY) / h, .5); s = clamp(drag.s - dy / h, 0, N - 1); }
   drag.lx = e.clientX; drag.ly = e.clientY; drag.at = e.timeStamp;
 };
-touch.onpointerup = touch.onpointercancel = e => { if (drag?.id !== e.pointerId) return; const d = drag; drag = null; if (d.axis === 'y') { const base = Math.round(d.s), m = s - d.s; go(Math.abs(m) > .16 || Math.abs(d.v) > .012 ? Math.round(clamp(Math.max(Math.abs(m), .51) * Math.sign(m || d.v) + base, 0, N - 1)) : base, .9); } };
-let wheel = 0; addEventListener('wheel', e => { if (asking()) return; stopTour(); const n = performance.now(); if (tween || n - wheel < 500 || Math.abs(e.deltaY) < 8) return; wheel = n; go(Math.round(s) + Math.sign(e.deltaY)); }, { passive: true });
-addEventListener('keydown', e => { const k = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 }[e.key]; if (k && !asking()) { e.preventDefault(); stopTour(); go(Math.round(s) + k); } });
+touch.onpointerup = touch.onpointercancel = e => { if (drag?.id !== e.pointerId) return; const d = drag; drag = null; hold(); if (d.axis === 'y') { const base = Math.round(d.s), m = s - d.s; go(Math.abs(m) > .16 || Math.abs(d.v) > .012 ? Math.round(clamp(Math.max(Math.abs(m), .51) * Math.sign(m || d.v) + base, 0, N - 1)) : base, .9); } };
+// مؤشر القياس: السحب عليه يمرّ بين الأحجام، والنقر ينقل إلى أقرب محطة
+const ruler = $('ruler'); let slide = null;
+function sizeAt(y) {
+  const r = $('stick').getBoundingClientRect(), L = TOP - (y - r.top) / r.height * (TOP - LOW), e = SECTIONS.map(c => Math.log10(c.m)); if (L >= e[0]) return 0;
+  for (let i = 0; i < N - 1; i++) if (L >= e[i + 1]) return i + (e[i] - L) / (e[i] - e[i + 1]); return N - 1;
+}
+ruler.onpointerdown = e => { hold(); if (slide || drag) return; ruler.setPointerCapture(e.pointerId); slide = { id: e.pointerId, y: e.clientY, off: 0, on: false }; };
+ruler.onpointermove = e => {
+  if (slide?.id !== e.pointerId) return; hold(); if (!slide.on) { if (Math.abs(e.clientY - slide.y) < 6) return; slide.on = true; tween = wait = null; $('enter').classList.remove('load'); }
+  s = sizeAt(e.clientY);
+};
+ruler.onpointerup = ruler.onpointercancel = e => { if (slide?.id !== e.pointerId) return; const d = slide; slide = null; hold(); go(Math.round(d.on ? s : sizeAt(e.clientY)), .9); };
+let wheel = 0; addEventListener('wheel', e => { if (asking()) return; hold(); const n = performance.now(); if (tween || n - wheel < 500 || Math.abs(e.deltaY) < 8) return; wheel = n; go(Math.round(s) + Math.sign(e.deltaY)); }, { passive: true });
+addEventListener('keydown', e => { const k = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 }[e.key]; if (k && !asking()) { e.preventDefault(); hold(); go(Math.round(s) + k); } });
 
 /* ---------- الرسم ---------- */
 function layout() {
@@ -115,7 +133,7 @@ function step(dt) {
   time += dt; if (leaving) leaving = Math.min(1, leaving + dt / .6);
   if (tween) { tween.t += dt / tween.d; const k = Math.min(1, tween.t), e = k < .5 ? 4 * k * k * k : 1 - (2 - 2 * k) ** 3 / 2; s = lerp(tween.from, tween.to, e); if (k >= 1) { s = tween.to; tween = null; rest = 0; } }
   else if (wait != null && worlds[wait]) go(wait);
-  else if (tour && document.visibilityState === 'visible') { rest += dt; if (rest > 5.2) { const n = tour < N ? tour : 0; if (worlds[n]) { go(n, n ? 2.6 : 4.2); tour = n ? tour + 1 : 0; } } }
+  else stroll(dt);
   if (!drag || drag.axis !== 'x') for (let i = 0; i < N; i++) { yaw[i] += spinV[i] * dt; spinV[i] = damp(spinV[i], 0, 3, dt); }
   if (wait == null) show(Math.round(s)); hum(dt); scale(); draw(dt);
 }
@@ -123,16 +141,16 @@ let last = 0; function tick(t) { const dt = Math.min(.05, (t - last) / 1000 || .
 
 async function start() {
   // ‎./#animals‎: الرجوع من قسم يفتح الصفحة عند محطته
-  const from = Math.max(0, SECTIONS.findIndex(c => c.id === location.hash.slice(1))); if (from) { tour = 0; s = from; }
+  const from = Math.max(0, SECTIONS.findIndex(c => c.id === location.hash.slice(1))); if (from) { hold(); s = from; }
   show(from); scale();
   try {
     renderer = new THREE.WebGLRenderer({ canvas: $('view'), antialias: true, powerPreference: 'high-performance' });
-  } catch (e) { renderer = null; document.body.classList.add('noweb'); tour = 0; return; }        // بلا رسم ثلاثي الأبعاد: صور ثابتة وروابط تعمل
+  } catch (e) { renderer = null; document.body.classList.add('noweb'); return; }        // بلا رسم ثلاثي الأبعاد: صور ثابتة وروابط تعمل
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
   camera = new THREE.PerspectiveCamera(34, 1, .02, 400); veil = makeVeil(); layout(); addEventListener('resize', layout); document.fonts.ready.then(layout);
-  try { worlds[0] = await makeSpace(() => {}); } catch (e) { console.warn(e); renderer = null; document.body.classList.add('noweb'); tour = 0; return; }
+  try { worlds[0] = await makeSpace(() => {}); } catch (e) { console.warn(e); renderer = null; document.body.classList.add('noweb'); return; }
   if (from) try { const w = await BUILD[from](); await warm(w); worlds[from] = w; } catch (e) { console.warn('world', from, e); s = 0; show(0); }
-  layout(); window.app = { step, go, stop: () => renderer.setAnimationLoop(null), look: v => { stage = v; }, set: v => { tween = null; tour = 0; s = v; }, worlds, yaw, renderer }; renderer.setAnimationLoop(tick); document.body.classList.add('ready');
+  layout(); window.app = { step, go, stop: () => renderer.setAnimationLoop(null), look: v => { stage = v; }, set: v => { tween = null; auto = false; s = v; }, worlds, yaw, renderer }; renderer.setAnimationLoop(tick); document.body.classList.add('ready');
   for (const i of [2, 3, 1]) if (!worlds[i]) try { await new Promise(r => setTimeout(r, 350)); const w = await BUILD[i](); await warm(w, i); worlds[i] = w; } catch (e) { console.warn('world', i, e); }
 }
 // نجهّز المظلِّلات مسبقًا كي لا تتوقف الحركة عند أول انتقال

@@ -11,8 +11,8 @@
 //   grab(ray) / drag(p) / drop()       اختياري: إمساك قطعة بالإصبع
 //   update(dt, t), focus(id), onSlide(v), tap(ray)
 import * as THREE from 'three';
-import { Stage, V, damp as D, clamp, wrap } from './stage.js?v=11';
-import { Sound } from './sound.js?v=11';
+import { Stage, V, damp as D, clamp, wrap } from './stage.js?v=12';
+import { Sound } from './sound.js?v=12';
 import { Photo, compose, renderOver } from '../photo.js?v=17';
 import { QR } from '../share/qr.js';
 import * as slam from '../slam.js?v=30';
@@ -23,7 +23,7 @@ const PAGE = `<video id="cam" playsinline muted hidden></video><canvas id="feed"
 <section id="home"><header><h1></h1><p id="lead"></p></header>
 <div id="start"><div id="load" role="progressbar" aria-label="تحميل النموذج"><i></i><span>نجهّز المختبر…</span></div>
 <div id="pick" role="radiogroup" aria-label="اختر النموذج" hidden></div>
-<div id="levels" hidden><p id="who">لمن الشرح؟</p><button id="kids" class="main"><b>للأطفال</b><span>جمل قصيرة ولعب</span></button><button id="school" class="main"><b>للصفوف الأساسية</b><span>معلومات وأرقام</span></button></div></div></section>
+<div id="levels" role="group" aria-label="اختر مستوى الشرح" hidden><button id="kids" class="main"><b>للأطفال</b><span>جمل قصيرة ولعب</span></button><button id="school" class="main"><b>للصفوف الأساسية</b><span>معلومات وأرقام</span></button></div></div></section>
 <p id="note" role="status" hidden></p>
 <section id="hud" hidden><div id="top"><button id="close" aria-label="رجوع">✕</button><output id="chip" hidden></output>
 <button id="mute" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg><span>الصوت</span></button></div>
