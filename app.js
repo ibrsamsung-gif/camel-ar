@@ -1,23 +1,22 @@
 import * as THREE from 'three';
-import { loadAnimal } from './animal.js?v=26';
-import { Pace, sharpness } from './share/pace.js?v=1';
-import { World } from './world.js?v=26';
-import { Marks } from './marks.js?v=26';
-import { Sound } from './sound.js?v=26';
-import { Photo, compose, renderOver } from './photo.js?v=26';
-import * as slam from './slam.js?v=26';
-import { QR } from './share/qr.js?v=26';
+import { loadAnimal } from './animal.js?v=27';
+import { World } from './world.js?v=27';
+import { Marks } from './marks.js?v=27';
+import { Sound } from './sound.js?v=27';
+import { Photo, compose, renderOver } from './photo.js?v=27';
+import * as slam from './slam.js?v=27';
+import { QR } from './share/qr.js?v=27';
 
 const $ = id => document.getElementById(id);
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
-const data = async f => { const r = await fetch(`animals/${f}?v=26`); if (!r.ok) throw new Error(f + ' ' + r.status); return r.json(); };
+const data = async f => { const r = await fetch(`animals/${f}?v=27`); if (!r.ok) throw new Error(f + ' ' + r.status); return r.json(); };
 const QUIZ = ['quiz', 'quiz2', 'quiz3'];                   // نصوص الأسئلة، وإجاباتها في quiz من ملف الحيوان
 
 const renderer = new THREE.WebGLRenderer({ canvas: $('view'), antialias: true, alpha: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(sharpness(0));
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
 renderer.xr.enabled = true; renderer.xr.setReferenceSpaceType('local');
@@ -219,7 +218,7 @@ function leaveAR() {
   photo.close(); shot = null;
   sound.hush(); lastTold = null; stopFx(); quiz = null; ruler = false; world.ruler.visible = false; $('rule').setAttribute('aria-pressed', false); world.reticle.visible = false; $('chip').hidden = true;
   stream?.getTracks().forEach(t => t.stop()); stream = null; $('cam').hidden = true; $('cam').srcObject = null;
-  if (track) { track.stop(); track = null; $('feed').hidden = true; renderer.setPixelRatio(sharpness(pace.level)); renderer.setAnimationLoop(tick); }
+  if (track) { track.stop(); track = null; $('feed').hidden = true; renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setAnimationLoop(tick); }
   pet.halt(); pet.root.position.set(0, 0, 0); pet.root.rotation.y = 0; pet.root.visible = true; pet.size = pet.sizeTo = cfg.sizes.start; floor = 0; placed = true;
   Object.assign(orbitTo, { yaw: .75, pitch: .04, dist: near() }); camera.fov = 38; setMode('studio'); resize();
 }
@@ -266,7 +265,7 @@ async function startXR() {
   // فتح الكاميرا والتتبّع يشغل الهاتف ثانية أو أكثر: نوقف رسم الصفحة حتى ينتهي، ونخبر المستخدم فورًا
   opening = true; note('نفتح الواقع المعزز…');
   let s; try { s = await navigator.xr.requestSession('immersive-ar', { requiredFeatures: ['hit-test'], optionalFeatures: ['dom-overlay', 'light-estimation', 'camera-access'], domOverlay: { root: $('ui') } }); } finally { opening = false; note(''); }
-  session = s; placed = false; pet.root.visible = false; setMode('xr'); renderer.setClearAlpha(0); pace.fresh(3000);
+  session = s; placed = false; pet.root.visible = false; setMode('xr'); renderer.setClearAlpha(0);
   s.addEventListener('end', () => { session = null; xrHit = null; leaveAR(); });
   await renderer.xr.setSession(s);
   guide('حرّك هاتفك ببطء ووجّهه نحو الأرض');
@@ -330,7 +329,7 @@ async function startSlam() {
       lost: () => { leaveAR(); note('توقف تتبّع الحركة. ابدأ من جديد.'); },
     });
     note(''); placed = false; still = 0; pet.root.visible = false; floor = 0; session = null; aimT = 0;
-    renderer.setAnimationLoop(null); renderer.setPixelRatio(sharpness(pace.level, 1.6)); setMode('slam'); resize(); renderer.setClearAlpha(0);
+    renderer.setAnimationLoop(null); renderer.setPixelRatio(Math.min(devicePixelRatio, 1.6)); setMode('slam'); resize(); renderer.setClearAlpha(0);
   } catch (e) {
     $('feed').hidden = true; console.error(e);
     if (e.name === 'NotAllowedError') note('لم يُسمح باستخدام الكاميرا. اسمح بها من إعدادات المتصفح، ثم أعد المحاولة.');
@@ -398,14 +397,9 @@ $('quiz').onclick = () => { quiz = { i: 0 }; pet.halt(); tell('quiz'); };
 for (const b of document.querySelectorAll('#hud button')) b.addEventListener('beforexrselect', e => e.preventDefault());
 
 /* ---------- الإطار ---------- */
-// عند البطء: دقة أقل قليلًا، ثم فرو أخف وظل أصغر
-const ease = l => { pet?.thin([1, .9, .8, .7, .6][l]); world.shade(l > 1 ? 1024 : 2048); };
-const pace = new Pace(ease);
 let last = 0, chipT = 0, shift = 0;
 function tick(ms, frame) {
   const t = ms / 1000, dt = Math.min(.05, Math.max(0, t - last)); last = t; if (opening) return;
-  if (mode !== 'slam') { pace.frame(ms); if (!renderer.xr.isPresenting) { const s = sharpness(pace.level); if (renderer.getPixelRatio() !== s) renderer.setPixelRatio(s); } }                     // إيقاع المحرك على آيفون مرتبط بالكاميرا، فلا يدل على سرعة الجهاز
-  if (mode === 'xr') frame?.getViewerPose(renderer.xr.getReferenceSpace())?.views[0]?.requestViewportScale?.([1, .9, .8, .72, .65][pace.level]);   // دقة الواقع المعزز لا تتغير إلا هكذا
   step(dt, t, frame);
 }
 function step(dt, t, frame) {
@@ -494,13 +488,13 @@ async function choose(id) {
     $('name').textContent = c.name; $('lead').textContent = c.lead; $('credit').textContent = c.credit; document.title = `${c.name} بالواقع المعزز`; L.lastElementChild.textContent = `يصل ${c.the}…`;
     const next = await loadAnimal(id, c, k => { if (me === turn) bar.style.transform = `scaleX(${k})`; });
     if (me !== turn) return next.dispose();
-    pet?.dispose(); pet = next; ease(pace.level); cfg = c; SPOTS = c.spots; TEXT = text.TEXT; LEN = text.LEN; lastTold = playing = null;
+    pet?.dispose(); pet = next; cfg = c; SPOTS = c.spots; TEXT = text.TEXT; LEN = text.LEN; lastTold = playing = null;
     pet.onCue = n => sound.at(n, pet.middle(), 1, mode === 'home');
     pet.onStep = i => { const s = cfg.sounds.step; if (s.length) sound.at(s[i % s.length], pet.root.position, .7 * Math.min(1, pet.size)); };
     qr.set('#' + id, c.name); photo.name = id; photo.title = c.photo; $('rule').hidden = !c.ruler; $('call').textContent = word('call'); $('go').textContent = word('go');
     world.setScene(c.scene); world.setRuler(c.ruler); world.reticle.scale.setScalar(c.print); sound.effects(id, c.sounds);
     pet.root.visible = false; scene.add(pet.root); marks.build(pet); placed = true;
-    await warm(pet); if (me !== turn) return; pet.root.visible = true; pace.fresh(2500);
+    await warm(pet); if (me !== turn) return; pet.root.visible = true;
     Object.assign(orbitTo, { yaw: .75, pitch: .04, dist: c.view.home, ty: c.view.y }); Object.assign(orbit, orbitTo, { dist: c.view.home * 1.25 });
     L.hidden = true; $('levels').hidden = false; due = { at: performance.now() }; history.replaceState(null, '', location.pathname + location.search + (id === list[0] ? '' : '#' + id));   // المسار كامل، لأن <base> يرد '#' وحدها إلى الجذر
   } catch (e) { console.error(e); if (me === turn) L.lastElementChild.textContent = 'تعذّر التحميل. تحقق من الاتصال ثم أعد فتح الصفحة.'; }
@@ -513,7 +507,7 @@ try {
   const cards = await Promise.all(list.map(async id => [id, await data(`${id}/animal.json`)]));
   for (const [id, c] of cards) {
     const b = document.createElement('button'), i = new Image(), s = document.createElement('span');
-    b.dataset.id = id; b.setAttribute('role', 'radio'); i.src = `animals/${id}/card.jpg?v=26`; i.alt = ''; s.textContent = c.short; b.append(i, s);
+    b.dataset.id = id; b.setAttribute('role', 'radio'); i.src = `animals/${id}/card.jpg?v=27`; i.alt = ''; s.textContent = c.short; b.append(i, s);
     b.onclick = () => { if (b.getAttribute('aria-checked') !== 'true') choose(id); }; $('pick').append(b);
   }
   const want = decodeURIComponent(location.hash.slice(1));

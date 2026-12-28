@@ -1,6 +1,6 @@
 // المشهد: صحراء الغروب للعرض ثلاثي الأبعاد، والإضاءة والظل وأدوات القياس لكل الأوضاع
 import * as THREE from 'three';
-import { Habitat, height, TIME, CLEAR } from './habitat.js?v=26';
+import { Habitat, height, TIME, CLEAR } from './habitat.js?v=27';
 
 const NOISE = `
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
@@ -152,9 +152,6 @@ export class World {
     this.sunDir = on ? new THREE.Vector3(-.8, .62, .55).normalize() : new THREE.Vector3(.35, 1, .45).normalize();
     this.fill.intensity = on ? .35 : .5;
   }
-
-  // دقة الظل: 2048 على الأجهزة السريعة، و1024 حين يبطؤ العرض
-  shade(size) { const s = this.sun.shadow; if (s.mapSize.x === size) return; s.mapSize.set(size, size); s.map?.dispose(); s.map = null; }
 
   // فقاعات تصعد حول الحيوان البحري، على الصفحة وفي الغرفة
   buildBubbles() {
