@@ -27,11 +27,12 @@ h2{font-size:clamp(26px,7.4vw,34px);line-height:1.5}
 #cards button[aria-current=true]{background:var(--cream);color:var(--night);box-shadow:0 0 0 3px var(--gold)}
 #cards .soon::after{content:'قريبًا';position:absolute;top:10px;right:10px;background:var(--cream);color:var(--night);font-size:10.5px;line-height:1.7;padding:0 7px;border-radius:7px}
 /* توقيع صاحب المشروع والمشرف */
-#sign{margin:3px 0 0;display:flex;justify-content:center;align-items:center;gap:10px;font-size:13px;font-weight:500;line-height:1.5;white-space:nowrap;text-shadow:0 1px 8px #1c1019}#sign bdi{color:var(--gold);font-weight:600;letter-spacing:.05em}#sign i{width:1px;height:12px;background:currentColor;opacity:.45}
-#credit{margin:-6px 0 0;font-size:10.5px;line-height:1.4;min-height:1.4em;opacity:.7}
+#sign{margin:0;display:flex;justify-content:center;align-items:center;gap:14px;font-size:21px;line-height:1;white-space:nowrap}#sign span{display:flex;align-items:center;gap:7px}#sign small{font-size:12px}#sign svg{fill:currentColor;filter:drop-shadow(0 1px 5px #1c1019)}#sign .owner{color:var(--gold)}#sign i{width:1px;height:16px;background:currentColor;opacity:.4}
+/* تبويبا التعليمات والحقوق */
+#pages{display:flex;gap:7px;pointer-events:auto}#pages a{flex:1;display:grid;place-items:center;min-height:40px;border-radius:12px;background:#2b1420a6;color:var(--cream);font-size:13.5px;font-weight:500;text-decoration:none}#pages a:active{background:#5a2f3c}@media(hover:hover){#pages a:hover{background:#5a2f3c}}
 button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 /* عصا القياس نفسها التي تقف بجانب الجمل: كل لون فيها يعني عشرة أضعاف */
-#ruler{position:absolute;left:18px;top:calc(192px + var(--t));bottom:calc(368px + var(--b));direction:ltr;pointer-events:auto;touch-action:none;cursor:ns-resize}#ruler::before{content:'';position:absolute;inset:-10px -18px}
+#ruler{position:absolute;left:18px;top:calc(192px + var(--t));bottom:calc(404px + var(--b));direction:ltr;pointer-events:auto;touch-action:none;cursor:ns-resize}#ruler::before{content:'';position:absolute;inset:-10px -18px}
 #stick{width:9px;height:100%;display:flex;flex-direction:column;border-radius:3px;overflow:hidden;box-shadow:0 2px 14px #0007}
 #stick i{flex:1;background:var(--cream)}#stick i:nth-child(even){background:var(--red)}
 #mark{position:absolute;left:-5px;height:0;display:flex;align-items:center;gap:8px;white-space:nowrap;direction:ltr}
@@ -40,12 +41,12 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 main>.qr{position:absolute;left:14px;top:calc(18px + var(--t));pointer-events:auto}
 /* الهاتف: العنوان بعرض الشاشة، وتحته على اليسار الرمز ثم الصوت ثم مؤشر القياس */
 @media(max-width:799px){main>.qr{left:12px;top:calc(82px + var(--t));width:44px;height:44px;padding:0;justify-content:center;gap:0;opacity:1;background:#2b1420b3}main>.qr .qr-label{display:none}body #hush-all{top:calc(132px + var(--t))}}
-@media(max-height:700px){#lead{font-size:14px;min-height:0}#cards img{aspect-ratio:2/1}#ruler{bottom:calc(318px + var(--b))}#enter{min-height:50px}#panel{gap:7px}}
+@media(max-height:700px){#lead{font-size:14px;min-height:0}#cards img{aspect-ratio:2/1}#ruler{bottom:calc(352px + var(--b))}#enter{min-height:50px}#panel{gap:7px}}
 @media(max-height:560px) and (max-width:799px){#lead,#cards img{display:none}#ruler{top:90px;bottom:190px}}
 @media(min-width:800px){
 main{padding:44px 60px 26px 40px}main::before{background:linear-gradient(270deg,#1c1019b3,#1c101900 52%)}
 #head,#panel{width:min(420px,38vw)}h1{font-size:min(3.9vw,54px);text-align:start}
-#panel{text-align:right;gap:12px}#lead{margin:0;font-size:17px}h2{font-size:34px}#credit{text-align:center}#cards button:hover{background:#5a2f3c}#cards button[aria-current=true]:hover{background:var(--cream)}#enter:hover{background:#c93b32}#enter.soon:hover{background:#2b1420cc}
+#panel{text-align:right;gap:12px}#lead{margin:0;font-size:17px}h2{font-size:34px}#cards button:hover{background:#5a2f3c}#cards button[aria-current=true]:hover{background:var(--cream)}#enter:hover{background:#c93b32}#enter.soon:hover{background:#2b1420cc}
 #ruler{left:40px;top:60px;bottom:190px}#stick{width:12px}#mark::before{width:22px}#mark b{font-size:16px}#mark span{font-size:13px}
 main>.qr{left:32px;top:auto;bottom:24px}}
 @media(min-width:800px) and (max-height:640px){main{padding-block:20px 12px}h2{font-size:26px}#panel{gap:7px}#lead{min-height:0;font-size:15px}#enter{min-height:48px}#ruler{top:30px;bottom:170px}}

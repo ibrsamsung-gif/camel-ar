@@ -2,12 +2,13 @@
 import * as THREE from 'three';
 import { makeSpace } from './space.js?v=1';
 import { QR } from '../share/qr.js?v=19';
+import { SIGN } from '../share/sign.js?v=1';
 import { ambient } from '../share/ambient.js?v=2';
 
 // لإضافة قسم: سطر هنا وفي share/nav.js، وعالمه في BUILD، وصورته في home/img. soon: true يعرضه «قريبًا». m: الحجم الحقيقي بالمتر، وترتيب الأقسام من الأكبر إلى الأصغر
 const SECTIONS = [
   { id: 'astro', name: 'موسوعة الفلك التفاعلية', short: 'الفلك', href: 'planets/', m: 12742000, size: '12,742 كم', what: 'الأرض', lead: 'كواكب أكبر من أن نحيط بها، تدور هنا بين يديك وفي غرفتك.', bg: '#0b060b' },
-  { id: 'animals', name: 'موسوعة الحيوانات التفاعلية', short: 'الحيوانات', href: 'animals/', m: 2.15, size: '2.15 م', what: 'الجمل', lead: 'حيوانات تتنفس وتلتفت إليك، وتقف في غرفتك بحجمها الحقيقي.', bg: '#3a1d2b', credit: 'مجسم الجمل: eb78، ‏CC BY 4.0' },
+  { id: 'animals', name: 'موسوعة الحيوانات التفاعلية', short: 'الحيوانات', href: 'animals/', m: 2.15, size: '2.15 م', what: 'الجمل', lead: 'حيوانات تتنفس وتلتفت إليك، وتقف في غرفتك بحجمها الحقيقي.', bg: '#3a1d2b' },
   { id: 'biology', name: 'موسوعة الأحياء التفاعلية', short: 'الأحياء', href: 'biology/', m: 2e-5, size: '0.02 ملم', what: 'خلية', lead: 'خلية لا تراها عينك، تكبر أمامك حتى ترى ما بداخلها.', bg: '#3b0f20' },
   { id: 'chemistry', name: 'موسوعة الكيمياء التفاعلية', short: 'الكيمياء', href: 'chemistry/', m: 2.8e-10, size: '0.28 نانومتر', what: 'جزيء ماء', lead: 'في كل قطرة ماء ما لا يُعدّ من هذا الجزيء. أمسك واحدًا وأدره.', bg: '#06282c' },
 ];
@@ -19,6 +20,7 @@ const worlds = [], yaw = SECTIONS.map(() => 0), spinV = SECTIONS.map(() => 0);
 let s = 0, shown = -1, tween = null, wait = null, auto = !calm, way = 1, rest = 0, pause = 4, time = 0, drag = null, leaving = 0, stage = { x: 0, y: 0, r: 1 }, renderer, camera, veil;
 
 /* ---------- الواجهة ---------- */
+$('sign').innerHTML = SIGN;
 SECTIONS.forEach((c, i) => {
   const b = document.createElement('button'); b.innerHTML = `<img src="home/img/${c.id}.jpg?v=1" alt="" width="240" height="180"><span>${c.short}</span>`; b.setAttribute('aria-label', c.name);
   b.onclick = () => { hold(); if (i === shown && !tween && !c.soon) enter(); else go(i); }; $('cards').append(b); c.card = b;
@@ -26,7 +28,7 @@ SECTIONS.forEach((c, i) => {
 });
 function show(i) {
   if (i === shown) return; shown = i; const c = SECTIONS[i];
-  $('name').textContent = c.name; $('lead').textContent = c.lead; $('credit').textContent = c.credit || '';
+  $('name').textContent = c.name; $('lead').textContent = c.lead;
   const e = $('enter'); e.classList.toggle('soon', !!c.soon); e.textContent = c.soon ? 'قريبًا' : 'ادخل ' + c.name.replace(' التفاعلية', '');
   if (c.soon) { e.removeAttribute('href'); e.setAttribute('aria-disabled', 'true'); } else { e.href = c.href; e.removeAttribute('aria-disabled'); }
   SECTIONS.forEach((x, k) => x.card.setAttribute('aria-current', k === i)); c.card.scrollIntoView({ block: 'nearest', inline: 'nearest' });

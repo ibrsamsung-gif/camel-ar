@@ -1,0 +1,21 @@
+/* صفحتا «تعليمات المستخدم» و«الحقوق» */
+@font-face{font-family:Ruqaa;src:url(../assets/fonts/aref-ruqaa-arabic-700-normal.woff2);font-weight:700;font-display:swap}
+@font-face{font-family:Alexandria;src:url(../assets/fonts/alexandria-arabic-wght-normal.woff2);font-weight:100 900;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
+@font-face{font-family:Alexandria;src:url(../assets/fonts/alexandria-latin-wght-normal.woff2);font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+2000-200B,U+2010-206F}
+:root{--red:#b8322a;--gold:#ffc266;--night:#2b1420;--cream:#fff3df;--teal:#0f5c4c;--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--night);-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--cream);font:400 16px/1.85 Alexandria,"Segoe UI",Tahoma,sans-serif;background:linear-gradient(#4a2235,#2b1420 460px) no-repeat}
+#site{background:#2b1420e8!important}
+main{max-width:720px;margin:auto;padding:calc(76px + var(--t)) 20px calc(48px + var(--b))}
+h1,h2{font-family:Ruqaa,serif;font-weight:700;margin:0;text-wrap:balance}h1{font-size:clamp(42px,12vw,64px);line-height:1.4}h2{font-size:29px;line-height:1.5;color:var(--gold);margin-top:40px}
+h3{margin:22px 0 2px;font-size:17px;font-weight:600}p{margin:6px 0}main>p:first-of-type{font-size:17px;max-width:34em}
+a{color:var(--gold);text-underline-offset:4px}b{font-weight:600}
+ol,ul{margin:8px 0;padding-inline-start:1.5em}li{margin:7px 0;padding-inline-start:4px}li::marker{color:var(--gold);font-weight:600}
+dl{margin:10px 0;display:grid;gap:1px;border-radius:16px;overflow:hidden}dl>div{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:center;background:#ffffff0d;padding:10px 14px}
+dt{display:grid;place-items:center;width:44px;height:44px;border-radius:13px;background:var(--night);font-size:18px}dt svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}dd{margin:0;line-height:1.65}
+.list{list-style:none;padding:0;margin:10px 0;display:grid;gap:1px;border-radius:16px;overflow:hidden}.list li{margin:0;padding:12px 16px;background:#ffffff0d;line-height:1.7}.list b{display:block}.list span{font-size:14px;opacity:.85}.list bdi{unicode-bidi:isolate}
+#by{display:flex;flex-wrap:wrap;align-items:center;gap:16px 22px;margin:22px 0 0;font-size:34px;line-height:1}#by span{display:flex;align-items:center;gap:10px}#by small{font-size:14px}#by svg{fill:currentColor}#by .owner{color:var(--gold)}#by i{display:none}
+.next{display:grid;place-items:center;min-height:54px;margin-top:44px;border-radius:14px;background:var(--red);color:#fff;font-weight:600;text-decoration:none}
+a:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+@media(min-width:800px){main{padding-top:92px}}
