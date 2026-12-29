@@ -28,6 +28,7 @@
 | خلفية الكيمياء (`share/ambient/chemistry.mp3`): فقاعات الثلج الجاف في الماء | "Dry Ice Bubbling in Water" by unfa, https://freesound.org/people/unfa/sounds/504930/ | CC0 1.0 | قص وتنقية خفيفة وحلقة |
 | صوت الراوي في الموقع كله | مولّد بالذكاء الاصطناعي بمحرك الصوت المدمج في Instinct: صوت Sulafat (امرأة) وصوت Achird (رجل)، كما أفاد صاحب المشروع | رخصة الاستخدام لم تُراجع | قص وتوحيد مستوى |
 | تتبّع الحركة على آيفون (`vendor/xr8/`) | 8th Wall XR Engine 1.0.0, © 2026 Niantic Spatial, Inc., https://github.com/8thwall/engine | XR Engine License Agreement، نصها في `vendor/xr8/LICENSE`. ليست مفتوحة المصدر: يُمنع تعديل المحرّك أو بيعه، ويُقدَّم بلا ضمان | — |
+| ظل الإنسان وصورتا الغرفة في العرض التقديمي (`talk/img/man.png`, `room_*.jpg`) | مجسم Xbot من Mixamo (Adobe)، والغرفة والجمل من مشاهد المشروع | Mixamo: استخدام مجاني داخل المشاريع | صورتان ثابتتان وظل، دون توزيع المجسم |
 | three.js r188 | https://threejs.org | MIT | — |
 | خط Alexandria وخط Aref Ruqaa | Google Fonts / Fontsource | SIL OFL 1.1 | — |
 | التوقيعان (`share/sign.js`) | خط Noto Nastaliq Urdu، https://github.com/notofonts/nastaliq | SIL OFL 1.1 | حُوّل الاسمان إلى رسم، وأُضيفت جرّة قلم |
