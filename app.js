@@ -1,18 +1,19 @@
 import * as THREE from 'three';
-import { loadAnimal } from './animal.js?v=31';
-import { World } from './world.js?v=31';
-import { Marks } from './marks.js?v=31';
-import { Sound } from './sound.js?v=31';
-import { Photo, compose, renderOver, backCamera } from './photo.js?v=31';
-import * as slam from './slam.js?v=31';
-import { QR } from './share/qr.js?v=31';
+import { loadAnimal } from './animal.js?v=32';
+import { World } from './world.js?v=32';
+import { Marks } from './marks.js?v=32';
+import { Sound } from './sound.js?v=32';
+import { Photo, compose, renderOver, backCamera } from './photo.js?v=32';
+import * as slam from './slam.js?v=32';
+import { QR } from './share/qr.js?v=32';
+import { startScreen, glint } from './share/start.js?v=1';
 
 const $ = id => document.getElementById(id);
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
-const data = async f => { const r = await fetch(`animals/${f}?v=31`); if (!r.ok) throw new Error(f + ' ' + r.status); return r.json(); };
+const data = async f => { const r = await fetch(`animals/${f}?v=32`); if (!r.ok) throw new Error(f + ' ' + r.status); return r.json(); };
 const QUIZ = ['quiz', 'quiz2', 'quiz3'];                   // نصوص الأسئلة، وإجاباتها في quiz من ملف الحيوان
 
 const renderer = new THREE.WebGLRenderer({ canvas: $('view'), antialias: true, alpha: true, powerPreference: 'high-performance' });
@@ -88,7 +89,7 @@ function runStory(dt) {
 }
 let hinted = false;
 function onTold(n) {
-  if (n === 'intro') met = true;
+  if (n === 'intro') { met = true; if (mode === 'studio') setTimeout(glint, 500); }
   if (n === cfg.sounds.after && !pet.act) react();          // نسمعه بوضوح بعد أن يسكت الراوي
   if (n === 'intro' && !hinted && cfg.hint) { hinted = true; guide(mode === 'studio' ? `قرّب بإصبعين من ${cfg.hint} لتظهر نقاط أخرى` : `اقترب من ${cfg.hint} لتظهر نقاط أخرى`); setTimeout(() => /^(اقترب|قرّب)/.test($('guide').textContent) && guide(''), 6000); }
 }
@@ -241,8 +242,9 @@ function leaveAR() {
 const near = () => innerWidth < innerHeight ? cfg.view.tall : cfg.view.wide;
 function toHome() { leaveAR(); orbitTo.dist = cfg.view.home; setMode('home'); note(''); }
 // الصفحة: استكشاف كامل للجمل. ومنها ينتقل الزر نفسه إلى الواقع المعزز، ثم يعود إليها
+function prepare(l) { level = document.body.dataset.level = l; met = hinted = false; sound.start(); sound.load(l, pet.id, Object.keys(TEXT[l])); note(''); }
 function explore(l) {
-  level = document.body.dataset.level = l; met = hinted = false; sound.start(); sound.load(l, pet.id, Object.keys(TEXT[l])); note('');
+  prepare(l);
   placed = true; orbitTo.dist = near(); setMode('studio');
   if (due && !sound.muted && cfg.sounds.call.length) due = { at: performance.now(), then: () => mode === 'studio' && !playing && !met && tell('intro') };   // نسمع الحيوان أولًا، ثم الراوي
   else { due = null; tell('intro'); }
@@ -391,16 +393,17 @@ let noteT = 0;
 function note(t) { $('note').textContent = t; $('note').hidden = !t; clearTimeout(noteT); if (t && !/^نجهّز/.test(t)) noteT = setTimeout(note, 12000, ''); }
 
 /* ---------- الأزرار ---------- */
-$('go').onclick = async () => {
+const alone = () => qr.open({ text: 'الواقع المعزز يحتاج هاتفًا يعرف مكانه حولك. امسح الرمز بهاتفك لتضع المجسم أمامك وتمشي حوله.', extra: ['جرّب بكاميرا الحاسوب، بلا تتبّع', startCamera] });
+const openAR = $('go').onclick = async () => {
   sound.start(); sound.hush(); endQuiz(); stopFx(); note('');
   try {
     if (await navigator.xr?.isSessionSupported?.('immersive-ar').catch(() => false)) return await startXR();
     if (isIOS) return await startSlam();
-    if (matchMedia('(hover:hover) and (pointer:fine)').matches) return void qr.open({ text: 'الواقع المعزز يحتاج هاتفًا يعرف مكانه في الغرفة. امسح الرمز بهاتفك لتضعه أمامك وتمشي حوله.', extra: ['جرّب بكاميرا الحاسوب، بلا تتبّع', startCamera] });
+    if (matchMedia('(hover:hover) and (pointer:fine)').matches) return void alone();
     await startCamera();
   } catch (e) { console.error(e); if (session) session.end(); note('تعذّر بدء الواقع المعزز على هذا الجهاز. يمكنك متابعة الاستكشاف هنا.'); }
 };
-for (const l of ['kids', 'school']) $(l).onclick = () => explore(l);
+const start = startScreen({ ar: l => { prepare(l); due = null; return openAR(); }, here: explore, more: l => { prepare(l); due = null; alone(); } });
 $('close').onclick = () => session ? session.end() : mode === 'studio' ? toHome() : leaveAR();
 $('mute').onclick = () => setMute(!sound.muted);
 try { setMute(localStorage.getItem('muted') === '1', false); } catch {}
@@ -520,12 +523,12 @@ async function choose(id) {
     pet?.dispose(); pet = next; cfg = c; SPOTS = c.spots; TEXT = text.TEXT; LEN = text.LEN; lastTold = playing = null;
     pet.onCue = n => sound.at(n, pet.middle(), 1, mode === 'home');
     pet.onStep = i => { const s = cfg.sounds.step; if (s.length) sound.at(s[i % s.length], pet.root.position, .7 * Math.min(1, pet.size)); };
-    qr.set('#' + id, c.name); photo.name = id; photo.title = c.photo; $('rule').hidden = !c.ruler; $('call').textContent = word('call'); $('go').textContent = word('go');
+    qr.set('#' + id, c.name); start.set({ link: '#' + id, line: `${c.the} أمامك${c.sizes.start === 1 ? ' ب' + word('real') : ''}` }); photo.name = id; photo.title = c.photo; $('rule').hidden = !c.ruler; $('call').textContent = word('call'); $('go').textContent = word('go');
     world.setScene(c.scene); world.setRuler(c.ruler); world.reticle.scale.setScalar(c.print); sound.effects(id, c.sounds);
     pet.root.visible = false; scene.add(pet.root); marks.build(pet); placed = true;
     await warm(pet); if (me !== turn) return; pet.root.visible = true;
     Object.assign(orbitTo, { yaw: .75, pitch: .04, dist: c.view.home, ty: c.view.y }); Object.assign(orbit, orbitTo, { dist: c.view.home * 1.25 });
-    L.hidden = true; $('levels').hidden = false; due = { at: performance.now() }; history.replaceState(null, '', location.pathname + location.search + (id === list[0] ? '' : '#' + id));   // المسار كامل، لأن <base> يرد '#' وحدها إلى الجذر
+    L.hidden = true; $('levels').hidden = false; if (isIOS) slam.preload().catch(e => console.warn(e)); due = { at: performance.now() }; history.replaceState(null, '', location.pathname + location.search + (id === list[0] ? '' : '#' + id));   // المسار كامل، لأن <base> يرد '#' وحدها إلى الجذر
   } catch (e) { console.error(e); if (me === turn) L.lastElementChild.textContent = 'تعذّر التحميل. تحقق من الاتصال ثم أعد فتح الصفحة.'; }
 }
 let list = [];
@@ -536,7 +539,7 @@ try {
   const cards = await Promise.all(list.map(async id => [id, await data(`${id}/animal.json`)]));
   for (const [id, c] of cards) {
     const b = document.createElement('button'), i = new Image(), s = document.createElement('span');
-    b.dataset.id = id; b.setAttribute('role', 'radio'); i.src = `animals/${id}/card.jpg?v=31`; i.alt = ''; s.textContent = c.short; b.append(i, s);
+    b.dataset.id = id; b.setAttribute('role', 'radio'); i.src = `animals/${id}/card.jpg?v=32`; i.alt = ''; s.textContent = c.short; b.append(i, s);
     b.onclick = () => { if (b.getAttribute('aria-checked') !== 'true') choose(id); }; $('pick').append(b);
   }
   const want = decodeURIComponent(location.hash.slice(1));

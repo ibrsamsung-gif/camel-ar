@@ -6,6 +6,7 @@ import { Sound } from './sound.js?v=11';
 import { TEXT, LEN } from './text.js?v=11';
 import { Photo, compose, renderOver, backCamera } from '../photo.js?v=31';
 import { QR } from '../share/qr.js';
+import { startScreen, glint } from '../share/start.js?v=1';
 import * as slam from '../slam.js?v=30';
 
 const $ = id => document.getElementById(id);
@@ -69,7 +70,7 @@ function runStory(dt) {
   } else if (playing.started) playing.t += dt;
   const k = playing.t / playing.len; if (k < 1) return caption(playing.cues.filter(c => c.at <= k + .001).pop().p);
   const n = playing.name; playing = null; caption(''); voice('off');
-  if (n === 'intro') { met = true; if (!space.focus) guide('المس أي كوكب ليقترب', 5000); }
+  if (n === 'intro') { met = true; if (mode === 'studio') setTimeout(glint, 500); if (!space.focus) guide('المس أي كوكب ليقترب', 5000); }
 }
 
 /* ---------- العروض ---------- */
@@ -276,8 +277,9 @@ function leaveAR() {
 }
 function toHome() { quiet(); lastTold = null; endQuiz(); if (space.focus) release(false); setMode('home'); note(''); setView('orbits', false); guide(''); Object.assign(orbitTo, homeCam()); $('chip').hidden = true; }
 const homeCam = () => tall() ? { yaw: orbit.yaw, pitch: .46, dist: 3.5, tx: 0, ty: .02, tz: 0 } : { yaw: orbit.yaw, pitch: .3, dist: 2.7, tx: 0, ty: -.05, tz: 0 };
+function prepare(l) { level = document.body.dataset.level = l; met = false; heard.clear(); sound.start(); sound.load(l, Object.keys(TEXT[l])); note(''); }
 function explore(l) {
-  level = document.body.dataset.level = l; met = false; heard.clear(); sound.start(); sound.load(l, Object.keys(TEXT[l])); note(''); placed = true; setMode('studio'); setView('orbits');
+  prepare(l); placed = true; setMode('studio'); setView('orbits');
   if (isIOS) slam.preload().catch(e => console.warn(e));
 }
 function enterAR(m) { placed = lost = trust = false; lostT = 0; tools = false; space.setScale(fit); carry = settle = home = null; wait = 0; endQuiz(); space.setFocus(null); held = null; eyes = 0; setMode(m); showAll(false); $('badge').hidden = m !== 'camera'; renderer.setClearAlpha(0); }
@@ -361,12 +363,15 @@ function direct() { const k = decodeURIComponent(location.hash.slice(1)); if (BO
 addEventListener('hashchange', () => { if (mode === 'studio') direct(); });
 
 /* ---------- الأزرار ---------- */
-$('go').onclick = async () => {
+const openAR = $('go').onclick = async () => {
   sound.start(); quiet(); endQuiz(); note('');
   try { if (await navigator.xr?.isSessionSupported?.('immersive-ar').catch(() => false)) return await startXR(); await (isIOS ? startSlam() : startCamera()); }
   catch (e) { console.error(e); if (session) session.end(); note('تعذّر بدء الواقع المعزز على هذا الجهاز. يمكنك متابعة استكشاف الكواكب هنا.'); }
 };
-for (const l of ['kids', 'school']) $(l).onclick = () => { explore(l); direct(); };
+const board = startScreen({
+  ar: async l => { prepare(l); const k = decodeURIComponent(location.hash.slice(1)); if (VIEWS[k]) setView(k, false); await openAR(); if (mode === 'home') setView('orbits', false); },   // رابط مثل ‎#trio‎ يفتح عرضه في الواقع المعزز مباشرة
+  here: l => { explore(l); direct(); }, more: () => qr.open() });
+board.set({ link: 'planets/', line: 'الكواكب أمامك' });
 $('close').onclick = () => { if (quiz) { endQuiz(); if (space.focus) release(false); quiet(); chip(); dockFor(); } else if (space.focus) release(); else if (session) session.end(); else if (mode === 'studio' && view === 'trio') { lab.task = null; setView('orbits', false); quiet(); dockFor(); } else if (mode === 'studio') toHome(); else leaveAR(); };
 // كتم واحد للراوي والخلفية، من هنا أو من زر شاشة البداية
 const muteTo = m => { sound.mute(m); $('mute').setAttribute('aria-pressed', m); $('mute').lastElementChild.textContent = m ? 'مكتوم' : 'الصوت'; };
@@ -455,6 +460,6 @@ renderer.setAnimationLoop(tick); Object.assign(orbit, homeCam(), { yaw: .2 }); O
 try {
   await Promise.all([document.fonts.load('600 44px Alexandria', 'الأرض 2'), document.fonts.load('700 40px Ruqaa', 'زحل')]).catch(() => {});
   await space.load(k => { $('load').firstElementChild.style.transform = `scaleX(${k})`; }); lab.face(space.t.moon.image); ready = placed = true; setMode('home');
-  $('load').hidden = true; $('levels').hidden = false;
+  $('load').hidden = true; $('levels').hidden = false; if (isIOS) slam.preload().catch(e => console.warn(e));
 } catch (e) { console.error(e); (await import('./flat.js?v=11')).start('load'); }
 if (new URLSearchParams(location.search).has('test')) window.app = { THREE, space, renderer, camera, step, tick, bring, release, setView, tap, orbit, orbitTo, first, firstTo, photo, sound, lab, explore, lift, drop, drag, shift, zoom, track3, get lost() { return lost; }, get fit() { return fit; }, get carry() { return carry; }, get mode() { return mode; }, get view() { return view; }, get quiz() { return quiz; }, get playing() { return playing; } };

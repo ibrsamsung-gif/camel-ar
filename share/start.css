@@ -1,0 +1,28 @@
+/* شاشة البداية (share/start.js) وزر الواقع المعزز داخل العرض */
+#home #levels:not([hidden]){display:grid;grid-template-columns:1fr;gap:10px}
+#home #level{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:15px;background:#2b1420c9}
+#home #level button{display:block;min-height:44px;padding:6px 8px;border-radius:12px;background:none;color:var(--cream);font-weight:500;font-size:14.5px;transition:background .2s,color .2s}#home #level button[aria-checked=true]{background:var(--cream);color:var(--night);font-weight:600}
+#home #ar-now{display:grid;grid-template-columns:auto 1fr;align-content:center;align-items:center;gap:0 14px;min-height:78px;padding:12px 18px;border-radius:18px;background:linear-gradient(#ffd187,#ffb84a);color:var(--night);box-shadow:0 0 0 5px #ffc26633,0 14px 34px #0007;text-align:start}
+#ar-now svg{grid-row:1/3;width:44px;height:44px;stroke-width:1.6}#ar-now i{display:none}#ar-now b{font-size:20px;line-height:1.4;font-weight:700}#home #ar-now span{font-size:13.5px;line-height:1.5;font-weight:500;text-wrap:balance}#ar-now:active{filter:brightness(.93)}#ar-now:disabled{opacity:.6}
+#home #here{display:grid;place-items:center;min-height:48px;padding:8px;border-radius:14px;border:1.5px solid #fff3df80;background:#2b142073;font-size:15.5px}
+/* الحاسوب: بطاقة الرمز، فلا حاجة إلى رمز الهامش في شاشة البداية */
+#home #ar-now.desk{grid-template-columns:116px 1fr;gap:0 16px;padding:11px}#ar-now.desk>svg{display:none}#ar-now.desk i{display:block;grid-row:1/3;width:116px;height:116px;border-radius:12px;overflow:hidden;background:#fff3df}#ar-now.desk i svg{width:100%;height:100%}#ar-now.desk b{align-self:end;font-size:21px}#home #ar-now.desk span{align-self:start;font-size:14.5px;line-height:1.7}
+@media(min-width:900px) and (hover:hover) and (pointer:fine){body[data-mode=home] :is(#qr,#qrbox){display:none}#here:hover{background:#5a2f3c}#ar-now:hover{filter:brightness(1.05)}}
+/* داخل العرض: الزر ذهبي وفي صف وحده */
+@media(max-width:639px){body[data-mode=studio] #dock:not(.focus){display:flex;flex-wrap:wrap}body[data-mode=studio] #dock:not(.focus)[hidden]{display:none}body[data-mode=studio] #dock:not(.focus) button{flex:1 1 0}body[data-mode=studio] #dock:not(.focus) #go{flex:1 0 100%}}
+@media(min-width:640px){body[data-mode=studio]:not([data-view]) #dock:not(.focus):not([hidden]){display:flex}body[data-mode=studio]:not([data-view]) #dock:not(.focus) button{flex:1 1 0}body[data-mode=studio]:not([data-view]) #dock:not(.focus) #go{flex:1.9 1 0}}
+body[data-mode=studio] #dock button[aria-pressed=true]{background:var(--cream);color:var(--night)}
+#dock #go{position:relative;overflow:hidden;background:linear-gradient(#ffd187,#ffb84a)!important;color:var(--night);font-weight:700}
+#dock:not(.focus) #go::before{content:'';display:inline-block;width:22px;height:22px;margin-inline-end:9px;vertical-align:-5px;background:currentColor;--m:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3M12 7l4.500 2.500v5L12 17l-4.500-2.500v-5zM7.500 9.500 12 12l4.500-2.500M12 12v5'/></svg>") center/contain no-repeat;-webkit-mask:var(--m);mask:var(--m)}
+#go.glint{animation:glow 2.4s ease-out}#go.glint::after{content:'';position:absolute;inset:-20% auto -20% 0;width:24%;background:linear-gradient(90deg,#fff0,#ffffffa6,#fff0);animation:glint 1.5s .15s ease-in-out both;pointer-events:none}
+@keyframes glint{from{transform:translateX(-140%) rotate(14deg)}to{transform:translateX(520%) rotate(14deg)}}@keyframes glow{0%,100%{box-shadow:0 0 0 0 #ffc26600}30%{box-shadow:0 0 0 6px #ffc26640,0 0 34px #ffc266a6}}
+@media(prefers-reduced-motion:reduce){#go.glint::after{display:none}}
+/* الارتفاعات الضيقة */
+@media(max-height:700px) and (max-width:799px){#home #levels:not([hidden]){gap:7px}#home #level button{min-height:40px}#home #ar-now{min-height:68px;padding:8px 16px}#home #here{min-height:44px}}
+@media(min-width:800px) and (max-height:780px){#home h1{font-size:54px;line-height:1.3}#home header #lead,#home header p:not(#section){display:none}#home #here{min-height:44px;padding:4px}#home #levels:not([hidden]){gap:9px}}
+@media(min-width:800px) and (max-height:480px){#home h1{font-size:28px}#home #levels:not([hidden]){grid-template-columns:1fr 1fr;gap:6px}#home #level,#home #here{min-height:0}#home #level button{min-height:40px;font-size:12.5px;padding:2px}#home #ar-now{grid-column:1/-1;grid-row:1;min-height:54px;padding:4px 14px}#ar-now svg{width:34px;height:34px}#ar-now b{font-size:17px}#home #ar-now span{font-size:12.5px}}
+/* الصف الثاني من الأزرار يرفع ما فوقه في الحيوانات والكيمياء والأحياء. وللكواكب ارتفاعاتها في planets.css */
+@media(max-width:639px){body[data-mode=studio]:not([data-view]):not(.quiz) #cap{bottom:calc(150px + var(--b))}
+body[data-mode=studio]:not(.quiz) #slide{bottom:calc(146px + var(--b))}body[data-mode=studio]:not(.quiz) #hud.slid #cap{bottom:calc(222px + var(--b))}
+body[data-mode=studio]:not(.quiz) #views~#quiz{order:9}
+body[data-mode=studio]:not([data-view]):not(.quiz):has(#slide) #guide{bottom:calc(162px + var(--cap,60px) + var(--b))}body[data-mode=studio]:not(.quiz) #hud.slid #guide{bottom:calc(234px + var(--cap,60px) + var(--b))!important}}

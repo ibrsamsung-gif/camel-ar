@@ -1,7 +1,7 @@
 // جزيء الماء: يبنيه الطالب من ثلاث ذرات، ثم يرى مئة جزيء في الثلج والماء والبخار.
 // المقياس: كل نانومتر = متر، أي تكبير مليار مرة. الأبعاد من القياسات: الرابطة 0.0958 نانومتر، والزاوية 104.5 درجة.
 import * as THREE from 'three';
-import { V, damp, clamp, lerp, ease, random, letter, glowMap } from '../lab/stage.js?v=12';
+import { V, damp, clamp, lerp, ease, random, letter, glowMap } from '../lab/stage.js?v=14';
 
 const OH = .0958, HALF = 104.5 / 2 * Math.PI / 180, RED = 0xd42a1f, WHITE = 0xf4f1ea, GOLD = 0xffc04a;
 const SITE = [V(-Math.sin(HALF), Math.cos(HALF), 0).multiplyScalar(OH), V(Math.sin(HALF), Math.cos(HALF), 0).multiplyScalar(OH)];

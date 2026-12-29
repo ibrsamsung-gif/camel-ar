@@ -11,10 +11,11 @@
 //   grab(ray) / drag(p) / drop()       اختياري: إمساك قطعة بالإصبع
 //   update(dt, t), focus(id), onSlide(v), tap(ray)
 import * as THREE from 'three';
-import { Stage, V, damp as D, clamp, wrap } from './stage.js?v=12';
-import { Sound } from './sound.js?v=12';
+import { Stage, V, damp as D, clamp, wrap } from './stage.js?v=14';
+import { Sound } from './sound.js?v=14';
 import { Photo, compose, renderOver, backCamera } from '../photo.js?v=31';
 import { QR } from '../share/qr.js';
+import { startScreen, glint } from '../share/start.js?v=1';
 import * as slam from '../slam.js?v=30';
 
 const PAGE = `<video id="cam" playsinline muted hidden></video><canvas id="feed" hidden></canvas><canvas id="view"></canvas>
@@ -44,7 +45,7 @@ export async function lab(cfg) {
   const camera = new THREE.PerspectiveCamera(38, 1, .02, 100), stage = new Stage(renderer, cfg.tint), { scene } = stage, sound = new Sound();
   const root = new THREE.Group(); scene.add(root);          // root: مكان المجسم وحجمه في الغرفة
   let mode = 'home', level = 'school', model = null, id = '', view = '', placed = true, playing = null, lastTold = null, quiz = null, session = null, xrHit = null, stream = null, track = null, stall = 0, wait = 0, still = 0, floor = -1.4, focus = null, names = true, shot = null, busy = false;
-  const models = {}, inPage = () => mode === 'home' || mode === 'studio', tall = () => innerWidth < innerHeight;
+  const models = {}, inPage = () => mode === 'home' || mode === 'studio', tall = () => innerWidth < innerHeight, rows = () => mode === 'studio' && innerWidth < 640;   // rows: زر الواقع المعزز في صف وحده تحت الشرح
   const orbit = { yaw: .4, pitch: .12, dist: 1.6, x: 0, y: 0, z: 0 }, orbitTo = { ...orbit }; let zoomed = 1, frameR = .3, spin = 0;
   const look = { q: null, base: null };
 
@@ -81,7 +82,7 @@ export async function lab(cfg) {
       stall = playing.t > was ? 0 : stall + dt; if (stall > 2.5) { stall = 0; if (!sound.rescue(playing.t)) { playing.live = false; sound.hush(); voice('blocked'); } }   // بعض الهواتف توقف الصوت بصمت عند فتح الكاميرا
     } else if (playing.started) playing.t += dt;
     const k = playing.t / playing.len; if (k < 1) return caption(playing.cues.filter(c => c.at <= k + .001).pop().p);
-    const n = playing.name; playing = null; caption(''); voice('off'); if (n in model.parts && !quiz) setFocus(null);
+    const n = playing.name; playing = null; caption(''); voice('off'); if (n in model.parts && !quiz) setFocus(null); if (fresh && mode === 'studio' && !quiz) { fresh = false; setTimeout(glint, 500); }
   }
 
   /* ---------- النموذج والعروض ---------- */
@@ -91,7 +92,7 @@ export async function lab(cfg) {
     try {
       const m = models[k] ||= await cfg.models[k].load(api); model?.group.removeFromParent(); model = m; id = k; root.add(m.group); buildMarks(); buildViews();
       for (const b of $('pick').children) b.setAttribute('aria-checked', b.dataset.id === k);
-      view = m.views[0].id; m.setView(view, true); frameR = m.radius; zoomed = 1; qr.set(`${cfg.base}/#${k}`, cfg.models[k].name); Object.assign(orbitTo, { yaw: m.yaw ?? .4, pitch: m.pitch ?? .12 }); history.replaceState(null, '', `${location.pathname}${location.search}#${k}`);
+      view = m.views[0].id; m.setView(view, true); frameR = m.radius; zoomed = 1; qr.set(`${cfg.base}/#${k}`, cfg.models[k].name); start.set({ link: `${cfg.base}/#${k}`, line: cfg.models[k].line }); Object.assign(orbitTo, { yaw: m.yaw ?? .4, pitch: m.pitch ?? .12 }); history.replaceState(null, '', `${location.pathname}${location.search}#${k}`);
       document.documentElement.style.setProperty('--bar', m.slider?.bar || '');
     } finally { busy = false; at?.removeAttribute('aria-busy'); }
   }
@@ -127,7 +128,7 @@ export async function lab(cfg) {
   const toPx = v => { v.project(camera); return v.z > 1 || v.z < -1 ? null : [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; };
   function layMarks(dt) {
     const show = names && placed && !carry && !quiz && mode !== 'home' && !photo.view; $('marks').hidden = !show; if (!show) return;
-    const c = toPx(root.localToWorld(pv.set(0, 0, 0))), top = 84, low = innerHeight - ($('hud').classList.contains('slid') ? 236 : 168), cols = { '-1': [], 1: [] };
+    const c = toPx(root.localToWorld(pv.set(0, 0, 0))), top = 84, low = innerHeight - ($('hud').classList.contains('slid') ? 236 : 168) - (rows() ? 62 : 0), cols = { '-1': [], 1: [] };
     for (const m of marks) {
       const ok = c && m.p.at(pv) !== false, s = ok && toPx(model.group.localToWorld(pv)); m.was = m.on; m.on = !!s && s[0] > -20 && s[0] < innerWidth + 20 && s[1] > 40 && s[1] < innerHeight - 90; m.el.hidden = !m.on; m.line.style.display = m.dot.style.display = m.on ? '' : 'none'; if (!m.on) continue;
       m.s = s; m.w ||= m.el.offsetWidth; const dx = s[0] - c[0]; if (!m.side || !m.was || Math.abs(dx) > 26) m.side = dx < 0 ? -1 : 1; cols[m.side].push(m);
@@ -243,7 +244,9 @@ export async function lab(cfg) {
     placed = true; renderer.setClearAlpha(1); model.inAR?.(false); setMode('studio'); resize();
   }
   function toHome() { quiet(); lastTold = null; endQuiz(); setFocus(null, false); setMode('home'); note(''); view = model.views[0].id; model.setView(view, true); spin = 1; zoomed = 1; }
-  function explore(l) { level = document.body.dataset.level = l; sound.start(); sound.load(`${cfg.base}/audio/${id}/${l}`, Object.keys(T()), cfg.v); note(''); setMode('studio'); setView(model.views[0].id); if (isIOS) slam.preload().catch(e => console.warn(e)); }
+  function prepare(l) { level = document.body.dataset.level = l; sound.start(); sound.load(`${cfg.base}/audio/${id}/${l}`, Object.keys(T()), cfg.v); note(''); }
+  let fresh = false;                                        // أول شرح في العرض: بعده يلمع زر الواقع المعزز
+  function explore(l) { prepare(l); fresh = true; setMode('studio'); setView(model.views[0].id); if (isIOS) slam.preload().catch(e => console.warn(e)); }
   function enterAR(m) { placed = false; low = null; carry = null; wait = 0; endQuiz(); setFocus(null, false); setMode(m); root.visible = false; renderer.setClearAlpha(0); model.inAR?.(true); }
   // فتح الكاميرا والتتبّع يشغل الهاتف ثانية أو أكثر: نوقف رسم الصفحة حتى ينتهي، ونخبر المستخدم فورًا
   let opening = false;
@@ -282,11 +285,11 @@ export async function lab(cfg) {
   });
 
   /* ---------- الأزرار ---------- */
-  $('go').onclick = async () => {
+  const openAR = $('go').onclick = async () => {
     sound.start(); quiet(); note(''); try { if (await navigator.xr?.isSessionSupported?.('immersive-ar').catch(() => false)) return await startXR(); await (isIOS ? startSlam() : startCamera()); }
     catch (e) { console.error(e); if (session) session.end(); note('تعذّر بدء الواقع المعزز على هذا الجهاز. يمكنك متابعة استكشاف النموذج هنا.'); }
   };
-  for (const l of ['kids', 'school']) $(l).onclick = () => { if (!busy) explore(l); };
+  const start = startScreen({ ar: async l => { if (!busy) { prepare(l); model.setView(view); await openAR(); if (mode === 'home') model.setView(view, true); } }, here: l => { if (!busy) explore(l); }, more: () => qr.open() });
   $('close').onclick = () => { if (quiz) { endQuiz(); setFocus(null, false); quiet(); } else if (session) session.end(); else if (mode === 'studio') toHome(); else leaveAR(); };
   // كتم واحد للراوي والخلفية، من هنا أو من زر شاشة البداية
   const muteTo = m => { sound.mute(m); $('mute').setAttribute('aria-pressed', m); $('mute').lastElementChild.textContent = m ? 'مكتوم' : 'الصوت'; };
@@ -303,11 +306,11 @@ export async function lab(cfg) {
     if (inPage() && model) {
       if (!calm && (mode === 'home' || spin)) orbitTo.yaw += dt * .16; frameR = D(frameR, model.radius, 2.6, dt);
       // نُبقي المجسم كله بين الشريط العلوي والأزرار. وعند لمس جزء تقترب الكاميرا منه
-      const free = mode === 'home' ? (tall() ? .36 : .62) : $('hud').classList.contains('slid') ? .54 : .62, tan = Math.tan(camera.fov * Math.PI / 360), fit = frameR / tan / Math.min(free, camera.aspect * .94);
+      const free = mode === 'home' ? (tall() ? .33 : .62) : ($('hud').classList.contains('slid') ? .54 : .62) - (rows() ? .07 : 0), tan = Math.tan(camera.fov * Math.PI / 360), fit = frameR / tan / Math.min(free, camera.aspect * .94);
       const p = focus && model.parts[focus], near = p && p.at(at) !== false ? 1 : 0; if (near) { model.group.localToWorld(at); at.multiplyScalar(.45); } else at.set(0, 0, 0);
       orbitTo.x = at.x; orbitTo.y = at.y; orbitTo.z = at.z; orbitTo.dist = fit * zoomed * (near ? .76 : 1); for (const k in orbit) orbit[k] = D(orbit[k], orbitTo[k], k === 'yaw' || k === 'pitch' ? 9 : 4, dt);
       const c = Math.cos(orbit.pitch), d = orbit.dist; camera.position.set(orbit.x + Math.sin(orbit.yaw) * c * d, orbit.y + Math.sin(orbit.pitch) * d, orbit.z + Math.cos(orbit.yaw) * c * d); camera.lookAt(orbit.x, orbit.y, orbit.z);
-      camera.setViewOffset(innerWidth, innerHeight, mode === 'home' && !tall() ? innerWidth * .14 : 0, innerHeight * (mode === 'home' ? (tall() ? .09 : 0) : $('hud').classList.contains('slid') ? .085 : .05), innerWidth, innerHeight);
+      camera.setViewOffset(innerWidth, innerHeight, mode === 'home' && !tall() ? innerWidth * (innerHeight < 480 ? .22 : .14) : 0, innerHeight * (mode === 'home' ? (tall() ? .115 : 0) : ($('hud').classList.contains('slid') ? .085 : .05) + (rows() ? .035 : 0)), innerWidth, innerHeight);
     } else { if (camera.view?.enabled) camera.clearViewOffset(); if (mode === 'camera') { camera.position.set(0, 1.4, 0); if (look.q) camera.quaternion.slerp(look.q, .5); else camera.quaternion.identity(); } }
     camera.updateMatrixWorld(); if (mode === 'xr') xrFrame(frame, dt);
     if (!placed && mode === 'slam') { wait += dt; if (still > 25 || wait > 6) lift(true); } if (!placed && mode === 'camera' && (wait += dt) > .8) lift(true);
@@ -342,7 +345,7 @@ export async function lab(cfg) {
   spin = 1; renderer.setAnimationLoop(tick);
   try {
     await Promise.all([document.fonts.load('600 44px Alexandria', 'الماء HO'), document.fonts.load('700 40px Ruqaa', 'الماء')]).catch(() => {}); $('load').firstElementChild.style.transform = 'scaleX(.6)';
-    const want = location.hash.slice(1); await choose(want in cfg.models ? want : Object.keys(cfg.models)[0]); orbit.dist = model.radius * 6; $('load').hidden = true; $('levels').hidden = false; $('pick').hidden = Object.keys(cfg.models).length < 2;
+    const want = location.hash.slice(1); await choose(want in cfg.models ? want : Object.keys(cfg.models)[0]); orbit.dist = model.radius * 6; $('load').hidden = true; $('levels').hidden = false; if (isIOS) slam.preload().catch(e => console.warn(e)); $('pick').hidden = Object.keys(cfg.models).length < 2;
     addEventListener('hashchange', () => { const k = location.hash.slice(1); if (k in cfg.models && k !== id) { if (mode !== 'home' && inPage()) toHome(); if (inPage()) choose(k).catch(fail); } });
   } catch (e) { fail(e); }
   if (new URLSearchParams(location.search).has('test')) window.app = { THREE, scene, root, renderer, camera, stage, step, tick, setView, setFocus, tap, turn, zoom, shift, drop, lift, choose, explore, photo, sound, pose, orbit, orbitTo, tell, get model() { return model; }, get mode() { return mode; }, get quiz() { return quiz; }, get playing() { return playing; }, get carry() { return carry; }, get marks() { return marks; } };

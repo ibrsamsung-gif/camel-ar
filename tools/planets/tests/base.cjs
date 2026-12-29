@@ -10,7 +10,7 @@ const flat = async () => {
 };
 const cam = () => S(async p => {
   await p.addStyleTag({ content: '#unlock{display:none!important}' });
-  await p.click('#school'); await p.evaluate(() => app.run(3)); await shot(p, 'page'); await p.click('#go'); await p.waitForTimeout(1200); await p.evaluate(() => app.run(3)); await shot(p, 'carry');
+  await p.click('#school');await p.click('#here'); await p.evaluate(() => app.run(3)); await shot(p, 'page'); await p.click('#go'); await p.waitForTimeout(1200); await p.evaluate(() => app.run(3)); await shot(p, 'carry');
   await p.click('#fix'); await p.evaluate(() => app.run(2)); await p.click('#more'); await p.evaluate(() => app.run(.2)); await shot(p, 'tools');
   const st = n => p.evaluate(n => [n, app.fit, 'size', app.space.sizeTo.toFixed(2), 'neptune', app.space.bodies.neptune.local.length().toFixed(2), document.getElementById('chip').textContent, document.getElementById('guide').textContent, app.playing?.name].join(' | '), n).then(console.log);
   await p.click('#lock'); await p.evaluate(() => app.zoom(1.5)); await st('locked'); await p.click('#lock'); await p.evaluate(() => { app.zoom(1.5); app.run(1); }); await st('unlocked');

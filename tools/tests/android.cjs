@@ -4,7 +4,7 @@ S(async p=>{
 
  console.log(await p.evaluate('window.semerr'));
  await p.evaluate(()=>{app.skip=false;app.renderer.setAnimationLoop(app.tick);xrd.position.set(0,1.6,0);const an=-.55;xrd.quaternion.set(Math.sin(an/2),0,0,Math.cos(an/2))});
- await p.click('#school');await p.click('#go');await p.waitForTimeout(13000);
+ await p.click('#school');await p.click('#ar-now');await p.waitForTimeout(13000);
  const st=()=>p.evaluate(()=>JSON.stringify({mode:app.mode,note:document.getElementById('note').textContent,g:document.getElementById('guide').textContent,ret:app.world.reticle.visible,rp:app.world.reticle.position.toArray().map(x=>+x.toFixed(2)),cp:app.pet.root.position.toArray().map(x=>+x.toFixed(2)),vis:app.pet.root.visible,cam:app.camera.position.toArray().map(x=>+x.toFixed(2)),chip:document.getElementById('chip').textContent,size:app.pet.size}));
  console.log(await p.evaluate(()=>{const s=xrd.sem;let n=0,b=null;s?.scene?.updateMatrixWorld?.(true);s?.scene?.traverse?.(o=>{if(o.isMesh)n++});return JSON.stringify([!!s,n,Object.keys(s||{}).slice(0,20),[...(s?.trackedPlanes||[])].length,xrd.position.toArray?.()||[xrd.position.x,xrd.position.y,xrd.position.z]])}));console.log(await st());await p.screenshot({path:'/tmp/x1.png'});
  await p.evaluate(()=>app.tap(innerWidth/2,innerHeight/2));await p.waitForTimeout(6000);

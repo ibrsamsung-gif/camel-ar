@@ -7,7 +7,7 @@ S(async p => {
   const hit = id => p.evaluate(id => document.getElementById(id).click(), id); // طبقة المحاكي تحجب النقر
   const shot = n => p.screenshot({ path: `${out}/${n}.png` }), wait = ms => p.waitForTimeout(ms);
   await p.evaluate(() => { app.renderer.setAnimationLoop(app.tick); xrd.position.set(0, 1.6, 0); });
-  await p.click('#kids'); await p.click('#go'); await wait(7000); await st('carry'); await shot('pl1');
+  await p.click('#kids');await p.click('#ar-now'); await wait(7000); await st('carry'); await shot('pl1');
   for (const [n, a, b] of [['right', 0, -1.57], ['left', 0, 1.57], ['back', 0, 3.14], ['ceiling', 1.35, 0], ['floor', -.9, 0]]) { await face(a, b); await wait(2500); await st(n); await shot('pl_' + n); }
   await face(.45, 0); await hit('snap'); await wait(2500); await st('high air'); await hit('fix'); await wait(1500); await st('dropped'); await face(.2, 0); await wait(1200); await shot('pl2');
   await p.evaluate(() => { app.drag(0, 60); app.drag(3, 60); app.shift(0, -80); }); await wait(800); await st('tilted and raised');
