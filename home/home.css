@@ -29,7 +29,7 @@ h2{font-size:clamp(26px,7.4vw,34px);line-height:1.5}
 /* توقيع صاحب المشروع والمشرف */
 #sign{margin:0;display:flex;justify-content:center;align-items:center;gap:14px;font-size:21px;line-height:1;white-space:nowrap}#sign span{display:flex;align-items:center;gap:7px}#sign small{font-size:12px}#sign svg{fill:currentColor;filter:drop-shadow(0 1px 5px #1c1019)}#sign .owner{color:var(--gold)}#sign i{width:1px;height:16px;background:currentColor;opacity:.4}
 /* تبويبا التعليمات والحقوق */
-#pages{display:flex;gap:7px;pointer-events:auto}#pages a{flex:1;display:grid;place-items:center;min-height:40px;border-radius:12px;background:#2b1420a6;color:var(--cream);font-size:13.5px;font-weight:500;text-decoration:none}#pages a:active{background:#5a2f3c}@media(hover:hover){#pages a:hover{background:#5a2f3c}}
+#pages{display:flex;justify-content:center;gap:10px;pointer-events:auto}#pages a{position:relative;padding:2px 13px;border-radius:9px;background:#2b1420a6;color:var(--cream);font-size:12px;line-height:1.9;text-decoration:none}#pages a::after{content:'';position:absolute;inset:-9px -5px}#pages a:active{background:#5a2f3c}@media(min-width:800px){#pages{justify-content:flex-start}}@media(hover:hover){#pages a:hover{background:#5a2f3c}}
 button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 /* عصا القياس نفسها التي تقف بجانب الجمل: كل لون فيها يعني عشرة أضعاف */
 #ruler{position:absolute;left:18px;top:calc(192px + var(--t));bottom:calc(404px + var(--b));direction:ltr;pointer-events:auto;touch-action:none;cursor:ns-resize}#ruler::before{content:'';position:absolute;inset:-10px -18px}

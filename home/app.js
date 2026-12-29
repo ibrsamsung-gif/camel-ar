@@ -4,7 +4,7 @@ import { makeSpace } from './space.js?v=1';
 import { QR } from '../share/qr.js?v=19';
 import { SIGN } from '../share/sign.js?v=1';
 import { ambient } from '../share/ambient.js?v=2';
-import { welcome } from './welcome.js?v=1';
+import { welcome } from './welcome.js?v=2';
 
 // لإضافة قسم: سطر هنا وفي share/nav.js، وعالمه في BUILD، وصورته في home/img. soon: true يعرضه «قريبًا». m: الحجم الحقيقي بالمتر، وترتيب الأقسام من الأكبر إلى الأصغر
 const SECTIONS = [
