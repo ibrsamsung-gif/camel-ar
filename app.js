@@ -255,7 +255,7 @@ function explore(l) {
    فيظهر تلميح صغير، وأول لمسة في أي مكان تُسمعه. الحيوان الصامت يتحرك فقط. */
 let due = null;
 function greet() {
-  if (!due) return;
+  if (!due) return; if (document.body.dataset.greet && !due.then) { due.at = performance.now(); return; }   // الترحيب أولًا، ثم نداء الحيوان
   const t = (performance.now() - due.at) / 1000, loud = cfg.sounds.call.length && !sound.muted, late = due.then && t > 3, ok = !loud || (sound.on && sound.fxReady);
   $('hear').hidden = !(mode === 'home' && loud && !sound.on && t > .5);
   if (!ok && !late) return;

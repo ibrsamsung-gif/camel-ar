@@ -3,8 +3,8 @@ import * as THREE from 'three';
 import { makeSpace } from './space.js?v=1';
 import { QR } from '../share/qr.js?v=19';
 import { SIGN } from '../share/sign.js?v=1';
-import { ambient } from '../share/ambient.js?v=2';
-import { welcome } from './welcome.js?v=2';
+import { ambient } from '../share/ambient.js?v=3';
+import { welcome } from './welcome.js?v=3';
 
 // لإضافة قسم: سطر هنا وفي share/nav.js، وعالمه في BUILD، وصورته في home/img. soon: true يعرضه «قريبًا». m: الحجم الحقيقي بالمتر، وترتيب الأقسام من الأكبر إلى الأصغر
 const SECTIONS = [
@@ -59,7 +59,7 @@ function go(i, sec) {
   const n = Math.abs(i - s); if (n < .001) { show(i); return; }
   tween = { from: s, to: i, t: 0, d: calm ? .35 : sec || .9 + 1.0 * n };
 }
-function enter() { const c = SECTIONS[shown]; if (c.soon || leaving) return; hello.stop(); if (!renderer || calm) { location.href = c.href; return; } leaving = .001; ambient.leave(); document.body.style.setProperty('--next', c.bg); document.body.classList.add('leave'); setTimeout(() => { location.href = c.href; }, 620); }
+function enter() { const c = SECTIONS[shown]; if (c.soon || leaving) return; hello.leave(); if (!renderer || calm) { location.href = c.href; return; } leaving = .001; ambient.leave(); document.body.style.setProperty('--next', c.bg); document.body.classList.add('leave'); setTimeout(() => { location.href = c.href; }, 620); }
 $('enter').onclick = e => { e.preventDefault(); hold(); enter(); };
 addEventListener('pageshow', e => { if (e.persisted) { leaving = 0; document.body.classList.remove('leave'); } });
 const qr = new QR({ link: '', title: 'الموسوعة العلمية التفاعلية' }), asking = () => !!document.querySelector('dialog[open]'); document.querySelector('main').append(qr.el); qr.el.addEventListener('click', hold);

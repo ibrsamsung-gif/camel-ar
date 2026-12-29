@@ -33,7 +33,7 @@ function apply() {
 function wake() {
   if (muted || !Ctx) return;
   if (stale && ctx) { ctx.onstatechange = null; ctx.close().catch(() => {}); ctx = null; for (const id in tracks) delete tracks[id]; } stale = false;
-  if (!ctx) { ctx = new Ctx(); master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination); ctx.onstatechange = () => { if (ctx.state === 'running') { blend(); apply(); } }; blend(); apply(); }
+  if (!ctx) { ctx = new Ctx(); master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination); ctx.onstatechange = () => { paint(); if (ctx.state === 'running') { blend(); apply(); } }; blend(); apply(); }
   else if (ctx.state !== 'running') apply();
 }
 
@@ -54,9 +54,13 @@ new MutationObserver(apply).observe(body, { attributes: true, attributeFilter: [
 /* ---------- زر الصوت في الصفحة الرئيسية وشاشة بداية كل قسم. داخل التجربة زر الصوت الموجود يرسل الحدث نفسه ---------- */
 const hear = document.createElement('button'); hear.id = 'hush-all'; hear.type = 'button';
 hear.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z"/><path class="on" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="off" d="m16 9.5 5 5m0-5-5 5"/></svg>';
-const paint = () => { hear.setAttribute('aria-pressed', muted); hear.setAttribute('aria-label', muted ? 'تشغيل الصوت' : 'كتم الصوت'); };
+// قبل أول لمسة الصوت ممنوع من المتصفح: الأيقونة مشطوبة، والضغط عليها يشغّل الصوت ولا يكتمه
+const idle = () => !muted && ctx?.state !== 'running'; let waking = false;
+const paint = () => { hear.toggleAttribute('data-idle', idle()); hear.setAttribute('aria-pressed', muted); hear.setAttribute('aria-label', muted || idle() ? 'تشغيل الصوت' : 'كتم الصوت'); };
 function set(on) { if (on === muted) return; muted = on; try { localStorage.setItem('muted', on ? '1' : '0'); } catch {} paint(); if (!on) wake(); apply(); blend(); }
 addEventListener('sound-mute', e => set(!!e.detail?.on));
-hear.onclick = () => dispatchEvent(new CustomEvent('sound-mute', { detail: { on: !muted } }));
+for (const e of ['pointerdown', 'keydown']) hear.addEventListener(e, () => { waking = idle(); }, { capture: true });
+hear.onclick = () => { if (waking) { waking = false; return; } dispatchEvent(new CustomEvent('sound-mute', { detail: { on: !muted } })); };
 paint(); body.append(hear);
-if (navigator.userActivation?.hasBeenActive || navigator.getAutoplayPolicy?.('audiocontext') === 'allowed') wake();
+// القادم من صفحة أخرى في الموقع: يبدأ صوت القسم وحده. كروم وإيدج وأندرويد يسمحون به بعد أي نقرة سابقة، وحيث يُمنع (سفاري عادةً) يبدأ مع أول لمسة
+if (document.referrer.startsWith(root.href) || navigator.userActivation?.hasBeenActive || navigator.getAutoplayPolicy?.('audiocontext') === 'allowed') wake();
