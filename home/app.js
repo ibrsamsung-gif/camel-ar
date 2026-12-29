@@ -4,6 +4,7 @@ import { makeSpace } from './space.js?v=1';
 import { QR } from '../share/qr.js?v=19';
 import { SIGN } from '../share/sign.js?v=1';
 import { ambient } from '../share/ambient.js?v=2';
+import { welcome } from './welcome.js?v=1';
 
 // لإضافة قسم: سطر هنا وفي share/nav.js، وعالمه في BUILD، وصورته في home/img. soon: true يعرضه «قريبًا». m: الحجم الحقيقي بالمتر، وترتيب الأقسام من الأكبر إلى الأصغر
 const SECTIONS = [
@@ -20,7 +21,7 @@ const worlds = [], yaw = SECTIONS.map(() => 0), spinV = SECTIONS.map(() => 0);
 let s = 0, shown = -1, tween = null, wait = null, auto = !calm, way = 1, rest = 0, pause = 4, time = 0, drag = null, leaving = 0, stage = { x: 0, y: 0, r: 1 }, renderer, camera, veil;
 
 /* ---------- الواجهة ---------- */
-$('sign').innerHTML = SIGN;
+$('sign').innerHTML = SIGN; const hello = welcome();
 SECTIONS.forEach((c, i) => {
   const b = document.createElement('button'); b.innerHTML = `<img src="home/img/${c.id}.jpg?v=1" alt="" width="240" height="180"><span>${c.short}</span>`; b.setAttribute('aria-label', c.name);
   b.onclick = () => { hold(); if (i === shown && !tween && !c.soon) enter(); else go(i); }; $('cards').append(b); c.card = b;
@@ -58,7 +59,7 @@ function go(i, sec) {
   const n = Math.abs(i - s); if (n < .001) { show(i); return; }
   tween = { from: s, to: i, t: 0, d: calm ? .35 : sec || .9 + 1.0 * n };
 }
-function enter() { const c = SECTIONS[shown]; if (c.soon || leaving) return; if (!renderer || calm) { location.href = c.href; return; } leaving = .001; ambient.leave(); document.body.style.setProperty('--next', c.bg); document.body.classList.add('leave'); setTimeout(() => { location.href = c.href; }, 620); }
+function enter() { const c = SECTIONS[shown]; if (c.soon || leaving) return; hello.stop(); if (!renderer || calm) { location.href = c.href; return; } leaving = .001; ambient.leave(); document.body.style.setProperty('--next', c.bg); document.body.classList.add('leave'); setTimeout(() => { location.href = c.href; }, 620); }
 $('enter').onclick = e => { e.preventDefault(); hold(); enter(); };
 addEventListener('pageshow', e => { if (e.persisted) { leaving = 0; document.body.classList.remove('leave'); } });
 const qr = new QR({ link: '', title: 'الموسوعة العلمية التفاعلية' }), asking = () => !!document.querySelector('dialog[open]'); document.querySelector('main').append(qr.el); qr.el.addEventListener('click', hold);
