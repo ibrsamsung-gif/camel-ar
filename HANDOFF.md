@@ -156,7 +156,6 @@ const qr = new QR({ link: 'planets/#mars', title: 'المريخ' }); box.append(
 | `tools/home/cover/world.html` | رسم العالم كله: الطبقات، ومكان كل مجسم وحجمه |
 | `home/space.js`, `desert.js`, `small.js`, `home/img` | عوالم الصفحة السابقة وصورها. يستعملها العرض التقديمي `talk/`، فلا تُحذف |
 
-- **قوائم الموسوعات** (طلبها صاحب المشروع في 2026-12-29): `#menu`، وموضوعاتها `topics` في `SECTIONS`. على الحاسوب كلها تحت العنوان مقابل الدائرة، وعلى الهاتف والشاشات القصيرة تبويبات تحت الدائرة وسطر موضوعات. عند إضافة حيوان أضفه إلى `topics`.
 - **تغيير الغلاف:** `cut.cjs` و`bg.cjs` في `tools/home/cover` يلتقطان المجسمات من أقسامها، ثم عدّل `world.html`، ثم `node tools/home/cover/build.cjs /tmp`، وارفع `?v=` للصور و`cover.js`.
 - **إضافة قسم:** سطر في `SECTIONS` مع مكان اسمه وقطعه، وطبقته في `world.html` وحدودها في `at()`، وسطر في `share/nav.js`.
 - **الرجوع إلى الصفحة السابقة:** `git revert` لإيداع «Round world cover».
