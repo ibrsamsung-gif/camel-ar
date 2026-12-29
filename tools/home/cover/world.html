@@ -1,0 +1,52 @@
+<!DOCTYPE html><canvas id=c></canvas><script>
+const N=2800,R=1050,C=N/2;const load=n=>new Promise((o,x)=>{const i=new Image();i.onload=()=>o(i);i.onerror=x;i.src='cov/'+n});
+function rnd(s){return()=>(s=(s*16807)%2147483647)/2147483647}
+function trim(i){const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(i,0,0);const d=x.getImageData(0,0,c.width,c.height).data;let a=1e9,b=1e9,e=0,f=0;for(let y=0;y<c.height;y+=1)for(let q=0;q<c.width;q+=1)if(d[(y*c.width+q)*4+3]>40){a=Math.min(a,q);e=Math.max(e,q);b=Math.min(b,y);f=Math.max(f,y)}const o=document.createElement('canvas');o.width=e-a+1;o.height=f-b+1;o.getContext('2d').drawImage(i,-a,-b);return o}
+// يرسم العالم الدائري. make() صورة واحدة كاملة، وmake(true) قرص وظل وقطع منفصلة لتتحرك في الصفحة
+async function make(split){const parts=[],files={};
+const names=['camel_1','elephant_1','giraffe_2','lion_1','horse_1','fennec_1','wolf_1','hummingbird_1','chameleon_2','heart','cell','water','salt','earth','saturn','jupiter','mars','moon','neptune'],I={};for(const n of names)I[n]=trim(await load(n+'.png'));const desert=await load('bg_camel_0.jpg');
+const cv=document.getElementById('c');cv.width=cv.height=N;const g=cv.getContext('2d');g.imageSmoothingQuality='high';const X=x=>C+x*R,Y=y=>C+y*R;
+const layer=()=>{const k=document.createElement('canvas');k.width=k.height=N;const x=k.getContext('2d');x.imageSmoothingQuality='high';return x};
+const rad=(x,cx,cy,r,st)=>{const q=x.createRadialGradient(X(cx),Y(cy),0,X(cx),Y(cy),r*R);st.forEach(([p,c])=>q.addColorStop(p,c));x.fillStyle=q;x.fillRect(X(cx-r),Y(cy-r),2*r*R,2*r*R)};
+const put=(x,n,cx,cy,h,o={})=>{const i=I[n],H=h*R,W=H*i.width/i.height;if(split){const p=/drop/.test(o.f||'')?70:4,a=Math.abs(o.rot||0),w2=W*Math.cos(a)+H*Math.sin(a)+2*p,h2=H*Math.cos(a)+W*Math.sin(a)+2*p,k=document.createElement('canvas');k.width=Math.ceil(w2);k.height=Math.ceil(h2);const q=k.getContext('2d');q.imageSmoothingQuality='high';q.translate(k.width/2,k.height/2);if(o.rot)q.rotate(o.rot);if(o.flip)q.scale(-1,1);if(o.f)q.filter=o.f;q.drawImage(i,-W/2,-H/2,W,H);const id=n.replace(/_\d$/,'')+(parts.filter(z=>z.n===n).length||'');files[id]=k.toDataURL('image/webp',.93);parts.push({n,id,out:x===g,x:cx,y:o.foot?cy-h/2:cy,w:k.width/R,h:k.height/R});return}x.save();x.translate(X(cx),Y(cy));if(o.rot)x.rotate(o.rot);if(o.flip)x.scale(-1,1);x.globalAlpha=o.a??1;if(o.f)x.filter=o.f;x.drawImage(i,-W/2,o.foot?-H:-H/2,W,H);x.restore()};
+const stand=(x,n,cx,cy,h,o={})=>{const i=I[n],W=h*i.width/i.height;x.save();x.translate(X(cx),Y(cy-.008));x.scale(1,.16);const q=x.createRadialGradient(0,0,0,0,0,W*R*.62);q.addColorStop(0,'#3a1408cc');q.addColorStop(.5,'#3a140880');q.addColorStop(1,'#3a140800');x.fillStyle=q;x.fillRect(-W*R,-W*R,2*W*R,2*W*R);x.restore();put(x,n,cx,cy,h,{...o,foot:1})};
+const b1=x=>.235+.035*x*x+.014*Math.sin(x*7+1)+.007*Math.sin(x*19),b2=x=>.655-.03*x*x+.016*Math.sin(x*6+2.4)+.008*Math.sin(x*15);
+const below=(x,f)=>{x.beginPath();x.moveTo(0,N);for(let u=-1.35;u<=1.35;u+=.01)x.lineTo(X(u),Y(f(u)));x.lineTo(N,N);x.closePath()};
+// ---- inside world
+const w=layer();let G=w.createLinearGradient(0,Y(-1),0,Y(-.1));[[0,'#08050c'],[.35,'#170a1f'],[.62,'#43183a'],[.85,'#9c3f55'],[1,'#c4606a']].forEach(([p,c])=>G.addColorStop(p,c));w.fillStyle=G;w.fillRect(0,0,N,N);
+rad(w,-.35,-.75,.6,[[0,'#6b3f9a55'],[1,'#6b3f9a00']]);rad(w,.45,-.6,.5,[[0,'#d0607040'],[1,'#d0607000']]);
+let r=rnd(7);for(let i=0;i<900;i++){const x=r()*2-1,y=-1+r()*.75,s=r()**5*3.4+.7;w.globalAlpha=(.3+.7*r())*Math.max(0,Math.min(1,(-.33-y)/.3));w.fillStyle=r()>.8?'#ffe0b0':'#fff';w.beginPath();w.arc(X(x),Y(y),s,0,7);w.fill()}w.globalAlpha=1;
+// desert, fading up into space
+const d=layer(),dw=2.35*R,dh=dw*1300/2400;d.drawImage(desert,X(-1.12),Y(-.62),dw,dh);d.globalCompositeOperation='destination-in';G=d.createLinearGradient(0,Y(-.6),0,Y(-.24));G.addColorStop(0,'#0000');G.addColorStop(1,'#000');d.fillStyle=G;d.fillRect(0,0,N,N);w.drawImage(d.canvas,0,0);
+w.globalCompositeOperation='screen';rad(w,.5,-.17,.55,[[0,'#ffdf9ccc'],[.12,'#ffb95e99'],[.5,'#ff8a4a33'],[1,'#ff8a4a00']]);w.globalCompositeOperation='source-over';
+stand(w,'giraffe_2',-.36,.03,.62);stand(w,'horse_1',.62,.055,.25,{flip:1});stand(w,'elephant_1',-.66,.115,.4);stand(w,'wolf_1',-.08,.075,.19,{flip:1});stand(w,'camel_1',.2,.165,.44);stand(w,'lion_1',.56,.2,.27,{flip:1});
+// ---- body layer
+const b=layer();b.save();below(b,b1);b.clip();G=b.createLinearGradient(0,Y(.2),0,Y(.7));[[0,'#5a1c20'],[.12,'#5d1526'],[.6,'#4a0f22'],[1,'#2c0b20']].forEach(([p,c])=>G.addColorStop(p,c));b.fillStyle=G;b.fillRect(0,0,N,N);
+rad(b,-.33,.44,.42,[[0,'#d2405299'],[1,'#d2405200']]);rad(b,.32,.44,.42,[[0,'#ff9a7a66'],[1,'#ff9a7a00']]);
+r=rnd(33);const vein=(x,y,a,wd,n)=>{b.beginPath();b.moveTo(X(x),Y(y));const s=[];for(let i=0;i<n;i++){a+=(r()-.5)*.55;const nx=x+Math.cos(a)*.03,ny=y+Math.sin(a)*.03;b.quadraticCurveTo(X(x+Math.cos(a+.3)*.015),Y(y+Math.sin(a+.3)*.015),X(nx),Y(ny));x=nx;y=ny;if(r()<.24&&wd>1.6)s.push([x,y,a+(r()>.5?.8:-.8),wd*.6,n-i>>1])}b.lineWidth=wd;b.lineCap='round';b.strokeStyle=wd>5?'#a8303c':'#c2505080';b.stroke();s.forEach(q=>vein(...q))};
+for(let i=0;i<15;i++){const x=-.95+i*.135+r()*.05;vein(x,b1(x)+.01,Math.PI/2+(r()-.5)*.8,4+r()*5,9+r()*9|0)}
+for(let i=0;i<60;i++){const x=r()*2-1,y=.28+r()*.42,s=.006+r()*.014;b.save();b.translate(X(x),Y(y));b.rotate(r()*3);b.scale(1,.55);const q=b.createRadialGradient(0,0,s*R*.15,0,0,s*R);q.addColorStop(0,'#8c1f2a');q.addColorStop(.6,'#d8454a');q.addColorStop(1,'#b52c38');b.globalAlpha=.35+r()*.5;b.fillStyle=q;b.beginPath();b.arc(0,0,s*R,0,7);b.fill();b.restore()}
+// soil
+b.restore();b.lineJoin='round';for(const [o,wd,c] of [[.022,.05,'#7a3a1cee'],[.04,.03,'#5b2618cc'],[0,.012,'#f0a45a']]){b.beginPath();for(let u=-1.2;u<=1.2;u+=.01)b.lineTo(X(u),Y(b1(u)+o));b.lineWidth=wd*R;b.strokeStyle=c;b.stroke()}
+w.save();w.shadowColor='#2a0a08';w.shadowBlur=50;w.drawImage(b.canvas,0,0);w.restore();
+// ---- water layer
+const t=layer();t.save();below(t,b2);t.clip();G=t.createLinearGradient(0,Y(.62),0,Y(1));[[0,'#17897c'],[.3,'#0c5f5c'],[1,'#04262b']].forEach(([p,c])=>G.addColorStop(p,c));t.fillStyle=G;t.fillRect(0,0,N,N);t.globalCompositeOperation='screen';for(let i=0;i<9;i++){const x=-.7+i*.17+r()*.08;t.beginPath();t.moveTo(X(x),Y(.62));t.lineTo(X(x+.05+r()*.06),Y(.62));t.lineTo(X(x+.12),Y(1.05));t.lineTo(X(x-.06),Y(1.05));t.fillStyle='#4fe0c812';t.fill()}t.globalCompositeOperation='source-over';
+for(let i=0;i<70;i++){const x=r()*1.6-.8,y=.68+r()*.32,s=2+r()**3*13;t.strokeStyle='#c8fff06b';t.fillStyle='#c8fff01c';t.lineWidth=2;t.beginPath();t.arc(X(x),Y(y),s,0,7);t.fill();t.stroke()}t.restore();
+t.beginPath();for(let u=-1.2;u<=1.2;u+=.01)t.lineTo(X(u),Y(b2(u)));t.lineWidth=.011*R;t.strokeStyle='#a5f5e2';t.stroke();
+w.save();w.shadowColor='#1a0512';w.shadowBlur=46;w.drawImage(t.canvas,0,0);w.restore();
+// glow + objects of the lower layers
+const sh='drop-shadow(0 14px 26px #1a0408b0)';put(w,'heart',-.33,.445,.47,{f:sh});put(w,'cell',.33,.445,.42,{f:sh});
+put(w,'water',-.24,.8,.17,{rot:-.2});put(w,'water',.02,.745,.115,{rot:.35});put(w,'water',.03,.9,.13,{rot:.15});put(w,'salt',.28,.8,.235,{f:'drop-shadow(0 12px 22px #001a1cb0)'});
+// sphere shading
+const disc=split&&layer();if(split){disc.beginPath();disc.arc(C,C,R,0,7);disc.clip();disc.drawImage(w.canvas,0,0);w.clearRect(0,0,N,N);w.beginPath();w.arc(C,C,R,0,7);w.clip()}else w.globalCompositeOperation='source-atop';G=w.createRadialGradient(X(-.12),Y(-.18),R*.72,X(0),Y(0),R*1.01);G.addColorStop(0,'#0000');G.addColorStop(.72,'#12050f3d');G.addColorStop(1,'#0d030bcc');w.fillStyle=G;w.fillRect(0,0,N,N);w.globalCompositeOperation='source-over';
+// ---- compose
+if(!split){g.save();G=g.createRadialGradient(C,C,R*.9,C,C,R*1.32);G.addColorStop(0,'#ffb46a66');G.addColorStop(.35,'#d8605038');G.addColorStop(1,'#d8605000');g.fillStyle=G;g.fillRect(0,0,N,N);g.restore()}
+g.save();g.beginPath();g.arc(C,C,R,0,7);g.clip();g.drawImage(w.canvas,0,0);g.restore();
+g.lineWidth=7;G=g.createLinearGradient(X(-.7),Y(-.8),X(.7),Y(.8));G.addColorStop(0,'#fff3dfcc');G.addColorStop(.4,'#ffc26640');G.addColorStop(.7,'#ffc26630');G.addColorStop(1,'#a5f5e2b0');g.strokeStyle=G;g.beginPath();g.arc(C,C,R-3,0,7);g.stroke();
+g.save();g.filter='blur(9px)';g.lineWidth=20;g.lineCap='round';g.strokeStyle='#ffffff50';g.beginPath();g.arc(C,C,R*.955,3.45,4.25);g.stroke();g.restore();
+// ---- things that leave the circle
+const f2='drop-shadow(0 18px 40px #0009)';put(g,'jupiter',-.77,-.63,.46,{f:f2});put(g,'saturn',.66,-.76,.56,{f:f2,rot:-.12});put(g,'earth',-.12,-.76,.33,{f:'drop-shadow(0 0 40px #5aa8ff80)'});put(g,'moon',.13,-.86,.085);put(g,'mars',.27,-.6,.11,{f:f2});put(g,'neptune',-.42,-.93,.14,{f:f2});
+put(g,'hummingbird_1',.93,-.2,.27,{f:f2,flip:0});put(g,'chameleon_2',-.93,.2,.3,{f:f2});
+put(g,'water',.62,.93,.16,{rot:.5,f:f2});put(g,'water',-.6,.98,.12,{rot:-.6,f:f2});put(g,'water',.33,1.12,.08,{rot:-.3});
+if(!split)return cv.toDataURL('image/png');const cut=(k,t,q)=>{const o=document.createElement('canvas');o.width=o.height=2*R;o.getContext('2d').drawImage(k,R-C,R-C);return o.toDataURL(t,q)};files.disc=cut(disc.canvas,'image/webp',.93);files.shade=cut(cv,'image/webp',.9);return{parts,files}}
+</script>

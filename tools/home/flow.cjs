@@ -1,16 +1,18 @@
-const {chromium,devices}=require('playwright-core');(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
-const c=await b.newContext({viewport:{width:360,height:640},hasTouch:true,isMobile:true});const p=await c.newPage();p.on('pageerror',e=>console.log('ERR',e.message));
-await p.goto('http://127.0.0.1:8102/');await p.waitForFunction('window.app',null,{timeout:40000});await p.evaluate(()=>app.stop());await p.waitForFunction('[0,1,2,3].every(i=>app.worlds[i])',null,{timeout:60000});
-const at=()=>p.evaluate(()=>[document.querySelector('#name').textContent,document.querySelector('#size').textContent,document.querySelector('#enter').textContent,document.querySelector('#enter').className,document.querySelector('#enter').getAttribute('href')].join(' | '));
-const run=n=>p.evaluate(n=>{const r=app.renderer.render;app.renderer.render=()=>{};for(let i=0;i<n*20;i++)app.step(.05);app.renderer.render=r},n);
-const seen=[];for(let i=0;i<30;i++){await run(1);const a=(await at()).split(' | ')[0];if(seen.at(-1)!==a)seen.push(a)}console.log('tour',seen.join(' > '));
-await p.evaluate(()=>app.set(0));
-const drag=async(x0,y0,x1,y1)=>p.evaluate(([x0,y0,x1,y1])=>{const t=document.querySelector('#touch');t.setPointerCapture=()=>{};const f=(n,x,y)=>t.dispatchEvent(new PointerEvent(n,{pointerId:5,clientX:x,clientY:y,bubbles:true}));f('pointerdown',x0,y0);for(let i=1;i<=8;i++)f('pointermove',x0+(x1-x0)*i/8,y0+(y1-y0)*i/8);f('pointerup',x1,y1)},[x0,y0,x1,y1]);
-await drag(180,380,180,260);await run(4);console.log('up',await at());await drag(180,380,180,260);await run(4);console.log('up',await at());await drag(180,260,180,380);await run(4);console.log('down',await at());
-const y0=await p.evaluate(()=>app.yaw[1]);await drag(120,300,240,305);await run(1);console.log('yaw',y0,await p.evaluate(()=>app.yaw[1]));
-await p.locator('#cards button').nth(3).tap({timeout:20000});await run(5);console.log('card',await at());
-const over=await p.evaluate(()=>{const r=e=>document.querySelector(e).getBoundingClientRect();return [r('#ruler').bottom,r('#panel').top,r('#sign').bottom,innerHeight,r('#head').bottom,r('#ruler').top]});console.log('geom',over.map(Math.round).join(' '));
-await p.locator('.qr').tap({timeout:20000});await p.waitForTimeout(800);await p.evaluate(()=>app.step(.02));await p.screenshot({path:'/tmp/f_qr.jpg',type:'jpeg',timeout:60000});await p.evaluate(()=>document.querySelector('dialog').close());
-await p.locator('#cards button').nth(0).tap({timeout:20000});await run(5);await p.locator('#enter').tap({timeout:20000});await p.waitForURL('**/planets/',{timeout:15000,waitUntil:'commit'});console.log('entered',p.url());
-await b.close();
-const b2=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--disable-gpu','--disable-3d-apis']});const q=await b2.newPage({viewport:{width:390,height:844}});await q.goto('http://127.0.0.1:8102/');await q.waitForTimeout(1500);await q.locator('#cards button').nth(1).click();await q.waitForTimeout(700);await q.screenshot({path:'/tmp/f_no.jpg',type:'jpeg'});await b2.close()})().catch(e=>{console.log(e.message.slice(0,600));process.exit(1)})
+// يفحص الغلاف: node tools/home/flow.cjs [العنوان]. الانتقال التلقائي، والمسطرة، والسحب، ودخول كل موسوعة باللمس، والرجوع. مسار المتصفح في CHROME
+const { chromium } = require('playwright-core'), base = process.argv[2] || 'http://127.0.0.1:8102/'; let bad = 0; const ok = (n, c, x = '') => { console.log(c ? 'ok  ' : 'FAIL', n, JSON.stringify(x)); if (!c) bad++; };
+(async () => {
+  const b = await chromium.launch({ executablePath: process.env.CHROME, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  for (const [w, h, m] of [[390, 844, 1], [360, 640, 1], [844, 390, 1], [1366, 700, 0]]) {
+    const c = await b.newContext({ viewport: { width: w, height: h }, isMobile: !!m, hasTouch: !!m }), p = await c.newPage(), at = `${w}x${h}`; p.on('pageerror', e => /ransition/.test(e.message) || ok('error', false, e.message));
+    const home = async () => { await p.goto(base); await p.waitForSelector('body.ready'); }, name = () => p.evaluate(() => document.querySelector('.tag.on').textContent + ' ' + document.querySelector('#size').textContent), run = s => p.evaluate(s => { for (let i = 0; i < s * 20; i++) app.step(.05); }, s);
+    await home(); await p.evaluate(() => app.stop()); const tour = []; for (let i = 0; i < 140; i++) { await run(.25); const n = (await name()).split(' ')[0]; if (tour.at(-1) !== n) tour.push(n); } ok(at + ' moves by itself', tour.slice(0, 7).join() === 'الفلك,الحيوانات,الأحياء,الكيمياء,الأحياء,الحيوانات,الفلك', tour);
+    const g = await p.evaluate(() => { const r = q => document.querySelector(q).getBoundingClientRect(), l = r('#ruler'), t = r('#hush-all'), a = [...document.querySelectorAll('.tag')].map(x => x.getBoundingClientRect()), s = r('#stick'); return { sign: r('#sign').bottom <= innerHeight + 1, world: r('#world').bottom <= innerHeight + 1, tags: a.every((x, i) => !i || x.top >= a[i - 1].bottom - 1), mute: l.right < t.left || l.top >= t.bottom || l.bottom <= t.top, stick: [s.x + 4, s.top, s.height] }; }); ok(at + ' nothing overlaps', g.sign && g.world && g.tags && g.mute, g);
+    await p.mouse.click(g.stick[0], g.stick[1] + g.stick[2] * .97); await run(2); ok(at + ' ruler tap', /الكيمياء/.test(await name()), await name());
+    if (h > 600) { const y = m ? h * .4 : 500, x = m ? 200 : 1000; await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x, y + 90, { steps: 5 }); await p.mouse.up(); await run(2); ok(at + ' vertical drag', /الأحياء/.test(await name()), await name()); }
+    for (const [q, path] of [['.saturn', 'planets'], ['.camel', 'animals'], ['.heart', 'biology'], ['.salt', 'chemistry'], ['.hummingbird', 'animals'], ['.tag:nth-child(3)', 'biology']]) {
+      await home(); const r = await p.evaluate(q => { const r = document.querySelector(q).getBoundingClientRect(); return [Math.min(innerWidth - 4, r.x + r.width / 2), r.y + r.height / 2]; }, q); m ? await p.touchscreen.tap(...r) : await p.mouse.click(...r); await p.waitForURL(u => u.pathname.endsWith(`/${path}/`), { timeout: 15000, waitUntil: 'commit' }).catch(() => {}); ok(`${at} ${q} enters`, p.url().includes(`/${path}/`), p.url());
+    }
+    await p.goto(base + '#biology'); await p.waitForSelector('body.ready'); ok(at + ' back at its stop', /الأحياء/.test(await name())); await p.click('.qr'); ok(at + ' QR opens', await p.evaluate(() => !!document.querySelector('dialog[open]'))); await c.close();
+  }
+  await b.close(); console.log(bad ? bad + ' failed' : 'all passed'); process.exit(bad ? 1 : 0);
+})();

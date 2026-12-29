@@ -1,0 +1,16 @@
+const {chromium}=require('playwright-core'),fs=require('fs');
+const grab=async(p,name,o)=>{const u=await p.evaluate(o=>{const a=window.app,T=a.THREE,r=a.renderer,c=new T.PerspectiveCamera(o.fov||16,1,.01,500);const S=o.S||1300;
+ let scene,obj;if(o.kind==='pet'){scene=a.world.scene;for(const x of [a.world.sky,a.world.land,a.world.habitat?.group])if(x)x.visible=false;obj=a.pet.root;const f=[...(a.world.studio.children)];f.forEach(x=>{if(!x.isLight&&x!==obj&&!x.getObjectByProperty('isLight',true))x.visible=false})}
+ else if(o.kind==='lab'){scene=a.scene;a.stage.page.visible=false;obj=a.model.group}
+ else{scene=a.space.scene;a.space.sky.visible=false;for(const[k,b]of Object.entries(a.space.bodies)){b.root.visible=k===o.id;if(b.orbit)b.orbit.visible=false;if(b.beacon)b.beacon.visible=false}a.space.pool.visible=false;obj=a.space.bodies[o.id].root}
+ scene.updateMatrixWorld(true);let ctr,R;if(o.kind==='planet'){const b=a.space.bodies[o.id];ctr=b.world.clone();R=b.radius*(o.k||1.1)}else if(o.kind==='lab'){ctr=obj.getWorldPosition(new T.Vector3());R=a.model.radius*(o.k||1.15)}else{const b=new T.Box3().setFromObject(obj,true);ctr=b.getCenter(new T.Vector3());R=b.getSize(new T.Vector3()).length()/2*(o.k||1.1)}
+ const d=R/Math.sin(c.fov*Math.PI/360),y=o.yaw||0,q=o.pitch||0;c.position.set(Math.sin(y)*Math.cos(q),Math.sin(q),Math.cos(y)*Math.cos(q)).multiplyScalar(d).add(ctr);c.lookAt(ctr);c.updateMatrixWorld(true);
+ r.setPixelRatio(1);r.setSize(S,S,false);r.setClearColor(0,0);scene.background=null;r.setRenderTarget(null);r.clear();r.render(scene,c);return r.domElement.toDataURL('image/png')},o);fs.writeFileSync(`/tmp/cov/${name}.png`,Buffer.from(u.split(',')[1],'base64'));console.log(name)};
+const want=process.argv.slice(2);
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+const page=async(u,f)=>{const p=await b.newPage({viewport:{width:900,height:900}});p.on('pageerror',e=>console.log(u,e.message));try{await p.goto('http://127.0.0.1:8102/'+u.replace(/(#|$)/,'?test$1'));await p.waitForFunction(()=>{const l=document.querySelector('#levels');return l&&!l.hidden},null,{timeout:90000});await p.waitForTimeout(1200);await p.evaluate(()=>app.renderer.setAnimationLoop(null));await f(p)}catch(e){console.log(u,e.message.slice(0,300))}await p.close()};
+const Y={camel:.75,elephant:-.7,giraffe:.7,lion:-.6,horse:-.9,wolf:.8,fennec:-.5,hummingbird:.7,chameleon:.9,seahorse:.6};
+for(const k in Y)if(!want.length||want.includes(k))await page('animals/#'+k,async p=>{for(const [i,y] of [[1,Y[k]],[2,Y[k]+Math.PI]].slice(0,k==='x'?1:2))await grab(p,`${k}_${i}`,{kind:'pet',yaw:y,pitch:.08})});
+for(const [d,k,y,q] of [['biology','heart',.3,.1],['biology','cell',.4,.35],['chemistry','water',.2,.15],['chemistry','salt',.6,.4]])if(!want.length||want.includes(k))await page(d+'/#'+k,p=>grab(p,k,{kind:'lab',yaw:y,pitch:q}));
+if(!want.length||want.includes('planets'))await page('planets/',async p=>{for(const [id,k,q] of [['earth',1.12,.2],['saturn',2.6,.3],['jupiter',1.08,.05],['mars',1.08,.1],['moon',1.08,0],['neptune',1.08,0],['sun',2.6,0]])await grab(p,id,{kind:'planet',id,k,yaw:.8,pitch:q})});
+await b.close()})()
