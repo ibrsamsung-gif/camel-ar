@@ -48,3 +48,4 @@ table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:ta
 th,td{text-align:start;padding:9px 5px;border-bottom:1px solid var(--line)}th{font-weight:600;color:var(--soft);font-size:13px}
 td button{min-height:44px;padding:6px 13px;font-size:15px}
 .note{background:#fbe6c4;border-radius:14px;padding:13px 16px;font-size:15.500px}
+.row label.choice{flex:1 1 150px}
