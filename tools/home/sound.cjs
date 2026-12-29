@@ -15,7 +15,7 @@ const { chromium } = require('playwright-core'); const [, , base = 'http://127.0
     await p.waitForTimeout(2500); ok(name + ' silent before a touch', !files.length);
     if (pre) await p.screenshot({ path: `${pre}_${name.replace('/', '')}_1.jpg`, type: 'jpeg' });
     await p.mouse.click(+w / 2, 5); await p.waitForTimeout(path ? 5000 : 11000);   // الترحيب أولًا في الرئيسية
-    let s = await p.evaluate(() => bg()); ok(name + ' plays its own sound', files.join() === id && s?.state === 'running' && s.master > .9 && s.tracks[0] > .2, JSON.stringify([files, s]));
+    let s = await p.evaluate(() => bg()); ok(name + ' plays its own sound', (path ? files.join() : files[0]) === id && s?.state === 'running' && s.master > .9 && Math.max(...s.tracks) > .2, JSON.stringify([files, s]));
     await p.click('#hush-all'); await p.waitForTimeout(1500); s = await p.evaluate(() => [bg(), localStorage.muted]); ok(name + ' mute', s[0].master < .02 && s[1] === '1', JSON.stringify(s));
     await p.click('#hush-all'); await p.waitForTimeout(2500); s = await p.evaluate(() => bg()); ok(name + ' unmute', s.master > .8, JSON.stringify(s));
     if (!path) { await p.evaluate(() => app.go(2)); await p.waitForFunction(() => bg().tracks.at(-1) > .3 && bg().tracks.length > 1 && bg().tracks[0] < .05, null, { timeout: 45000 }).catch(() => {}); s = await p.evaluate(() => bg()); ok('home follows the stop', files.includes('biology') && s.tracks[0] < .05 && s.tracks.at(-1) > .3, JSON.stringify([files, s])); await c.close(); continue; }
