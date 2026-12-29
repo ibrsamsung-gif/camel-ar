@@ -1,10 +1,10 @@
 // العالم الثاني: الجمل في صحرائه، من ملفات موسوعة الحيوانات نفسها (world.js وanimal.js)
 import * as THREE from 'three';
-import { World } from '../world.js?v=30';
-import { loadAnimal } from '../animal.js?v=30';
+import { World } from '../world.js?v=31';
+import { loadAnimal } from '../animal.js?v=31';
 
 export async function makeDesert(renderer) {
-  const cfg = await (await fetch('animals/camel/animal.json?v=30')).json();
+  const cfg = await (await fetch('animals/camel/animal.json?v=31')).json();
   const pet = await loadAnimal('camel', cfg), w = new World(renderer), mid = new THREE.Vector3(0, 1.12, .25); w.setScene(cfg.scene); w.scene.add(pet.root); w.follow(pet.root, pet.ext, 0);
   pet.root.traverse(o => { if (o.isMesh) for (const k of ['map', 'normalMap', 'roughnessMap']) if (o.material[k]) renderer.initTexture(o.material[k]); });
   return {

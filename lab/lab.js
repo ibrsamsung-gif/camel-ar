@@ -13,7 +13,7 @@
 import * as THREE from 'three';
 import { Stage, V, damp as D, clamp, wrap } from './stage.js?v=12';
 import { Sound } from './sound.js?v=12';
-import { Photo, compose, renderOver } from '../photo.js?v=17';
+import { Photo, compose, renderOver, backCamera } from '../photo.js?v=31';
 import { QR } from '../share/qr.js';
 import * as slam from '../slam.js?v=30';
 
@@ -31,7 +31,7 @@ const PAGE = `<video id="cam" playsinline muted hidden></video><canvas id="feed"
 <div id="cap" hidden><span id="wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span><p id="say" aria-live="polite"></p><button id="again"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7 7 0 1 0 2.2-5.1M5 4v4h4"/></svg><span>إعادة</span></button></div>
 <label id="slide" hidden><span></span><input type="range"><output></output></label>
 <div id="answers" hidden></div>
-<nav id="dock" hidden><button id="go">عرض بالواقع المعزز</button><span id="views" style="display:contents"></span><button id="quiz">اختبرني</button>
+<nav id="dock" hidden><button id="go">عرض بالواقع المعزز</button><button id="replay" hidden>أعد الصوت</button><span id="views" style="display:contents"></span><button id="quiz">اختبرني</button>
 <button id="fix">ثبّته هنا</button><button id="snap" aria-pressed="false">على السطح</button><button id="lift">انقله</button><button id="names" aria-pressed="true">الأسماء</button></nav></section></div>`;
 
 export async function lab(cfg) {
@@ -60,7 +60,7 @@ export async function lab(cfg) {
   const ASK = ['quiz', 'quiz2', 'quiz3'], T = () => cfg.text[id][level];
   function caption(t) {
     if (!t && quiz && !quiz.done) t = T()[ASK[quiz.i]].at(-1);   // السؤال يبقى مكتوبًا حتى يُجاب عنه
-    if ($('say').textContent !== (t || '')) $('say').textContent = t || ''; $('say').hidden = !t; $('cap').hidden = !t && !lastTold; $('cap').classList.toggle('done', !t); document.body.style.setProperty('--cap', `${$('cap').offsetHeight}px`);
+    if ($('say').textContent !== (t || '')) $('say').textContent = t || ''; $('say').hidden = !t; $('cap').hidden = !t && !lastTold; $('cap').classList.toggle('done', !t); $('replay').disabled = !lastTold; document.body.style.setProperty('--cap', `${$('cap').offsetHeight}px`);
     $('again').lastElementChild.textContent = t ? 'إعادة' : 'أعد الشرح';
   }
   const voice = v => { document.body.dataset.voice = v; $('unlock').hidden = v !== 'blocked'; };
@@ -229,7 +229,7 @@ export async function lab(cfg) {
 
   /* ---------- الأوضاع ---------- */
   function dockFor() {
-    const page = mode === 'studio', own = !quiz && !carry, show = { go: page && own, quiz: own && page, fix: !!carry, snap: !!carry && !!xrHit, lift: own && !page, names: own && !page };
+    const page = mode === 'studio', own = !quiz && !carry, show = { go: page && own, replay: !page && !carry, quiz: own && page, fix: !!carry, snap: !!carry && !!xrHit, lift: own && !page, names: own && !page };
     for (const k in show) $(k).hidden = !show[k]; for (const b of $('views').children) { b.hidden = !own; b.setAttribute('aria-pressed', b.dataset.view === view); }
     $('dock').hidden = mode === 'home' || !placed || !!quiz; $('shot').hidden = !placed || !!carry || mode === 'home' || !!quiz;
     const s = own && placed && mode !== 'home' && model?.slider && model.slider.views.includes(view); $('slide').hidden = !s; $('hud').classList.toggle('slid', !!s); document.body.classList.toggle('quiz', !!quiz);
@@ -273,7 +273,7 @@ export async function lab(cfg) {
   }
   async function startCamera() {                            // للأجهزة التي لا تتبّع المشي: يلتفت النموذج مع الهاتف فقط
     const motion = typeof DeviceOrientationEvent !== 'undefined' && DeviceOrientationEvent.requestPermission ? DeviceOrientationEvent.requestPermission().catch(() => 'denied') : null;
-    try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 } }, audio: false }); } catch (e) { return note(e.name === 'NotAllowedError' ? 'لم يُسمح باستخدام الكاميرا. اسمح بها من إعدادات المتصفح، أو افتح الرابط في Chrome أو Safari.' : 'لم نجد كاميرا على هذا الجهاز. يمكنك متابعة استكشاف النموذج هنا.'); }
+    try { stream = await backCamera(); } catch (e) { return note(e.name === 'NotAllowedError' ? 'لم يُسمح باستخدام الكاميرا. اسمح بها من إعدادات المتصفح، أو افتح الرابط في Chrome أو Safari.' : 'لم نجد كاميرا على هذا الجهاز. يمكنك متابعة استكشاف النموذج هنا.'); }
     await motion; const v = $('cam'); v.srcObject = stream; v.hidden = false; v.play().catch(() => {}); look.q = look.base = null; enterAR('camera'); if (isIOS) sound.renew(); floor = 0; resize(); v.onloadedmetadata = resize; note('هذا الجهاز لا يتتبّع المشي، فيظهر النموذج فوق صورة الكاميرا.');
   }
   addEventListener('deviceorientation', e => {
@@ -292,7 +292,7 @@ export async function lab(cfg) {
   const muteTo = m => { sound.mute(m); $('mute').setAttribute('aria-pressed', m); $('mute').lastElementChild.textContent = m ? 'مكتوم' : 'الصوت'; };
   $('mute').onclick = () => dispatchEvent(new CustomEvent('sound-mute', { detail: { on: !sound.muted } }));
   addEventListener('sound-mute', e => muteTo(!!e.detail?.on)); muteTo(sound.muted);
-  $('again').onclick = $('unlock').onclick = () => { sound.start(); if (lastTold) tell(lastTold); };
+  $('again').onclick = $('replay').onclick = $('unlock').onclick = () => { sound.start(); if (lastTold) tell(lastTold); };
   $('quiz').onclick = () => { setFocus(null, false); guide(''); quiz = { i: 0 }; chip(); ask(); };
   document.addEventListener('visibilitychange', () => { if (document.hidden) sound.el.pause(); else sound.nudge(); });
 
@@ -320,7 +320,16 @@ export async function lab(cfg) {
     if (mode === 'xr') { const v = frame?.getViewerPose(renderer.xr.getReferenceSpace())?.views[0], cam = v?.camera && renderer.xr.getCameraTexture(v.camera); if (!cam) return null; return renderOver(THREE, renderer, scene, renderer.xr.getCamera().cameras[0], cam, 1080, Math.round(1080 * v.camera.height / v.camera.width)); }
     renderer.render(scene, camera); return compose([...(mode === 'slam' ? [$('feed')] : mode === 'camera' ? [$('cam')] : []), renderer.domElement]);
   }
-  const photo = new Photo({ root: $('ui'), name: cfg.base, grab: () => new Promise((ok, no) => { shot = { ok, no }; }), onCount: () => { photo.title = `أنا و${cfg.models[id].name}`; } });
+  // المتصفح يحجب صورة الكاميرا داخل الواقع المعزز: نغلقه ونفتح كاميرا الصفحة والنموذج أمام المستخدم
+  async function plainPhoto() {
+    if (mode !== 'xr' || !session) return false;
+    await new Promise(ok => { session.addEventListener('end', () => setTimeout(ok, 300), { once: true }); session.end(); });
+    await startCamera(); if (mode !== 'camera') return false; note('');
+    for (let i = 0; i < 30 && !$('cam').videoWidth; i++) await new Promise(r => setTimeout(r, 100));
+    for (let i = 0; i < 40 && !placed; i++) await new Promise(r => setTimeout(r, 100));
+    if (carry) drop(); quiet(); guide(''); return placed;
+  }
+  const photo = new Photo({ root: $('ui'), plain: plainPhoto, name: cfg.base, grab: () => new Promise((ok, no) => { shot = { ok, no }; }), onCount: () => { photo.title = `أنا و${cfg.models[id].name}`; } });
   photo.button.id = 'shot'; photo.button.hidden = true; $('hud').append(photo.button);
   for (const b of document.querySelectorAll('#hud button, #slide')) b.addEventListener('beforexrselect', e => e.preventDefault());
 

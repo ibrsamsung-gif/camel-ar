@@ -1,6 +1,6 @@
 // حصان البحر: رفرفة الزعانف، وحركة العينين، والتفاف الذيل، والصغار الخارجون من الجيب. والباقي مشترك في animal.js
 import * as THREE from 'three';
-import { Animal, V } from './animal.js?v=30';
+import { Animal, V } from './animal.js?v=31';
 
 const { damp, smoothstep } = THREE.MathUtils;
 

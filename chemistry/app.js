@@ -1,4 +1,4 @@
-import { lab } from '../lab/lab.js?v=12';
+import { lab } from '../lab/lab.js?v=13';
 import { TEXT, LEN } from './text.js?v=12';
 
 lab({

@@ -4,7 +4,7 @@ import { BODIES, IDS, PLANETS, FACTS } from './data.js?v=11';
 import { Trio, STAGES } from './trio.js?v=11';
 import { Sound } from './sound.js?v=11';
 import { TEXT, LEN } from './text.js?v=11';
-import { Photo, compose, renderOver } from '../photo.js?v=5';
+import { Photo, compose, renderOver, backCamera } from '../photo.js?v=31';
 import { QR } from '../share/qr.js';
 import * as slam from '../slam.js?v=30';
 
@@ -42,7 +42,7 @@ addEventListener('resize', resize); resize();
 let lastTold = null;
 const NAMES = { intro: 'المقدمة', sizes: 'الأحجام', distances: 'المسافات', distances2: 'المسافات', t_day: 'الليل والنهار', t_phases: 'أطوار القمر', t_solar: 'الكسوف', t_lunar: 'الخسوف', t_tilt: 'ميل المدار', t_1: 'التحدي', t_2: 'التحدي', t_3: 'التحدي', t_win: 'النتيجة', win: 'النتيجة' };
 function caption(t) {
-  $('say').textContent !== t && ($('say').textContent = t || ''); $('say').hidden = !t; $('cap').hidden = !t && !lastTold; $('cap').classList.toggle('done', !t);
+  $('say').textContent !== t && ($('say').textContent = t || ''); $('say').hidden = !t; $('cap').hidden = !t && !lastTold; $('cap').classList.toggle('done', !t); $('replay').disabled = !lastTold;
   $('again').lastElementChild.textContent = t ? 'إعادة' : `أعد سماع: ${NAMES[lastTold] || BODIES[lastTold]?.name || 'السؤال'}`;
 }
 function voice(v) { document.body.dataset.voice = v; $('unlock').hidden = v !== 'blocked'; }
@@ -252,7 +252,7 @@ $('snap').onclick = e => { if (!carry) return; carry.snap = !carry.snap; e.curre
 /* ---------- الأوضاع ---------- */
 function dockFor() {
   mark(); document.body.dataset.view = view;
-  const f = !!space.focus && !quiz, page = mode === 'studio', own = !f && !quiz && !carry, trio = own && view === 'trio', main = own && !trio, show = { go: page, orbits: main, sizes: main, distances: main, trio: main, 's-day': trio, 's-phases': trio, 's-solar': trio, 's-lunar': trio, dare: trio, quiz: own && view === 'orbits', more: own && !page, fix: !!carry, fit: !!carry, upright: !!carry, snap: !!carry && !!xrHit, prev: f, 'home-planet': f, next: f };
+  const f = !!space.focus && !quiz, page = mode === 'studio', own = !f && !quiz && !carry, trio = own && view === 'trio', main = own && !trio, show = { go: page, replay: !page && !carry, orbits: main, sizes: main, distances: main, trio: main, 's-day': trio, 's-phases': trio, 's-solar': trio, 's-lunar': trio, dare: trio, quiz: own && view === 'orbits', more: own && !page, fix: !!carry, fit: !!carry, upright: !!carry, snap: !!carry && !!xrHit, prev: f, 'home-planet': f, next: f };
   for (const k in show) $(k).hidden = !show[k]; $('lab').hidden = !trio || !placed || mode === 'home'; $('all').hidden = view !== 'trio'; for (const b of document.querySelectorAll('[data-stage]')) b.setAttribute('aria-pressed', !lab.task && b.dataset.stage === lab.stage); $('dare').setAttribute('aria-pressed', !!lab.task); const open = tools && show.more && placed;
   $('tools').hidden = !open; document.body.dataset.tools = open ? 'on' : 'off'; $('more').setAttribute('aria-pressed', open); $('lift').hidden = !free(view); $('back').hidden = free(view); for (const k of ['fit', 'space']) $(k).textContent = `المقاس: ${SCALES[fit].name}`; $('dock').hidden = mode === 'home' || !placed || (!!quiz && page); $('dock').classList.toggle('focus', f); const s = $('shot'); if (s) s.hidden = !placed || !!carry || mode === 'home';
 }
@@ -337,7 +337,7 @@ async function startSlam() {
 // للأجهزة التي لا تتبّع المشي: تلتفت الكواكب مع الهاتف فقط
 async function startCamera() {
   const motion = typeof DeviceOrientationEvent !== 'undefined' && DeviceOrientationEvent.requestPermission ? DeviceOrientationEvent.requestPermission().catch(() => 'denied') : null;
-  try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 } }, audio: false }); }
+  try { stream = await backCamera(); }
   catch (e) { return note(e.name === 'NotAllowedError' ? 'لم يُسمح باستخدام الكاميرا. اسمح بها من إعدادات المتصفح، أو افتح الرابط في Chrome أو Safari.' : 'لم نجد كاميرا على هذا الجهاز. يمكنك متابعة استكشاف الكواكب هنا.'); }
   await motion; note('هاتفك لا يدعم تثبيت الأجسام في المكان. ستلتفت الكواكب معك، لكنها لا تبقى في مكانها إذا مشيت.'); const v = $('cam'); v.srcObject = stream; v.hidden = false; v.play().catch(() => {});
   look.q = look.base = null; look.yaw = 0; look.pitch = -.06; enterAR('camera'); if (isIOS) sound.renew(); space.floor = 0; resize(); v.onloadedmetadata = resize;
@@ -372,7 +372,7 @@ $('close').onclick = () => { if (quiz) { endQuiz(); if (space.focus) release(fal
 const muteTo = m => { sound.mute(m); $('mute').setAttribute('aria-pressed', m); $('mute').lastElementChild.textContent = m ? 'مكتوم' : 'الصوت'; };
 $('mute').onclick = () => dispatchEvent(new CustomEvent('sound-mute', { detail: { on: !sound.muted } }));
 addEventListener('sound-mute', e => muteTo(!!e.detail?.on)); muteTo(sound.muted);
-$('again').onclick = $('unlock').onclick = () => { sound.start(); if (lastTold) tell(told()); };
+$('again').onclick = $('replay').onclick = $('unlock').onclick = () => { sound.start(); if (lastTold) tell(told()); };
 document.addEventListener('visibilitychange', () => { if (document.hidden) sound.el.pause(); else sound.nudge(); });
 for (const b of document.querySelectorAll('[data-view]')) b.onclick = () => { setView(b.id); dockFor(); };
 for (const b of document.querySelectorAll('[data-stage]')) b.onclick = () => { lab.open(b.dataset.stage); chip(); };
@@ -434,7 +434,16 @@ function picture(frame) {
     renderer.render(scene, camera); return compose([...(mode === 'slam' ? [$('feed')] : mode === 'camera' ? [$('cam')] : []), renderer.domElement]);
   } finally { for (const o of hide) o.visible = true; veil.value = was; }
 }
-const photo = new Photo({ root: $('ui'), name: 'planets', grab: () => new Promise((ok, no) => { shot = { ok, no }; }), onCount: () => { photo.title = space.focus ? `أنا و${BODIES[space.focus].name}` : view === 'trio' ? 'أنا والأرض والقمر' : 'أنا والمجموعة الشمسية'; } });
+// المتصفح يحجب صورة الكاميرا داخل الواقع المعزز: نغلقه ونفتح كاميرا الصفحة والمشهد أمام المستخدم
+async function plainPhoto() {
+  if (mode !== 'xr' || !session) return false;
+  await new Promise(ok => { session.addEventListener('end', () => setTimeout(ok, 300), { once: true }); session.end(); });
+  await startCamera(); if (mode !== 'camera') return false; note('');
+  for (let i = 0; i < 30 && !$('cam').videoWidth; i++) await new Promise(r => setTimeout(r, 100));
+  for (let i = 0; i < 40 && !placed; i++) await new Promise(r => setTimeout(r, 100));
+  if (carry) drop(); quiet(); guide(''); return placed;
+}
+const photo = new Photo({ root: $('ui'), plain: plainPhoto, name: 'planets', grab: () => new Promise((ok, no) => { shot = { ok, no }; }), onCount: () => { photo.title = space.focus ? `أنا و${BODIES[space.focus].name}` : view === 'trio' ? 'أنا والأرض والقمر' : 'أنا والمجموعة الشمسية'; } });
 photo.button.id = 'shot'; photo.button.hidden = true; $('hud').append(photo.button); photo.button.addEventListener('beforexrselect', e => e.preventDefault());
 
 /* ---------- الأرض والقمر والشمس ---------- */

@@ -3,6 +3,8 @@
 // const photo = new Photo({ root, grab, name, title, onCount });
 //   root   العنصر الذي تُعرض فوقه الأزرار (نفس عنصر dom-overlay في WebXR)
 //   grab   دالة تعيد Promise فيه canvas للصورة، أو null إن منع الجهاز صورة الكاميرا
+//   plain  اختياري: حين يحجب المتصفح صورة الكاميرا داخل الواقع المعزز (بعض أجهزة أندرويد)، ينتقل إلى كاميرا الصفحة
+//          والمجسم في مكانه نفسه، ويعيد true إن نجح. عندها نلتقط الصورة مباشرة بلا لقطة شاشة
 //   name   اسم الملف، title العنوان المكتوب على الصورة، onCount(n) تُستدعى عند كل عدّة
 // photo.button زر الالتقاط، ويضعه التطبيق حيث يشاء. photo.close() يغلق المعاينة.
 const CSS = `
@@ -18,6 +20,11 @@ const CSS = `
 .ph-row .ph-main{background:#b8322a;color:#fff}
 .ph-hide>*:not(.ph-n):not(.ph-msg){visibility:hidden!important}`;
 const wait = ms => new Promise(r => setTimeout(r, ms));
+// الكاميرا الخلفية. بعد إغلاق الواقع المعزز يحتاج أندرويد لحظة قبل أن يحررها، فنعيد المحاولة
+export async function backCamera() {
+  for (let i = 0; ; i++) try { return await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false }); }
+    catch (e) { if (i > 5 || !/NotReadable|Abort|TrackStart/.test(e.name)) throw e; await wait(500); }
+}
 const make = (tag, cls, props = {}) => Object.assign(document.createElement(tag), { className: cls }, props);
 
 // يجمع طبقات (فيديو أو canvas) في صورة واحدة بمقاس الشاشة، مع قصّ الزائد من الأطراف
@@ -42,7 +49,10 @@ export function renderOver(THREE, renderer, scene, view, background, w, h) {
   const old = renderer.getRenderTarget(), xr = renderer.xr.enabled, auto = renderer.autoClear, px = new Uint8Array(w * h * 4);
   try {
     renderer.xr.enabled = false; renderer.setRenderTarget(rt); renderer.autoClear = false; renderer.clear();
-    renderer.render(quad, cam); renderer.clearDepth(); renderer.render(scene, cam);
+    renderer.render(quad, cam);
+    // بعض الأجهزة تعطي صورة سوداء بدل الكاميرا: نتركها للطريق الآخر
+    const peek = new Uint8Array(64 * 64 * 4); renderer.readRenderTargetPixels(rt, (w >> 1) - 32, (h >> 1) - 32, 64, 64, peek); if (!peek.some((v, i) => i % 4 < 3 && v > 5)) return null;
+    renderer.clearDepth(); renderer.render(scene, cam);
     renderer.readRenderTargetPixels(rt, 0, 0, w, h, px);
   } finally { renderer.setRenderTarget(old); renderer.xr.enabled = xr; renderer.autoClear = auto; rt.dispose(); quad.geometry.dispose(); quad.material.dispose(); }
   const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'), img = x.createImageData(w, h);
@@ -51,9 +61,10 @@ export function renderOver(THREE, renderer, scene, view, background, w, h) {
   x.putImageData(img, 0, 0); return c;
 }
 
+let blocked = false;
 export class Photo {
-  constructor({ root, grab, name = 'photo', title = '', onCount = () => {} }) {
-    Object.assign(this, { root, grab, name, title, onCount, busy: false });
+  constructor({ root, grab, plain = null, name = 'photo', title = '', onCount = () => {} }) {
+    Object.assign(this, { root, grab, plain, name, title, onCount, busy: false });
     if (!document.getElementById('ph-css')) document.head.append(Object.assign(make('style', ''), { id: 'ph-css', textContent: CSS }));
     this.button = make('button', 'ph-btn', { type: 'button', innerHTML: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.6"/></svg>', onclick: () => this.shoot() });
     this.button.setAttribute('aria-label', 'التقط صورة');
@@ -61,14 +72,27 @@ export class Photo {
   async shoot() {
     if (this.busy) return; this.busy = true; this.close();
     try {
-      const n = make('div', 'ph-n'); this.root.append(n);
-      for (let i = 3; i > 0; i--) { n.textContent = i; this.onCount(i); await wait(800); }
-      n.remove();
-      const pic = await this.grab();
+      // عرفنا من صورة سابقة أن المتصفح يحجب الكاميرا، فننتقل قبل العد
+      if (blocked && this.plain) await this.move();
+      await this.count(); let pic = await this.take();
+      if (!pic && this.plain && !blocked) { blocked = true; if (await this.move()) { await this.count(); pic = await this.take(); } }
       if (!pic) return await this.byHand();
       const flash = make('div', 'ph-flash'); this.root.append(flash); setTimeout(() => flash.remove(), 600);
       this.stamp(pic); this.show(await new Promise((ok, no) => pic.toBlob(b => b ? ok(b) : no(new Error('blob')), 'image/jpeg', .92)));
     } catch (e) { console.error(e); await this.byHand(); } finally { this.root.querySelector('.ph-n')?.remove(); this.busy = false; }
+  }
+  async count() {
+    const n = make('div', 'ph-n'); this.root.append(n);
+    for (let i = 3; i > 0; i--) { n.textContent = i; this.onCount(i); await wait(800); }
+    n.remove();
+  }
+  // صورة الكاميرا قد تغيب عن إطار وتحضر في الذي يليه، فنحاول نحو ثانية قبل أن نحكم
+  async take() {
+    for (const end = performance.now() + 1200; ;) { let c = null; try { c = await Promise.race([this.grab(), wait(4000)]); } catch (e) { console.warn('photo', e); } if (c || performance.now() > end) return c; }
+  }
+  async move() {
+    const m = make('div', 'ph-msg', { textContent: 'نفتح كاميرا الصور…' }); this.root.append(m);
+    try { return await this.plain(); } catch (e) { console.warn('photo', e); return false; } finally { m.remove(); }
   }
   // لا يتيح الجهاز صورة الكاميرا للصفحة: نخفي الأزرار ليلتقط المستخدم صورة للشاشة
   async byHand() {

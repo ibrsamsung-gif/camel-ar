@@ -1,7 +1,7 @@
 // الراوي في share/voice.js
-import { Voice } from './share/voice.js?v=30';
+import { Voice } from './share/voice.js?v=31';
 // صوت الحيوان وخطواته: Web Audio، ليأتي من مكانه في الغرفة.
-const path = (id, f) => `animals/${id}/audio/${f}.mp3?v=30`;
+const path = (id, f) => `animals/${id}/audio/${f}.mp3?v=31`;
 
 export class Sound extends Voice {
   constructor() {

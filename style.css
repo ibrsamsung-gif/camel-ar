@@ -70,3 +70,6 @@ body:not([data-mode=home]):not([data-mode=studio]) #qr{display:none}
 #plain{position:absolute;inset:calc(70px + var(--t)) 84px auto;margin:auto;width:fit-content;font-size:12.5px;line-height:1.5;text-align:center;background:#2b1420d9;color:var(--gold);border:1px solid #ffc26688;padding:5px 12px;border-radius:12px}
 body.lost #view{opacity:.35;transition:opacity .25s}body.lost #guide{background:var(--gold)}
 #hear{display:flex;align-items:center;gap:7px;margin:0;padding:6px 14px;border-radius:12px;background:var(--cream);color:var(--night);font-weight:600;font-size:14px;line-height:1.5;box-shadow:0 6px 20px #0005}
+/* داخل الواقع المعزز: الشرح صوت فقط، وزر إعادته بين خيارات الأسفل. */
+body:is([data-mode=xr],[data-mode=slam],[data-mode=camera]) #cap{display:none!important}
+#replay:disabled{opacity:.45}

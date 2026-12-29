@@ -45,3 +45,6 @@ body[data-view=trio][data-tools=on] #lab{bottom:calc(136px + var(--b))}body[data
 @media(prefers-reduced-motion:reduce){.globe{animation:none}}
 body[data-mode=camera] #note{inset:calc(160px + var(--t)) 20px auto}
 #qrbox{position:absolute;left:14px;top:calc(84px + var(--t));z-index:1}body[data-mode=home] #qrbox{top:calc(20px + var(--t))}
+/* في الواقع المعزز سبعة أزرار: كل زر بعرض كلمته كي لا يخرج آخرها عن الشاشة */
+body:is([data-mode=xr],[data-mode=slam],[data-mode=camera]) #dock:not(.focus){display:flex;gap:4px;inset-inline:10px}
+body:is([data-mode=xr],[data-mode=slam],[data-mode=camera]) #dock:not(.focus) button{flex:1 1 auto;width:min-content;min-width:min-content;padding:8px 1px;font-size:12px}
