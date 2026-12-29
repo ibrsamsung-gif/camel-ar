@@ -9,7 +9,7 @@ const drag=async(x0,y0,x1,y1)=>p.evaluate(([x0,y0,x1,y1])=>{const t=document.que
 await drag(180,380,180,260);await run(4);console.log('up',await at());await drag(180,380,180,260);await run(4);console.log('up',await at());await drag(180,260,180,380);await run(4);console.log('down',await at());
 const y0=await p.evaluate(()=>app.yaw[1]);await drag(120,300,240,305);await run(1);console.log('yaw',y0,await p.evaluate(()=>app.yaw[1]));
 await p.locator('#cards button').nth(3).tap({timeout:20000});await run(5);console.log('card',await at());
-const over=await p.evaluate(()=>{const r=e=>document.querySelector(e).getBoundingClientRect();return [r('#ruler').bottom,r('#panel').top,r('#credit').bottom,innerHeight,r('#head').bottom,r('#ruler').top]});console.log('geom',over.map(Math.round).join(' '));
+const over=await p.evaluate(()=>{const r=e=>document.querySelector(e).getBoundingClientRect();return [r('#ruler').bottom,r('#panel').top,r('#sign').bottom,innerHeight,r('#head').bottom,r('#ruler').top]});console.log('geom',over.map(Math.round).join(' '));
 await p.locator('.qr').tap({timeout:20000});await p.waitForTimeout(800);await p.evaluate(()=>app.step(.02));await p.screenshot({path:'/tmp/f_qr.jpg',type:'jpeg',timeout:60000});await p.evaluate(()=>document.querySelector('dialog').close());
 await p.locator('#cards button').nth(0).tap({timeout:20000});await run(5);await p.locator('#enter').tap({timeout:20000});await p.waitForURL('**/planets/',{timeout:15000,waitUntil:'commit'});console.log('entered',p.url());
 await b.close();
