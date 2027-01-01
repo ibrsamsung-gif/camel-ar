@@ -1,7 +1,7 @@
 // العرض التقديمي. كل شريحة <section> في index.html:
 //   data-world="0..3" وdata-at="س,ص,نصف القطر": مشهد حي خلفها (الفلك، الحيوانات، الأحياء، الكيمياء). data-paper خلفية فاتحة. data-steps عدد الضغطات فيها.
 import { Worlds } from './worlds.js?v=2';
-import { NOTES } from './notes.js?v=7';
+import { NOTES } from './notes.js?v=8';
 import { SIGN } from '../share/sign.js?v=1';
 import { qrSVG } from '../share/qr.js?v=19';
 
@@ -23,33 +23,26 @@ function move(x, y) { px = clamp(x, -500, 1200); py = clamp(y, 175, 480); phone.
 phone.onpointerdown = e => { lens.classList.remove('glide'); phone.setPointerCapture(e.pointerId); grab = [e.clientX / k - px, e.clientY / k - py]; }; phone.onpointermove = e => { if (grab) move(e.clientX / k - grab[0], e.clientY / k - grab[1]); }; phone.onpointerup = phone.onpointercancel = () => { grab = null; };
 
 /* ---------- الخط والتصميم ---------- */
-const LOOK = ['للرقعة حركة وميل، لكن الشرح الطويل بها يُتعب القارئ.', 'واضح ومريح، لكن العنوان فقد شخصيته العربية.', 'خط للعين أولًا، وخط للقراءة بعده.'], lookB = $$('#type .tabs button');
+const LOOK = ['للرقعة حركة وميل، لكن الشرح الطويل بها يُتعب القارئ.', 'واضح ومريح، لكن العنوان فقد شخصيته العربية.', 'الرقعة Aref Ruqaa للعنوان، والإسكندرية Alexandria للشرح.'], lookB = $$('#type .tabs button');
 function type(i) { choose(lookB, i); $('#type').dataset.look = i; $('#type .say').textContent = LOOK[i]; } lookB.forEach((b, i) => { b.onclick = () => go(at, i); });
 
-/* رسوم الهاتف: خطوط بسيطة حتى لحظة الكشف */
+/* شاشات الموسوعة: خطوات التجربة، ثم شاشة لكل عالم على العصا */
 const onStick = e => (8 - e) / 18;                         // المسطرة من 10⁸ إلى 10⁻¹⁰ متر
-const BOX = '<path d="M100 130l52 28v62l-52 28-52-28v-62z"/><path d="M48 158l52 28 52-28M100 186v62"/>';
 const FRAMES = [
-  ['الدخول', 'رمز QR أو رابط، دون تثبيت تطبيق.', '<path d="M50 120h42v42H50zM108 120h42v42h-42zM50 178h42v42H50z"/><path class="g" d="M108 178h16v16h-16zM134 204h16v16h-16zM134 178h16M108 220h16"/>'],
-  ['الاختيار', 'قسم من أربعة: الحيوانات، والفلك، والأحياء، والكيمياء. ثم الدرس.', '<rect x="38" y="110" width="56" height="66" rx="8"/><rect class="g" x="106" y="110" width="56" height="66" rx="8"/><rect x="38" y="190" width="56" height="66" rx="8"/><rect x="106" y="190" width="56" height="66" rx="8"/>'],
-  ['الاستكشاف', 'تدوير المجسم وتكبيره على الصفحة.', BOX + '<path class="g" d="M38 276c34 24 90 24 124 0M162 276l-3 20M162 276l-20 2"/>'],
-  ['الواقع المعزز', 'وضع المجسم في المكان الحقيقي عبر الكاميرا.', '<path d="M20 300l50-44h60l50 44"/>' + BOX + '<path class="g" d="M32 124v-22h22M168 124v-22h-22M32 262v22h22M168 262v22h-22"/>'],
-  ['التفاعل', 'لمس نقاط المعلومات، وسماع الشرح بالعربية.', BOX + '<circle class="g f" cx="126" cy="206" r="9"/><circle class="g" cx="126" cy="206" r="19"/><path d="M76 292v16M88 284v32M100 276v48M112 284v32M124 292v16"/>'],
-  ['التقييم', 'أسئلة قصيرة يراجع بها المتعلم معلوماته.', '<path d="M46 118h108M70 138h84"/><rect x="38" y="164" width="124" height="34" rx="8"/><rect class="g" x="38" y="210" width="124" height="34" rx="8"/><rect x="38" y="256" width="124" height="34" rx="8"/><path class="g" d="M52 226l8 8 14-15"/>'],
+  ['الدخول', 'رمز QR أو رابط، دون تثبيت تطبيق.'],
+  ['الاختيار', 'قسم من أربعة: الحيوانات، والفلك، والأحياء، والكيمياء. ثم الدرس.'],
+  ['الاستكشاف', 'تدوير المجسم وتكبيره على الصفحة.'],
+  ['الواقع المعزز', 'وضع المجسم في المكان الحقيقي عبر الكاميرا. هذه الشاشة تصوّر رقمي.'],
+  ['التفاعل', 'لمس نقاط المعلومات، وسماع الشرح بالعربية.'],
+  ['التقييم', 'أسئلة قصيرة يراجع بها المتعلم معلوماته.'],
 ];
-FRAMES.forEach(([n, , art]) => { const li = document.createElement('li'); li.innerHTML = `<svg viewBox="0 0 200 380" aria-hidden="true"><rect x="5" y="5" width="190" height="370" rx="30"/><path d="M80 24h40"/>${art}</svg><b>${n}</b>`; $('.frames').append(li); });
+FRAMES.forEach(([n], i) => { const li = document.createElement('li'); li.innerHTML = `<img src="talk/img/step-${i + 1}.jpg" alt=""><b>${n}</b>`; $('.frames').append(li); });
 function story(n) { $$('.frames li').forEach((l, i) => { l.classList.toggle('in', i <= n); l.classList.toggle('now', i === n); }); $('#story .foot').textContent = FRAMES[n][1]; }
 
-const WORLD = [
-  ['الفلك', 12742e3, 'الأرض · 12,742 كم', ['#0b060b', '#24121f'], '<ellipse cx="100" cy="170" rx="76" ry="26"/><circle class="s" cx="100" cy="170" r="30"/><circle class="s" cx="168" cy="160" r="8"/>'],
-  ['الحيوانات', 2.15, 'حيوان · بالأمتار', ['#7a4553', '#e2a05c'], '<path d="M12 232q50-26 96-6t80-8"/><image href="talk/img/elephant.png" x="46" y="128" width="108" height="100"/>'],
-  ['الأحياء', 2e-5, 'خلية · 0.02 ملم', ['#4a1b28', '#1c0a12'], '<circle cx="100" cy="176" r="56"/><circle class="s" cx="108" cy="182" r="20"/><circle class="s" cx="72" cy="158" r="7"/><circle class="s" cx="88" cy="208" r="6"/>'],
-  ['الكيمياء', 2.8e-10, 'جزيء ماء · 0.28 نانومتر', ['#0f5c4c', '#06282c'], '<path d="M100 188L62 152M100 188l38-36"/><circle class="s" cx="100" cy="188" r="26"/><circle class="s" cx="60" cy="150" r="15"/><circle class="s" cx="140" cy="150" r="15"/>'],
-];
-WORLD.forEach(([n, m, size, [a, b], art], i) => {
+const WORLD = [['الفلك', 12742e3, 'الأرض · 12,742 كم', 'astro'], ['الحيوانات', 2.15, 'الجمل · 2.15 م', 'animals'], ['الأحياء', 2e-5, 'خلية · 0.02 ملم', 'biology'], ['الكيمياء', 2.8e-10, 'جزيء ماء · 0.28 نانومتر', 'chemistry']];
+WORLD.forEach(([n, m, size, f], i) => {
   const g = document.createElement('figure'), x = 1420 * onStick(Math.log10(m)), c = clamp(x, 123, 1297); g.style.right = c + 'px'; g.style.setProperty('--m', c - x + 'px'); g.style.animationDelay = i * .12 + 's';
-  g.innerHTML = `<svg viewBox="0 0 200 432" aria-hidden="true"><defs><linearGradient id="w${i}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect class="p" x="4" y="4" width="192" height="424" rx="28" fill="url(#w${i})"/><path class="t" d="M182 52h-96M182 72h-62"/>${art}<rect class="b" x="18" y="330" width="164" height="44" rx="12"/><rect x="18" y="384" width="164" height="26" rx="10"/></svg><figcaption><b>${n}</b><br>${size}</figcaption>`;
-  $('#design .row').append(g);
+  g.innerHTML = `<img src="talk/img/phone-${f}.jpg" alt="شاشة ${n} على الهاتف"><figcaption><b>${n}</b><br>${size}</figcaption>`; $('#design .row').append(g);
 });
 
 /* ---------- الكشف: الموقع نفسه، الجمل فقط ---------- */
