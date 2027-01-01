@@ -1,7 +1,8 @@
 // العرض التقديمي. كل شريحة <section> في index.html:
 //   data-world="0..3" وdata-at="س,ص,نصف القطر": مشهد حي خلفها (الفلك، الحيوانات، الأحياء، الكيمياء). data-paper خلفية فاتحة. data-steps عدد الضغطات فيها.
 import { Worlds } from './worlds.js?v=2';
-import { NOTES } from './notes.js?v=11';
+import { NOTES } from './notes.js?v=12';
+import { makeVoices } from '../voices.js?v=1';
 import { SIGN } from '../../share/sign.js?v=1';
 import { qrSVG } from '../../share/qr.js?v=19';
 
@@ -51,19 +52,21 @@ function demo() {
   code($('#demo .code'), '#camel'); const f = document.createElement('iframe'); f.title = 'الموسوعة كما تظهر على الهاتف'; f.allow = 'autoplay; fullscreen'; f.src = 'animals/#camel';
   f.onload = () => { try { f.contentWindow.addEventListener('keydown', e => { if (['PageDown', 'PageUp', 'ArrowRight', 'ArrowLeft'].includes(e.key)) key(e); }); } catch { /* صفحة أخرى */ } }; screen.replaceChildren(f);
 }
+const voices = makeVoices($('#voices .duo'));
 const upto = id => n => { $('#' + id).dataset.at = n; };
 
 code($('#end .code'), '');
 const enter = {
   add: cards('add'), type, story, intro: upto('intro'), problem: upto('problem'), goals: upto('goals'), scale: upto('scale'), who: upto('who'), plan: upto('plan'),
   lens(n, fresh) { if (fresh) { lens.classList.remove('glide'); move(-430, 260); void lens.offsetWidth; } if (n) { lens.classList.add('glide'); move(455, 215); } else if (!fresh) { lens.classList.add('glide'); move(-430, 260); } },
+  voices(n, fresh) { if (fresh) return; if (n) voices.play(n - 1); else voices.stop(); },
   demo(n, fresh) { if (fresh) demo(); },
 };
 
 /* ---------- التنقل ---------- */
 function go(i, n = 0) {
   i = clamp(i, 0, slides.length - 1); const s = slides[i], fresh = i !== at, old = slides[at]; n = clamp(n, 0, steps(s) - 1); at = i; step = n;
-  if (fresh) { old?.classList.remove('on'); s.classList.add('on'); if (old?.id === 'demo') screen.replaceChildren(); if (document.activeElement !== body) document.activeElement?.blur?.(); }
+  if (fresh) { old?.classList.remove('on'); s.classList.add('on'); if (old?.id === 'demo') screen.replaceChildren(); voices.stop(); if (document.activeElement !== body) document.activeElement?.blur?.(); }
   const live = s.dataset.world != null; body.dataset.ground = live ? 'world' : 'paper' in s.dataset ? 'paper' : 'night';
   if (worlds) {
     const w = live ? +s.dataset.world : 0, was = worlds.mode; clearTimeout(worlds.rest);

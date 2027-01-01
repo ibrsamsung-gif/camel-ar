@@ -16,12 +16,12 @@ export const APPS = [
   ['الأدوات', ['tools'], 'term', '<path d="M14 22l10 9-10 9"/><path class="g m blink" d="M29 41h15"/>'],
   ['التقييم', ['measure'], 'gold', '<circle class="ink2" cx="23" cy="26" r="3.500"/><circle class="ink2" cx="41" cy="26" r="3.500"/><path class="m smile" d="M18 38q14 14 28 0"/>'],
   ['الخطة', ['plan'], 'wine', '<path class="fill" d="M10 52V42h11v-9h11v-9h11v28z"/><g class="m flag"><path d="M48 52V11"/><path class="red" d="M48 11l-13 5 13 6z"/></g>'],
-  ['في الآخر', ['lens', 'demo'], 'sand', '<g class="key"><path class="m shackle" d="M23 30v-8a9 9 0 0 1 18 0v8"/><rect class="gold" x="17" y="29" width="30" height="23" rx="5"/><circle class="ink2" cx="32" cy="40" r="3.500"/></g><image class="prize" href="talk/img/r-camel.webp" x="7" y="6" width="50" height="52"/>', 'الكشف'],
+  ['في الآخر', ['lens', 'voices', 'demo'], 'sand', '<g class="key"><path class="m shackle" d="M23 30v-8a9 9 0 0 1 18 0v8"/><rect class="gold" x="17" y="29" width="30" height="23" rx="5"/><circle class="ink2" cx="32" cy="40" r="3.500"/></g><image class="prize" href="talk/img/r-camel.webp" x="7" y="6" width="50" height="52"/>', 'الكشف'],
   ['الختام', ['end'], 'red', '<path class="fill" d="M10 14h44v29H34L22 54V43H10z"/><path class="m hush ink" d="M22 29h.1M32 29h.1M42 29h.1"/>'],
 ];
 const tile = a => `<span class="tile-i ${a[2]}"><svg viewBox="0 0 64 64" aria-hidden="true">${a[3]}</svg></span>`;
 
-export function makeDesk({ slides, titles, go, next, prev }) {
+export function makeDesk({ slides, titles, go, next, prev, sound }) {
   const dock = $('#dock'), menu = $('#menu'), appOf = id => APPS.findIndex(a => a[1].includes(id)), first = a => slides.findIndex(s => s.id === a[1][0]);
   let reached = 0, warned = -1e9, max = false, now = -1;
   const locked = i => i === 12 && !reached;
@@ -31,7 +31,7 @@ export function makeDesk({ slides, titles, go, next, prev }) {
   const icons = APPS.map((a, i) => {
     const b = document.createElement('button'); b.className = 'app' + (i === 12 ? ' secret' : ''); b.innerHTML = `${tile(a)}<span class="tip"></span><span class="run"><i></i></span>`;
     b.onclick = () => {
-      if (locked(i) && performance.now() - warned > 6000) { warned = performance.now(); act(b, 'no'); $('.tip', b).textContent = 'لم يحن وقته بعد'; setTimeout(label, 5900); return; }   // الضغطة الثانية تفتحه
+      if (locked(i) && performance.now() - warned > 6000) { sound.play('locked'); warned = performance.now(); act(b, 'no'); $('.tip', b).textContent = 'لم يحن وقته بعد'; setTimeout(label, 5900); return; }   // الضغطة الثانية تفتحه
       if (i === now && a[1].length > 1) { const p = a[1].indexOf(slides[cur].id); go(slides.findIndex(s => s.id === a[1][(p + 1) % a[1].length])); return; }
       act(b, 'hop'); go(first(a));
     };
@@ -41,13 +41,13 @@ export function makeDesk({ slides, titles, go, next, prev }) {
   const act = (b, c) => { b.classList.remove('hop', 'no'); void b.offsetWidth; b.classList.add(c); setTimeout(() => b.classList.remove(c), 700); };
 
   // التكبير بحسب قرب المؤشر أو الإصبع
-  const swell = e => { const u = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--k')) || 1; icons.forEach(b => { const r = b.getBoundingClientRect(), d = Math.abs(e.clientX - (r.left + r.width / 2)) / (150 * u); b.style.setProperty('--g', still ? 1 : 1 + .62 * Math.max(0, 1 - d * d)); }); };
+  const swell = e => { if (e.pointerType === 'touch') return; const u = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--k')) || 1; icons.forEach(b => { const r = b.getBoundingClientRect(), d = Math.abs(e.clientX - (r.left + r.width / 2)) / (150 * u); b.style.setProperty('--g', still ? 1 : 1 + .62 * Math.max(0, 1 - d * d)); }); };
   const calm = () => icons.forEach(b => b.style.removeProperty('--g'));
   dock.addEventListener('pointermove', swell); dock.addEventListener('pointerleave', calm); dock.addEventListener('pointerup', e => e.pointerType !== 'mouse' && calm()); dock.addEventListener('pointercancel', calm);
 
   /* نظرة عامة: كل النوافذ */
   const tiles = slides.map((s, i) => { const li = document.createElement('li'), b = document.createElement('button'), a = appOf(s.id); b.innerHTML = `${tile(APPS[a])}<b></b>`; b.className = a === 12 ? 'secret' : ''; b.onclick = () => { menu.close(); go(i); }; li.append(b); $('ol', menu).append(li); return b; });
-  const overview = () => { if (menu.open) { menu.close(); return; } tiles.forEach((b, i) => { const a = appOf(slides[i].id); $('b', b).textContent = reached || a < 12 ? titles[i] : APPS[a][0]; }); menu.showModal(); tiles[cur]?.focus(); };
+  const overview = () => { if (menu.open) { menu.close(); return; } sound.play('open'); tiles.forEach((b, i) => { const a = appOf(slides[i].id); $('b', b).textContent = reached || a < 12 ? titles[i] : APPS[a][0]; }); menu.showModal(); tiles[cur]?.focus(); };
   menu.onclick = e => { if (e.target === menu || e.target.tagName === 'OL') menu.close(); };
 
   /* أزرار النافذة */
@@ -55,7 +55,7 @@ export function makeDesk({ slides, titles, go, next, prev }) {
     if (s.dataset.desk != null) return; const w = document.createElement('div'); w.className = 'win'; w.innerHTML = '<button aria-label="إغلاق النافذة"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg></button><button aria-label="تكبير النافذة"><svg viewBox="0 0 24 24"><path d="M7 7h10v10H7z"/></svg></button><button aria-label="تصغير النافذة"><svg viewBox="0 0 24 24"><path d="M7 16h10"/></svg></button>';
     const [x, m, h] = $$('button', w); x.onclick = h.onclick = () => go(0); m.onclick = big; s.append(w);
   });
-  function big() { max = !max; document.body.classList.toggle('max', max); dispatchEvent(new Event('resize')); }
+  function big() { sound.play(max ? 'close' : 'open'); max = !max; document.body.classList.toggle('max', max); dispatchEvent(new Event('resize')); }
 
   const clock = () => { $('#clock').textContent = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); }; clock(); setInterval(clock, 5000);
 
@@ -63,9 +63,10 @@ export function makeDesk({ slides, titles, go, next, prev }) {
   let cur = 0; const base = s => s.dataset.desk != null ? 'none' : getComputedStyle(s).transform;
   const at = (i, k, ox, oy) => { const r = icons[i].getBoundingClientRect(), x = (r.left + r.width / 2 - ox) / k, y = (r.top + r.height / 2 - oy) / k; return `translate(${x - 800 * .05}px,${y - 450 * .05}px) scale(.05)`; };
   function open(i, old, k, ox, oy, n, total) {
-    const s = slides[i], a = appOf(s.id), was = now; cur = i; now = a; if (a >= 12 && !reached) { reached = 1; document.body.classList.add('found'); label(); }
+    const s = slides[i], a = appOf(s.id), was = now, secret = a >= 12 && !reached; cur = i; now = a; if (a >= 12 && !reached) { reached = 1; document.body.classList.add('found'); label(); }
     icons.forEach((b, n) => { b.classList.toggle('now', n === a); b.classList.toggle('seen', b.classList.contains('seen') || n === a); });
     const g = APPS[a][1], part = (g.indexOf(s.id) + (n + 1) / total) / g.length; $('.run i', icons[a]).style.transform = `scaleX(${part})`;
+    if (old) sound.play(s.id === 'lens' && n === 1 && old === s ? 'reveal' : old === s ? 'step' : secret ? 'unlock' : s.id === 'end' ? 'finale' : s.dataset.desk != null ? 'close' : was === a ? 'slide' : 'open', n);
     if (!old || old === s) return; if (was !== a) act(icons[a], 'hop'); if (still) return;
     const ease = 'cubic-bezier(.2,.9,.25,1)';
     if (was === a) { const dir = i > slides.indexOf(old) ? 1 : -1, t = base(s); s.animate([{ transform: `translateX(${-260 * dir}px) ${t === 'none' ? '' : t}`, opacity: 0 }, { transform: t, opacity: 1 }], { duration: 480, easing: ease }); return; }

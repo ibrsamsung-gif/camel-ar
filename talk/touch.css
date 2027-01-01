@@ -1,0 +1,15 @@
+/* الشاشة التفاعلية: الركنان، أثر اللمس، وأحجام الأهداف */
+html,body{touch-action:none}*{-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}img{-webkit-user-drag:none}
+.corner{position:fixed;z-index:6;bottom:calc(var(--k)*10px);display:flex;align-items:center;gap:calc(var(--k)*8px);height:calc(var(--k)*78px)}.corner.left{left:calc(var(--k)*14px);direction:ltr}.corner.right{right:calc(var(--k)*14px);direction:rtl}
+.corner button{width:calc(var(--k)*50px);height:calc(var(--k)*50px);border-radius:50%;display:grid;place-items:center;color:var(--cream);background:#2b1420d9;box-shadow:inset 0 0 0 1.5px #fff3df55,0 4px 14px #0006;transition:transform .15s,background .2s}.corner button[hidden]{display:none}
+.corner svg{width:54%;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.corner button:active{transform:scale(.88)}
+.corner [data-do=next]{width:max(44px,calc(var(--k)*78px));height:max(44px,calc(var(--k)*78px));background:var(--gold);color:var(--night);box-shadow:0 6px 20px #0007}.corner [data-do=prev]{width:max(38px,calc(var(--k)*60px));height:max(38px,calc(var(--k)*60px));background:var(--cream);color:var(--night)}
+.mute .loud,body:not(.mute) .corner .hush{display:none}.mute [data-do=mute]{background:var(--red)}.corner .hush{animation:none!important;stroke-width:2.2}
+body.max [data-do=big]{background:var(--gold);color:var(--night)}body.max[data-win] .corner{opacity:.9}
+.touch-ring{position:fixed;z-index:99;width:calc(var(--k)*90px);height:calc(var(--k)*90px);margin:calc(var(--k)*-45px);border-radius:50%;pointer-events:none;border:calc(var(--k)*5px) solid var(--gold);box-shadow:0 0 0 calc(var(--k)*2px) #2b142080;animation:touch-ring .6s ease-out forwards}@keyframes touch-ring{from{transform:scale(.25);opacity:1}to{transform:scale(1.15);opacity:0}}
+/* أزرار النافذة أوسع من شكلها */
+.win{gap:16px}.win button{position:relative;width:44px;height:44px}.win button::after{content:'';position:absolute;inset:-14px -8px}
+.app.hop .tip{opacity:1;transform:translate(-50%,0)}.touch #notes{display:none}.touch .app::after{content:'';position:absolute;inset:calc(var(--k)*-12px) calc(var(--k)*-4px)}
+.touch.max[data-win] #dock{transform:translate(-50%,130%)}
+section.on :is(#colour *,figure,li){pointer-events:auto}
+@media(max-width:1000px){.corner :is([data-do=mute],[data-do=big],[data-do=list],[data-do=full]){display:none}}

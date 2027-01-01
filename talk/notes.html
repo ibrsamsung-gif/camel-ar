@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>ملاحظات المتحدث</title>
+<style>
+body{margin:0;min-height:100dvh;display:flex;flex-direction:column;background:#2b1420;color:#fff3df;font:22px/1.8 Tahoma,sans-serif}
+header{display:flex;justify-content:space-between;padding:16px 22px 0;color:#ffc266;font-size:18px}main{flex:1;padding:6px 22px 20px}h1{font-size:27px;line-height:1.5;margin:10px 0}p{white-space:pre-line;margin:0}
+footer{position:sticky;bottom:0;display:flex;gap:12px;padding:14px 22px calc(14px + env(safe-area-inset-bottom));background:#1c0d15}button{flex:1;font:700 21px Tahoma;padding:17px;border:0;border-radius:14px;background:#fff3df;color:#2b1420}#f{flex:2;background:#ffc266}
+</style>
+<header><span id="n"></span><span id="t"></span></header><main><h1></h1><p></p></main><footer><button id="b">السابق</button><button id="f">التالي</button></footer>
+<script type="module">
+// ملاحظات المتحدث على هاتفه، منفصلة عن شاشة العرض: يقلبها بنفسه مع كل شريحة
+import { NOTES } from './notes.js?v=12';
+const $ = q => document.querySelector(q), page = new DOMParser().parseFromString(await (await fetch('./')).text(), 'text/html');
+const list = [...page.querySelectorAll('section')].map(s => [s.id, s.querySelector('h1,h2').innerHTML.replace(/<[^>]+>/g, ' ').trim()]); let i = Math.min(list.length, Math.max(1, +location.hash.slice(1) || 1)) - 1, since = 0;
+const show = () => { $('#n').textContent = `${i + 1} / ${list.length}`; $('h1').textContent = list[i][1]; $('p').textContent = NOTES[list[i][0]] || ''; history.replaceState(null, '', '#' + (i + 1)); scrollTo(0, 0); };
+const go = d => { since ||= Date.now(); i = Math.min(list.length - 1, Math.max(0, i + d)); show(); }; $('#f').onclick = () => go(1); $('#b').onclick = () => go(-1); show();
+setInterval(() => { if (since) { const s = Math.floor((Date.now() - since) / 1000); $('#t').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; } }, 1000);
+</script>
+</html>
