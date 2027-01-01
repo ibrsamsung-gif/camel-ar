@@ -113,3 +113,7 @@ if (worlds) {
   const tick = t => { const dt = Math.min(.05, Math.max(0, (t - last) / 1000 || .016)); last = t; worlds.step(dt); };
   worlds.load(() => worlds.renderer.setAnimationLoop(tick)); window.talk = { worlds, go, next, prev, tick };
 }
+
+// صورة تعثر تحميلها (شبكة ضعيفة أو انشغال الخادم): أعد طلبها حتى 4 مرات
+const reload = i => { const n = +(i.dataset.retry || 0); if (n < 4) { i.dataset.retry = n + 1; setTimeout(() => { i.src = i.src.split('?')[0] + '?r=' + (n + 1); }, 1200 * (n + 1)); } };
+addEventListener('error', e => e.target.tagName === 'IMG' && reload(e.target), true); document.querySelectorAll('img').forEach(i => i.complete && !i.naturalWidth && i.src && reload(i));
