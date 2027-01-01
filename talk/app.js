@@ -1,7 +1,7 @@
 // العرض التقديمي. كل شريحة <section> في index.html:
 //   data-world="0..3" وdata-at="س,ص,نصف القطر": مشهد حي خلفها (الفلك، الحيوانات، الأحياء، الكيمياء). data-paper خلفية فاتحة. data-steps عدد الضغطات فيها.
 import { Worlds, EXP } from './worlds.js?v=1';
-import { NOTES } from './notes.js?v=5';
+import { NOTES } from './notes.js?v=6';
 import { SIGN } from '../share/sign.js?v=1';
 import { qrSVG } from '../share/qr.js?v=19';
 
@@ -56,6 +56,12 @@ BR.forEach(([n], i) => { const b = document.createElement('button'); b.textConte
 const onStick = e => (8 - e) / 18;                         // المسطرة من 10⁸ إلى 10⁻¹⁰ متر
 function brand(i) { choose($$('.worldpick button'), i, 'aria-pressed'); $('.poster>img').src = `talk/img/${BR[i][1]}.jpg`; $('.poster .mark').style.top = 30 + 640 * onStick(EXP[i]) + 'px'; code($('.poster .code'), BR[i][2]); } brand(1);
 
+/* ---------- الخط والتصميم ---------- */
+const LOOK = ['للرقعة حركة وميل، لكن الشرح الطويل بها يُتعب القارئ.', 'واضح ومريح، لكن العنوان فقد شخصيته العربية.', 'خط للعين أولًا، وخط للقراءة بعده.'], lookB = $$('#type .tabs button');
+function type(i) { choose(lookB, i); $('#type').dataset.look = i; $('#type .say').textContent = LOOK[i]; } lookB.forEach((b, i) => { b.onclick = () => go(at, i); });
+const SIZES = ['الأرض · 12,742 كم', 'الجمل · 2.15 م', 'خلية · 0.02 ملم', 'جزيء ماء · 0.28 نانومتر'];
+BR.forEach(([n, f], i) => { const g = document.createElement('figure'); const x = 1420 * onStick(EXP[i]), c = clamp(x, 123, 1297); g.style.right = c + 'px'; g.style.setProperty('--m', c - x + 'px'); g.style.animationDelay = i * .12 + 's'; g.innerHTML = `<img src="talk/img/phone-${f}.jpg" alt="شاشة ${n} على الهاتف"><figcaption><b>${n}</b><br>${SIZES[i]}</figcaption>`; $('#design .row').append(g); });
+
 /* ---------- الرسائل ---------- */
 const MSG = [
   ['«الجمل أمامكم الآن، وبالعربية»', 'مقاطع قصيرة، وصورة الطفل مع المجسم إن شاركها الأهل.'],
@@ -74,7 +80,7 @@ function scale(s) { const i = Math.min(2, Math.floor(s)), near = Math.round(s), 
 code($('#end .code'), '');
 const enter = {
   guess(n, fresh) { if (fresh) { guess.classList.remove('shown', 'asked'); worlds?.hide(); } if (n) { if (guess.classList.contains('asked')) return; guess.classList.add('asked'); const show = () => { if (slides[at] === guess && step) guess.classList.add('shown'); }; if (worlds?.flat && !fresh) worlds.enter(show); else { worlds?.stand(); show(); } } else { guess.classList.remove('shown', 'asked'); worlds?.hide(); if (worlds) worlds.walk = null; } },
-  idea(n) { choose(stops, n, 'aria-current'); if (!worlds) scale(n); }, add: cards('add'), who: cards('who'), reach,
+  idea(n) { choose(stops, n, 'aria-current'); if (!worlds) scale(n); }, add: cards('add'), who: cards('who'), reach, type,
   lens(n, fresh) { if (fresh) { lens.classList.remove('glide'); move(-330, 260); void lens.offsetWidth; } if (n) { lens.classList.add('glide'); move(455, 215); } else if (!fresh) { lens.classList.add('glide'); move(-330, 260); } },
   demo() { demo(0); },
 };

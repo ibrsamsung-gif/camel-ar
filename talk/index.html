@@ -10,7 +10,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#2b1420">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%232b1420'/><g fill='%23fff3df'><rect x='13' y='4' width='6' height='24' rx='2'/></g><g fill='%23b8322a'><rect x='13' y='10' width='6' height='6'/><rect x='13' y='22' width='6' height='6' rx='1'/></g><circle cx='16' cy='13' r='5' fill='%23ffc266'/></svg>">
-<link rel="stylesheet" href="talk/talk.css?v=2">
+<link rel="stylesheet" href="talk/talk.css?v=3">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
 </head>
 <body>
@@ -119,10 +119,33 @@
       <dt>الوعد</dt><dd>العلم بحجمه الحقيقي، بالعربية، ودون تطبيق.</dd>
       <dt>الرمز</dt><dd>عصا قياس حمراء وعاجية. كل لون فيها عشرة أضعاف، والعلامة الذهبية تقول: أنت هنا.</dd>
       <dt>النبرة</dt><dd>فصحى بسيطة بصوتين: للأطفال، وللصفوف الأساسية.</dd>
-      <dt>الخط</dt><dd><span class="ruq">رقعة للعناوين</span> <span class="alx">والإسكندرية للنصوص</span></dd>
-      <dt>اللون</dt><dd class="sw"><i style="background:#2b1420"></i><i style="background:#fff3df"></i><i style="background:#b8322a"></i><i style="background:#ffc266"></i><span>هوية ثابتة، ولكل موسوعة عالمها.</span></dd>
     </dl>
   </div>
+</section>
+
+<section id="type" data-steps="3">
+  <h2>الخط: عنوان له شخصية، وشرح واضح</h2>
+  <div class="sample"><p class="t">الجمل العربي</p><p class="b">أدره والمس جسمه هنا، ثم اعرضه بالواقع المعزز بحجمه الحقيقي وامشِ حوله. قمة سنامه عند 2.15 م.</p>
+    <p class="tag t1"><b>رقعة</b>Aref Ruqaa Bold<br>للعناوين الكبيرة وحدها</p><p class="tag t2"><b>الإسكندرية</b>Alexandria<br>للشرح والأرقام والأزرار</p></div>
+  <p class="say"></p>
+  <div class="tabs" role="tablist" aria-label="تجربة الخطين"><button role="tab">كله رقعة</button><button role="tab">كله الإسكندرية</button><button role="tab">كما هو في الموسوعة</button></div>
+</section>
+
+<section data-paper id="colour">
+  <h2>الألوان: لكل لون عمل واحد</h2>
+  <div class="bands">
+    <div style="background:#2b1420;color:#fff3df"><h3>الليل</h3><p class="hex">#2B1420</p><p>الخلفية</p><p class="because">داكن وهادئ، فيبقى الضوء على المجسم.</p></div>
+    <div style="background:#fff3df;color:#2b1420"><h3>العاجي</h3><p class="hex">#FFF3DF</p><p>النص والبطاقات</p><p class="because">أدفأ من الأبيض، ويُقرأ بوضوح على الليل.</p></div>
+    <div style="background:#b8322a;color:#fff"><h3>الأحمر</h3><p class="hex">#B8322A</p><p>عصا القياس</p><p class="because">يتناوب مع العاجي، فتُعدّ الأضعاف بالعين.</p></div>
+    <div style="background:#ffc266;color:#2b1420"><h3>الذهبي</h3><p class="hex">#FFC266</p><p>«انظر هنا»</p><p class="because">علامة الحجم، وزر الواقع المعزز.</p></div>
+  </div>
+</section>
+
+<section id="design">
+  <h2>التصميم: عالم لكل مقياس، وعصا تجمعها</h2>
+  <p class="lead">خلفية من عالم الشيء نفسه، والمجسم في الوسط، وزر ذهبي واحد يقود إلى الواقع المعزز.</p>
+  <div class="row"></div>
+  <div class="stick"></div>
 </section>
 
 <section data-paper id="reach" data-steps="4">
@@ -176,6 +199,6 @@
 </nav>
 <dialog id="menu" aria-label="قائمة الشرائح"><ol></ol></dialog>
 <p id="turn">اقلب الهاتف عرضًا ليظهر العرض كبيرًا.</p>
-<script type="module" src="talk/app.js?v=6"></script>
+<script type="module" src="talk/app.js?v=7"></script>
 </body>
 </html>

@@ -92,8 +92,22 @@ table{border-collapse:collapse;width:100%}th,td{text-align:right;vertical-align:
 .poster .stick{position:absolute;left:26px;top:30px;bottom:30px;width:13px}.poster .mark{position:absolute;left:19px;width:27px;height:8px;margin-top:-4px;border-radius:4px;background:var(--gold);box-shadow:0 0 0 3px var(--night);transition:top .7s cubic-bezier(.4,0,.2,1)}
 .poster footer{position:absolute;bottom:26px;right:30px;display:flex;align-items:center;gap:20px;font-size:20px;line-height:1.6}.poster .code{width:112px}.poster .code svg{border-radius:10px}
 .worldpick{position:absolute;left:90px;top:780px;width:560px;display:flex;justify-content:space-between}.worldpick button{padding:8px 22px;font-size:24px}.worldpick button[aria-pressed=true]{background:var(--night);color:var(--cream)}
-#brand .side{width:780px;gap:18px;bottom:40px}#brand h2{font-size:70px}#brand dl{display:grid;grid-template-columns:110px 1fr;gap:16px 20px;font-size:27px;align-items:baseline}#brand dt{color:var(--red)}
-.ruq{font:700 44px/1.3 Ruqaa,serif}.alx{font-weight:600;font-size:30px}.sw{display:flex;align-items:center;gap:14px}.sw i{width:62px;height:62px;border-radius:50%;box-shadow:inset 0 0 0 2px #2b142033}.sw span{font-size:24px;margin-right:12px}
+#brand .side{width:780px;gap:18px;bottom:40px}#brand h2{font-size:70px}#brand dl{display:grid;grid-template-columns:120px 1fr;gap:30px 20px;font-size:32px;line-height:1.6;align-items:baseline}#brand dt{color:var(--red)}
+/* الخط */
+#type{padding-top:36px}#type h2,#design h2,#colour h2{font-size:62px}
+.sample{position:absolute;right:90px;left:90px;top:214px}.sample .t{font:700 166px/1.35 Ruqaa,serif;white-space:nowrap}.sample .b{width:960px;margin-top:22px;font-size:38px;line-height:1.7}
+.sample .tag{position:absolute;left:0;width:360px;font-size:25px;line-height:1.6;border-right:5px solid var(--gold);padding-right:24px;opacity:0;transition:opacity .5s}.sample .tag b{display:block;font-size:32px;color:var(--gold)}.sample .t1{top:54px}.sample .t2{top:262px}
+#type[data-look='0'] .b{font:700 40px/1.75 Ruqaa,serif}#type[data-look='1'] .t{font:700 130px/1.723 Alexandria,sans-serif}#type[data-look='2'] .tag{opacity:1}
+#type .say{position:absolute;right:90px;left:90px;top:666px;font-size:31px;font-weight:600;color:var(--gold)}#type .tabs button{background:#fff3df1f}#type .tabs button[aria-selected=true]{background:var(--cream);color:var(--night)}
+/* الألوان: عرض كل لون بقدر حضوره */
+#colour{padding-top:46px}.bands{position:absolute;inset:170px 0 0;display:grid;grid-template-columns:560px 420px 340px 280px}.bands>div{display:flex;flex-direction:column;padding:40px 36px 84px;font-size:31px;line-height:1.55}.bands>div:first-child{padding-right:90px}.bands>div:nth-child(2){box-shadow:inset 0 3px #2b142026}
+.bands h3{font:700 96px/1.3 Ruqaa,serif}.bands .hex{direction:ltr;text-align:right;font-size:26px}.bands .hex+p{margin-top:auto;font-size:38px;font-weight:700}.bands .because{margin-top:10px;min-height:192px}
+/* التصميم: أربع شاشات على عصا أفقية، كل شاشة عند حجمها */
+#design{padding-top:36px}#design .lead{font-size:28px;margin-top:8px}#design>.stick{position:absolute;right:90px;left:90px;top:746px;height:16px;background:repeating-linear-gradient(270deg,var(--cream) 0 5.5556%,var(--red) 5.5556% 11.1111%)}
+#design figure{position:absolute;top:196px;margin:0;width:246px;transform:translateX(50%);text-align:center}#design figure img{display:block;width:246px;height:532px;object-fit:cover;border:6px solid #0d0509;border-radius:34px;box-shadow:0 0 0 2px #6b4a58}
+#design figure::after{content:'';position:absolute;z-index:1;top:543px;left:calc(50% + var(--m));width:10px;height:30px;margin-left:-5px;border-radius:5px;background:var(--gold);box-shadow:0 0 0 3px var(--night)}#design figcaption{margin-top:46px;font-size:25px;line-height:1.45;white-space:nowrap}#design figcaption b{color:var(--gold)}
+#design .row{position:absolute;inset:0 90px;z-index:1}
+#design.on figure{animation:rise .6s both}@keyframes rise{from{opacity:0;transform:translate(50%,24px)}}
 /* الرسائل */
 #reach blockquote{position:absolute;right:90px;left:90px;top:250px;font:700 112px/1.4 Ruqaa,serif;text-wrap:balance;color:var(--red)}#reach .anim{animation:up .45s both}
 #reach .how{position:absolute;right:90px;left:90px;top:610px;font-size:32px}#reach h2{font-size:60px}
