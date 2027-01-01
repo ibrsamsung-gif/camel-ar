@@ -1,7 +1,7 @@
 // العرض التقديمي. كل شريحة <section> في index.html:
 //   data-world="0..3" وdata-at="س,ص,نصف القطر": مشهد حي خلفها (الفلك، الحيوانات، الأحياء، الكيمياء). data-paper خلفية فاتحة. data-steps عدد الضغطات فيها.
 import { Worlds, EXP } from './worlds.js?v=1';
-import { NOTES } from './notes.js?v=2';
+import { NOTES } from './notes.js?v=3';
 import { SIGN } from '../share/sign.js?v=1';
 import { qrSVG } from '../share/qr.js?v=19';
 
@@ -23,15 +23,8 @@ line.onpointerdown = e => { line.setPointerCapture(e.pointerId); line.held = tru
 line.onkeydown = e => { const d = { ArrowUp: .05, ArrowDown: -.05 }[e.key]; if (d) { e.preventDefault(); e.stopPropagation(); setTall(tall + d); } };
 $('#reveal').onclick = () => go(at, 1); setTall(1.2);
 
-/* ---------- الفئات ---------- */
-const WHO = [
-  ['animals/lion/flat.jpg', 'محتوى عربي آمن وممتع.', 'جمل قصيرة ولعب، وصورة للطفل مع المجسم تبقى على هاتف الأهل.'],
-  ['talk/img/biology.jpg', 'فهم ما يصعب تخيله في الكتاب.', 'معلومات وأرقام، ونقاط تُلمس فتشرح، واختبار قصير.'],
-  ['chemistry/water.jpg', 'وسيلة جاهزة لا تحتاج إلى تدريب أو أجهزة خاصة.', 'رابط مباشر لكل درس، وملصقات QR جاهزة للطباعة.'],
-  ['talk/img/astro.jpg', 'محتوى تفاعلي عربي للزوار والجمهور.', 'ركن عرض برمز QR، ومحتوى علمي مرئي للنشر.'],
-], whoB = $$('#who .names button'), detail = $('#who .detail');
-function who(i) { choose(whoB, i); $('img', detail).src = WHO[i][0]; $('.need', detail).textContent = WHO[i][1]; $('.give', detail).textContent = WHO[i][2]; again(detail); }
-whoB.forEach((b, i) => { b.onclick = () => go(at, i); });
+/* ---------- بطاقات تظهر مع الضغطات: الإضافة، والفئتان ---------- */
+const cards = id => n => $$(`#${id} .card`).forEach((c, i) => c.classList.toggle('in', i < n));
 
 /* ---------- الهاتف فوق الغرفة ---------- */
 const lens = $('#lens'), phone = $('.phone', lens), inside = $('img', phone); let px = 0, py = 0, grab = null;
@@ -81,7 +74,7 @@ function scale(s) { const i = Math.min(2, Math.floor(s)), near = Math.round(s), 
 code($('#end .code'), '');
 const enter = {
   guess(n, fresh) { if (fresh) { guess.classList.remove('shown', 'asked'); worlds?.hide(); } if (n) { if (guess.classList.contains('asked')) return; guess.classList.add('asked'); const show = () => { if (slides[at] === guess && step) guess.classList.add('shown'); }; if (worlds?.flat && !fresh) worlds.enter(show); else { worlds?.stand(); show(); } } else { guess.classList.remove('shown', 'asked'); worlds?.hide(); if (worlds) worlds.walk = null; } },
-  idea(n) { choose(stops, n, 'aria-current'); if (!worlds) scale(n); }, who, reach,
+  idea(n) { choose(stops, n, 'aria-current'); if (!worlds) scale(n); }, add: cards('add'), who: cards('who'), reach,
   lens(n, fresh) { if (fresh) { lens.classList.remove('glide'); move(-330, 260); void lens.offsetWidth; } if (n) { lens.classList.add('glide'); move(455, 215); } else if (!fresh) { lens.classList.add('glide'); move(-330, 260); } },
   demo() { demo(0); },
 };

@@ -52,12 +52,17 @@ button{font:600 26px/1.4 Alexandria,Tahoma,sans-serif;color:inherit;border:0;bac
 #guess .answer{display:none;gap:20px}#guess.shown .answer{display:grid;animation:up .6s both}#guess .gap{font-size:38px;font-weight:700;line-height:1.5}#guess .answer,#guess .ask{font-size:30px}
 #guess .side{width:560px}
 @keyframes up{from{opacity:0;transform:translateY(16px)}}
-/* الفئات */
-#who .names{position:absolute;right:90px;top:236px;display:grid;gap:14px;width:600px}
-#who .names button{text-align:right;font-size:40px;font-weight:600;padding:20px 30px;border-radius:18px;transition:background .3s,color .3s}#who .names button[aria-selected=true]{background:var(--night);color:var(--cream)}
-#who .detail{position:absolute;left:90px;top:90px;bottom:90px;width:720px;border-radius:28px;overflow:hidden;background:var(--night);color:var(--cream);display:flex;flex-direction:column}
-#who .detail img{width:100%;height:430px;object-fit:cover}#who .detail.anim{animation:up .45s both}
-#who dl{padding:24px 40px}dt{font-weight:600}#who dt{color:var(--gold);font-size:24px}#who dd{font-size:29px;line-height:1.55;margin-bottom:16px}
+/* بطاقات تظهر مع الضغطات */
+.card{position:absolute;border-radius:24px;opacity:0;transform:translateY(18px);transition:opacity .5s,transform .5s}.card.in{opacity:1;transform:none}
+/* الإضافة */
+#add{padding-top:50px}#add div.card{left:90px;width:770px;height:158px;padding:16px 34px;background:#fff3df1f;font-size:26px;line-height:1.5}#add div.card:nth-of-type(2){top:190px}#add div.card:nth-of-type(3){top:364px}#add div.card:nth-of-type(4){top:538px}
+#add small{display:block;opacity:1;color:var(--gold);font-weight:600;font-size:23px;line-height:1.5}#add .card b{font-size:31px}#add div.later{background:none;border:3px dashed var(--gold);padding:13px 31px}
+#add div.main-card{left:auto;right:90px;top:190px;width:620px;height:506px;padding:38px 42px;background:var(--cream);color:var(--night);font-size:33px;line-height:1.65}#add .main-card small{color:var(--red);font-size:30px}#add .main-card h3{font-size:60px;margin-bottom:22px}
+#add .edge{top:722px;right:90px;left:90px;height:88px;background:var(--red);color:#fff;display:grid;place-items:center;font-size:32px;font-weight:600}
+/* الفئتان */
+#who{padding-top:50px}#who div.card{top:190px;width:695px;height:506px;overflow:hidden;background:var(--night);color:var(--cream);font-size:28px;line-height:1.55}#who div.card:nth-of-type(1){right:90px}#who div.card:nth-of-type(2){left:90px}
+#who img{display:block;width:100%;height:300px;object-fit:cover}#who h3{font-size:42px;color:var(--gold);padding:20px 36px 4px}#who div.card p{padding:0 36px}
+#who .via{top:722px;right:90px;left:90px;height:88px;border:3px solid var(--red);display:flex;gap:14px;align-items:center;justify-content:center}#who .via b{color:var(--red)}
 /* الهاتف فوق الغرفة */
 .room{position:absolute;inset:0;overflow:hidden}.room img{position:absolute;left:-165px;top:0;width:1930px;height:900px}
 #lens .phone{position:absolute;left:0;top:0;width:900px;height:560px;border:20px solid #14181b;border-radius:52px;box-shadow:0 24px 60px #0007;cursor:grab;touch-action:none}#lens .phone:active{cursor:grabbing}

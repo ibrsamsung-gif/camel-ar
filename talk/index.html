@@ -10,7 +10,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#2b1420">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%232b1420'/><g fill='%23fff3df'><rect x='13' y='4' width='6' height='24' rx='2'/></g><g fill='%23b8322a'><rect x='13' y='10' width='6' height='6'/><rect x='13' y='22' width='6' height='6' rx='1'/></g><circle cx='16' cy='13' r='5' fill='%23ffc266'/></svg>">
-<link rel="stylesheet" href="talk/talk.css?v=1">
+<link rel="stylesheet" href="talk/talk.css?v=2">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
 </head>
 <body>
@@ -55,12 +55,20 @@
   </div>
 </section>
 
+<section id="add" data-steps="6">
+  <h2>ما إضافتنا؟</h2>
+  <div class="card main-card"><small>الأساس</small><h3>أكاديمية وتعليمية</h3><p>يفهم المتعلم الأحجام والعلاقات المكانية بالاستكشاف والتفاعل، لا بالصورة وحدها.</p></div>
+  <div class="card"><small>تدعمها</small><p><b>التقنية:</b> مجسمات وواقع معزز وشرح عربي واختبار، في منصة ويب واحدة دون تطبيق.</p></div>
+  <div class="card"><small>تخدم</small><p><b>المجتمع:</b> تقرّب التجارب العلمية إلى من يصعب عليه الوصول إلى المختبرات والمرافق في فلسطين.</p></div>
+  <div class="card later"><small>لاحقًا، بعد التقييم</small><p><b>تجارية:</b> شراكات مع المدارس ومراكز العلوم، وبطاقات وملصقات QR.</p></div>
+  <p class="card edge">ما يميّزنا: من الذرة إلى الكوكب، على مقياس واحد، وبالعربية</p>
+</section>
+
 <section data-paper id="who" data-steps="4">
-  <h2>لمن صُمّمت؟</h2>
-  <div class="names" role="tablist" aria-label="الفئات المستهدفة">
-    <button role="tab">الأطفال مع الأهل</button><button role="tab">طلاب الصفوف الأساسية</button><button role="tab">المعلمون والمدارس</button><button role="tab">المتاحف والإعلام</button>
-  </div>
-  <div class="detail" aria-live="polite"><img alt=""><dl><dt>ما تحتاجه</dt><dd class="need"></dd><dt>ما نقدمه لها</dt><dd class="give"></dd></dl></div>
+  <h2>فئتان، ولكل فئة شرحها</h2>
+  <div class="card"><img src="talk/img/animals.jpg" alt=""><h3>الأطفال</h3><p>جمل قصيرة ولعب، وصوت يناسبهم، وصورة مع الحيوان.</p></div>
+  <div class="card"><img src="biology/cell.jpg" alt=""><h3>المرحلة الأساسية</h3><p>معلومات وأرقام، وشرح أوسع، واختبار قصير.</p></div>
+  <p class="card via"><b>نصل إليهم عبر:</b> الأهل، والمعلمين والمدارس، والمتاحف والإعلام</p>
 </section>
 
 <section id="lens" data-room data-steps="2">
@@ -118,10 +126,10 @@
 </section>
 
 <section data-paper id="reach" data-steps="4">
-  <h2>خطة التسويق: رسالة لكل فئة</h2>
+  <h2>خطة التسويق: كيف نصل إلى الفئتين؟</h2>
   <blockquote></blockquote>
   <p class="how"><b>نصل إليهم عبر</b> <span></span></p>
-  <div class="tabs" role="tablist" aria-label="الفئات"><button role="tab">الأهل والأطفال</button><button role="tab">المعلمون</button><button role="tab">المتاحف والمؤسسات</button><button role="tab">الإعلام</button></div>
+  <div class="tabs" role="tablist" aria-label="طرق الوصول"><button role="tab">الأهل</button><button role="tab">المعلمون</button><button role="tab">المتاحف والمؤسسات</button><button role="tab">الإعلام</button></div>
 </section>
 
 <section data-paper id="phases">
@@ -168,6 +176,6 @@
 </nav>
 <dialog id="menu" aria-label="قائمة الشرائح"><ol></ol></dialog>
 <p id="turn">اقلب الهاتف عرضًا ليظهر العرض كبيرًا.</p>
-<script type="module" src="talk/app.js?v=3"></script>
+<script type="module" src="talk/app.js?v=4"></script>
 </body>
 </html>
