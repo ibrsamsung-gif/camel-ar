@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<!-- Camel model: "Camel" by eb78 (E.A.Cornell), CC BY 4.0, modified. Full credits: CREDITS.md -->
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<base href="../../">
+<title>العرض التقديمي (النسخة البسيطة) · الموسوعة العلمية التفاعلية</title>
+<meta name="description" content="عرض تقديمي تفاعلي لمشروع الموسوعة العلمية التفاعلية بالواقع المعزز.">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2b1420">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%232b1420'/><g fill='%23fff3df'><rect x='13' y='4' width='6' height='24' rx='2'/></g><g fill='%23b8322a'><rect x='13' y='10' width='6' height='6'/><rect x='13' y='22' width='6' height='6' rx='1'/></g><circle cx='16' cy='13' r='5' fill='%23ffc266'/></svg>">
+<link rel="stylesheet" href="talk/simple/talk.css?v=8">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+</head>
+<body>
+<canvas id="view" aria-hidden="true"></canvas>
+<div id="shade" aria-hidden="true"></div>
+<div id="paper" aria-hidden="true"></div>
+
+<div id="stage">
+
+<section id="cover">
+  <img class="world-art" src="talk/img/world.webp" alt="عالم الموسوعة: الكواكب، والحيوانات، والقلب والخلية، والجزيئات">
+  <div class="side cover">
+    <h1>الموسوعة العلمية<br>التفاعلية</h1>
+    <p class="lead">من الذرة إلى الكوكب.. اكتشف العلم بأبعاده</p>
+    <p class="sign"></p>
+    <p class="small">مقترح مشروع في الواقع المعزز · ماجستير الإعلام الرقمي المتكامل</p>
+  </div>
+</section>
+
+<section data-paper id="intro" data-steps="3">
+  <h2>العلم يُفهم بالتجربة. فماذا لو لم نصل إليها؟</h2>
+  <svg class="ways" viewBox="0 0 1420 470" aria-hidden="true"><path d="M1150 235C960 235 820 75 600 75M1150 235H600M1150 235C960 235 820 395 600 395"/></svg>
+  <i class="fig man"></i><i class="hand"></i>
+  <ul class="places"><li>حديقة الحيوان<img src="talk/img/r-giraffe.webp" alt=""></li><li>مختبر الكيمياء<img src="talk/img/r-salt.webp" alt=""></li><li>مركز العلوم<img src="talk/img/r-saturn.webp" alt=""></li></ul>
+  <i class="wall"></i>
+  <p class="foot"><span>الطفل والطالب في طرف، والمكان الذي يتعلم فيه بالتجربة في الطرف الآخر.</span><span>في الحالة الفلسطينية يقف بينهما عائقان: القيود على الحركة، ومحدودية الإمكانات والتجهيزات.</span><span>الفكرة: هاتف في يده ينقل جانبًا من هذه التجارب إليه، في البيت أو المدرسة، دون معدات متخصصة.</span></p>
+</section>
+
+<section id="problem" data-steps="3">
+  <div class="page"><figure><i class="shape world"></i><figcaption>كوكب الأرض<b>12,742 كم</b></figcaption></figure><figure><i class="shape beast"></i><figcaption>الفيل<b>كتفه فوق 3 م</b></figcaption></figure><figure><i class="shape cell"></i><figcaption>خلية<b>0.02 ملم</b></figcaption></figure></div>
+  <div class="side">
+    <h2>على الصفحة، كلها بالحجم نفسه</h2>
+    <p class="lead in1">الصورة الثابتة لا تُمكّن المتعلم دائمًا من إدراك الحجم الحقيقي، ولا البنية والعلاقات المكانية.</p>
+    <p class="in2">وفي فلسطين تزداد المشكلة: يصعب الوصول إلى مصادر التعلم المباشر، وتنقص بعض الموارد العلمية. <small>OCHA, 2026 · Muhtaseb et al., 2024</small></p>
+  </div>
+</section>
+
+<section data-paper id="goals" data-steps="3">
+  <h2>أهداف المشروع</h2>
+  <p class="quad"><img src="talk/img/r-earth.webp" alt=""><img src="talk/img/r-camel.webp" alt=""><img src="talk/img/d-cell.webp" alt=""><img src="talk/img/d-water.webp" alt=""></p>
+  <ul><li><b>تبسيط المفاهيم</b>العلمية باستخدام الواقع المعزز.</li><li><b>فهم مكاني</b>وإدراك للأحجام والمقاييس.</li><li><b>من متلقٍّ إلى مكتشف</b>يشارك المتعلم في الوصول إلى المعلومة.</li><li><b>محتوى بالعربية</b>بصري وصوتي.</li><li><b>دعم المعلم والمدرسة</b>بوسيلة تفاعلية سهلة الوصول.</li><li><b>نواة قابلة للتوسع</b>لتشمل قطاعات علمية أخرى.</li></ul>
+</section>
+
+<section id="add" data-steps="6">
+  <h2>ما إضافتنا؟</h2>
+  <div class="card main-card"><small>الأساس</small><h3>أكاديمية وتعليمية</h3><p>يفهم المتعلم الأحجام والعلاقات المكانية بالاستكشاف والتفاعل، لا بالصورة وحدها.</p></div>
+  <div class="card"><small>تدعمها</small><p><b>التقنية:</b> مجسمات وواقع معزز وشرح عربي واختبار، في منصة ويب واحدة دون تطبيق.</p></div>
+  <div class="card"><small>تخدم</small><p><b>المجتمع:</b> تقرّب التجارب العلمية إلى من يصعب عليه الوصول إلى المختبرات والمرافق في فلسطين.</p></div>
+  <div class="card later"><small>لاحقًا، بعد التقييم</small><p><b>تجارية:</b> شراكات مع المدارس ومراكز العلوم، وبطاقات وملصقات QR.</p></div>
+  <p class="card edge">وما يميّزها فكرة واحدة تجمع كل الأقسام: المقياس</p>
+</section>
+
+<section data-paper id="scale" data-steps="4">
+  <h2>المقياس: كل شيء بجانبي</h2>
+  <p class="lead">يقارن المتعلم الأشياء بجسمه ومحيطه. هذا ما يتيحه الواقع المعزز، لا الصورة ولا الفيديو.</p>
+  <i class="ground"></i><i class="fig man"></i>
+  <i class="shape world"></i><i class="shape beast"></i><i class="shape cell"></i>
+  <p class="lab l1"><b>نصغّره</b>الكواكب والأجرام</p><p class="lab l2"><b>بحجمه الحقيقي</b>الحيوانات والأعضاء</p><p class="lab l3"><b>نكبّرهما</b>الخلية والجزيء</p>
+</section>
+
+<section id="who" data-steps="3">
+  <div class="ring r3"><span>المدارس والمؤسسات التعليمية ومراكز العلوم</span></div><div class="ring r2"><span>معلمو العلوم وأولياء الأمور</span></div><img class="o1" src="talk/img/r-jupiter.webp" alt=""><img class="o2" src="talk/img/r-lion.webp" alt=""><img class="o3" src="talk/img/r-heart.webp" alt=""><img class="o4" src="talk/img/r-water.webp" alt=""><div class="ring r1"><b>الأطفال</b><i></i><b>المرحلة الأساسية</b></div>
+  <div class="side">
+    <h2>الفئات المستهدفة</h2>
+    <p class="lead">في المركز فئتان، ولكل منهما شرح يناسب عمرها.</p>
+    <p class="in1">حولهما من يرافق التعلم كل يوم.</p>
+    <p class="in2">ثم المؤسسات التي توصله إلى عدد أكبر. نبدأ بالجمهور الفلسطيني، ثم نتوسع نحو الجمهور العربي.</p>
+  </div>
+</section>
+
+<section data-paper id="story" data-steps="6">
+  <h2>كيف تسير التجربة؟</h2>
+  <ol class="frames"></ol>
+  <p class="foot"></p>
+</section>
+
+<section id="type" data-steps="3">
+  <img class="full" src="talk/img/bg-camel.jpg" alt=""><i class="dim"></i>
+  <h2>الهوية، أولًا الخط</h2>
+  <div class="sample"><p class="t">الجمل العربي</p><p class="b">أدره والمس جسمه هنا، ثم اعرضه بالواقع المعزز بحجمه الحقيقي وامشِ حوله. قمة سنامه عند 2.15 م.</p></div>
+  <p class="say"></p>
+  <div class="tabs" role="tablist" aria-label="تجربة الخطين"><button role="tab">كله رقعة</button><button role="tab">كله الإسكندرية</button><button role="tab">الخطان معًا</button></div>
+</section>
+
+<section data-paper id="colour">
+  <h2>ثم الألوان: لكل لون عمل</h2>
+  <div class="bands">
+    <div style="background:#2b1420;color:#fff3df"><h3>الليل</h3><p class="hex">#2B1420</p><div class="ex"><img src="talk/img/r-earth.webp" alt=""></div><p>الخلفية</p><p class="because">داكن وهادئ، فيبقى الضوء على المجسم.</p></div>
+    <div style="background:#fff3df;color:#2b1420"><h3>العاجي</h3><p class="hex">#FFF3DF</p><div class="ex"><span class="tile"><img src="animals/camel/card.jpg" alt=""><b>الجمل</b></span></div><p>النص والبطاقات</p><p class="because">أدفأ من الأبيض، ويُقرأ بوضوح على الليل.</p></div>
+    <div style="background:#b8322a;color:#fff"><h3>الأحمر</h3><p class="hex">#B8322A</p><div class="ex"><i class="stick"></i></div><p>عصا القياس</p><p class="because">يتناوب مع العاجي، فتُعدّ الأضعاف بالعين.</p></div>
+    <div style="background:#ffc266;color:#2b1420"><h3>الذهبي</h3><p class="hex">#FFC266</p><div class="ex"><svg viewBox="0 0 24 24"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3M12 7l4.500 2.500v5L12 17l-4.500-2.500v-5zM7.500 9.500 12 12l4.500-2.500M12 12v5"/></svg></div><p>«انظر هنا»</p><p class="because">علامة الحجم، وزر الواقع المعزز.</p></div>
+  </div>
+</section>
+
+<section id="design">
+  <h2>ثم التصميم: أربعة عوالم وعصا واحدة</h2>
+  <p class="lead">خلفية من عالم كل قسم، والمجسم في الوسط، وزر ذهبي واحد. وكل جزء في العصا عشرة أضعاف ما بعده.</p>
+  <div class="row"></div>
+  <div class="stick"></div>
+</section>
+
+<section data-paper id="tools">
+  <h2>أدوات التطوير</h2>
+  <table><tbody>
+    <tr><th>HTML · CSS · JavaScript</th><td>المنصة وواجهة الاستخدام</td></tr>
+    <tr><th>Three.js</th><td>عرض المجسمات ثلاثية الأبعاد والتفاعل معها</td></tr>
+    <tr><th>WebXR · 8th Wall</th><td>الواقع المعزز: الأول على أندرويد، والثاني على آيفون</td></tr>
+    <tr><th>Blender · GLB</th><td>إعداد المجسمات وتحسينها للهواتف</td></tr>
+    <tr><th>Instinct</th><td>شرح صوتي عربي بصوتين مولّدين بالذكاء الاصطناعي</td></tr>
+    <tr><th>GitHub Pages · QR</th><td>النشر والوصول المباشر إلى الدروس</td></tr>
+  </tbody></table>
+  <p class="caveat">تعمل من متصفح الهاتف على الأجهزة المتوافقة، دون تثبيت تطبيق.</p>
+</section>
+
+<section id="measure">
+  <img class="full" src="talk/img/bg-earth.jpg" alt=""><i class="dim"></i>
+  <h2>كيف نقيّم التجربة؟</h2>
+  <table>
+    <thead><tr><th>ماذا نقيّم؟</th><th>كيف؟</th></tr></thead>
+    <tbody>
+      <tr><th>الفهم</th><td>أسئلة قصيرة بالصور، قبل التجربة وبعدها</td></tr>
+      <tr><th>إدراك الحجم</th><td>يشير الطفل إلى ارتفاع الجمل على الحائط، ثم يقارنه بالمجسم</td></tr>
+      <tr><th>سهولة الاستخدام</th><td>نلاحظ هل يستخدمه وحده أم يحتاج إلى مساعدة</td></tr>
+      <tr><th>الرأي</th><td>يختار الطفل وجهًا مبتسمًا أو محايدًا أو حزينًا، ونسأل المعلم والأهل عن رأيهم</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section data-paper id="plan" data-steps="4">
+  <h2>خطة التنفيذ والتطوير</h2>
+  <ol><li><h3>التقييم</h3><p>اختبار منظّم يحدد أولويات التطوير.</p></li><li><h3>تطوير التجربة</h3><p>تحسين التفاعل والأداء وتوافق الأجهزة وفق النتائج.</p></li><li><h3>تطوير المحتوى</h3><p>موضوعات جديدة داخل الأقسام الأربعة، مرتبطة بالمناهج.</p></li><li><h3>التوسع</h3><p>الفيزياء، والمختبرات الافتراضية، وجسم الإنسان، وعلوم الأرض، والإعلام. وشراكات مع المدارس ومراكز العلوم.</p></li></ol>
+</section>
+
+<section id="lens" data-room data-steps="2">
+  <div class="room"><img src="talk/img/room_off.jpg" alt="غرفة عادية يقف فيها إنسان"></div>
+  <div class="phone" role="slider" tabindex="0" aria-label="حرّك الهاتف فوق الغرفة"><div><img src="talk/img/room_on.jpg" alt="الجمل بحجمه الحقيقي يظهر في الغرفة عبر شاشة الهاتف"></div></div>
+  <div class="over"><h2>والآن، ماذا لو رفعنا الهاتف؟</h2><p>حتى الآن رأينا الموسوعة على الشاشة. هذه غرفة عادية، وفيها مجسم إنسان طوله 1.70 م.</p></div>
+  <p class="note">تصوّر رقمي للفكرة. اسحب الهاتف.</p>
+</section>
+
+<section data-night id="demo">
+  <div class="handset"><div class="screen"></div></div>
+  <div class="side">
+    <h2>هذا جزء مما توصلنا إليه</h2>
+    <p class="lead">نسخة أولى قابلة للتطوير، فيها أربعة أقسام. هذا الجمل من قسم الحيوانات.</p>
+    <div class="scan"><div class="code"></div><ol><li>امسح الرمز بكاميرا الهاتف.</li><li>المس الزر الذهبي «عرض بالواقع المعزز».</li><li>اسمح بالكاميرا، والمس الشاشة ليثبت المجسم.</li><li>امشِ حوله، بعد إخلاء المكان.</li></ol></div>
+  </div>
+</section>
+
+<section data-world="1" data-at="480,470,330" id="end">
+  <div class="side">
+    <h2>لا تقرأ عن حجمه،<br>قف بجانبه</h2>
+    <div class="final"><div class="code"></div><p class="url" dir="ltr">ibrsamsung-gif.github.io/camel-ar</p></div>
+    <p class="sign"></p>
+    <p class="small">أُنجزت البرمجة والنصوص بمساعدة Claude، والشرح بصوت مولّد بالذكاء الاصطناعي عبر Instinct. مجسم الجمل من eb78، برخصة CC BY 4.0. القائمة الكاملة في تبويب «الحقوق» في الموقع.</p>
+  </div>
+</section>
+
+</div>
+
+<nav id="bar" aria-label="التحكم بالعرض">
+  <button id="prev" aria-label="السابق"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+  <button id="list" aria-label="قائمة الشرائح"><span id="num" dir="ltr"></span></button>
+  <button id="next" aria-label="التالي"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+  <button id="notes" aria-label="ملاحظات المتحدث"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM8.5 9h7M8.5 13h7M8.5 17h4"/></svg></button>
+  <button id="full" aria-label="ملء الشاشة"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+</nav>
+<dialog id="menu" aria-label="قائمة الشرائح"><ol></ol></dialog>
+<p id="turn">اقلب الهاتف عرضًا ليظهر العرض كبيرًا.</p>
+<script type="module" src="talk/simple/app.js?v=12"></script>
+</body>
+</html>

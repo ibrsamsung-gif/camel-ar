@@ -10,7 +10,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#2b1420">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%232b1420'/><g fill='%23fff3df'><rect x='13' y='4' width='6' height='24' rx='2'/></g><g fill='%23b8322a'><rect x='13' y='10' width='6' height='6'/><rect x='13' y='22' width='6' height='6' rx='1'/></g><circle cx='16' cy='13' r='5' fill='%23ffc266'/></svg>">
-<link rel="stylesheet" href="talk/talk.css?v=8">
+<link rel="stylesheet" href="talk/talk.css?v=9">
+<link rel="stylesheet" href="talk/desk.css?v=1">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
 </head>
 <body>
@@ -20,7 +21,7 @@
 
 <div id="stage">
 
-<section id="cover">
+<section id="cover" data-desk>
   <img class="world-art" src="talk/img/world.webp" alt="عالم الموسوعة: الكواكب، والحيوانات، والقلب والخلية، والجزيئات">
   <div class="side cover">
     <h1>الموسوعة العلمية<br>التفاعلية</h1>
@@ -160,7 +161,7 @@
   </div>
 </section>
 
-<section data-world="1" data-at="480,470,330" id="end">
+<section data-desk data-world="1" data-at="480,470,330" id="end">
   <div class="side">
     <h2>لا تقرأ عن حجمه،<br>قف بجانبه</h2>
     <div class="final"><div class="code"></div><p class="url" dir="ltr">ibrsamsung-gif.github.io/camel-ar</p></div>
@@ -171,15 +172,21 @@
 
 </div>
 
-<nav id="bar" aria-label="التحكم بالعرض">
-  <button id="prev" aria-label="السابق"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
-  <button id="list" aria-label="قائمة الشرائح"><span id="num" dir="ltr"></span></button>
-  <button id="next" aria-label="التالي"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
-  <button id="notes" aria-label="ملاحظات المتحدث"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM8.5 9h7M8.5 13h7M8.5 17h4"/></svg></button>
-  <button id="full" aria-label="ملء الشاشة"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
-</nav>
+<header id="bar">
+  <div><button id="home" aria-label="سطح المكتب">الموسوعة العلمية التفاعلية</button></div>
+  <span id="clock" dir="ltr"></span>
+  <div>
+    <button id="prev" aria-label="السابق"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+    <span id="num" dir="ltr"></span>
+    <button id="next" aria-label="التالي"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+    <button id="list" aria-label="كل النوافذ"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></button>
+    <button id="notes" aria-label="ملاحظات المتحدث"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM8.5 9h7M8.5 13h7M8.5 17h4"/></svg></button>
+    <button id="full" aria-label="ملء الشاشة"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  </div>
+</header>
+<nav id="dock" aria-label="نوافذ العرض"></nav>
 <dialog id="menu" aria-label="قائمة الشرائح"><ol></ol></dialog>
 <p id="turn">اقلب الهاتف عرضًا ليظهر العرض كبيرًا.</p>
-<script type="module" src="talk/app.js?v=12"></script>
+<script type="module" src="talk/app.js?v=13"></script>
 </body>
 </html>
