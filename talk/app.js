@@ -1,7 +1,7 @@
 // العرض التقديمي. كل شريحة <section> في index.html:
 //   data-world="0..3" وdata-at="س,ص,نصف القطر": مشهد حي خلفها (الفلك، الحيوانات، الأحياء، الكيمياء). data-paper خلفية فاتحة. data-steps عدد الضغطات فيها.
 import { Worlds, EXP } from './worlds.js?v=1';
-import { NOTES } from './notes.js?v=3';
+import { NOTES } from './notes.js?v=4';
 import { SIGN } from '../share/sign.js?v=1';
 import { qrSVG } from '../share/qr.js?v=19';
 
