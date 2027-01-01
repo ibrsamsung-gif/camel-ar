@@ -5,6 +5,7 @@ import { NOTES } from './notes.js?v=12';
 import { makeDesk } from './desk.js?v=2';
 import { sound } from './sound.js?v=1';
 import { makeTouch } from './touch.js?v=1';
+import { makeCover } from './cover.js?v=1';
 import { makeVoices } from './voices.js?v=1';
 import { SIGN } from '../share/sign.js?v=1';
 import { qrSVG } from '../share/qr.js?v=19';
@@ -91,6 +92,7 @@ const hush = () => $('.corner [data-do=mute]').click();
 desk = makeDesk({ slides, titles, go, next, prev, sound }); addEventListener('keydown', key);
 function full() { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(() => {}); } $('#full').onclick = full; $('#full').hidden = !document.documentElement.requestFullscreen;
 makeTouch({ sound, k: () => k, act: { next, prev, full, list: desk.overview, big: desk.big } });
+makeCover($('#cover'), { sound });
 // السحب: على المشهد الحي يدير المجسم، وعلى غيره ينقل بين الشرائح
 let drag = null; const free = e => !e.target.closest('button,.phone,iframe,dialog,nav,header');
 addEventListener('pointerdown', e => { if (!e.isPrimary) { drag = null; return; } if (free(e)) drag = { x: e.clientX, y: e.clientY, lx: e.clientX, t: e.timeStamp, live: slides[at].dataset.world != null && worlds }; });

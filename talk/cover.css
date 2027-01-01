@@ -1,0 +1,25 @@
+/* الغلاف المتحرك. الحركة بالتحويل والشفافية وحدهما ليحملها معالج الرسوم */
+.world-live{position:absolute;left:105px;top:77px;width:690px;height:690px;--px:0;--py:0}.world-live .flat,.world-live .glint{position:absolute;inset:0}.world-live img{display:block;width:100%;height:100%;pointer-events:none}
+.part{position:absolute;translate:calc(var(--px)*var(--d)*-3px) calc(var(--py)*var(--d)*-2px);transition:translate .6s ease-out}section.on .part{pointer-events:auto}.part>div{width:100%;height:100%}
+#cover.on .part>div{will-change:transform;animation:9s ease-in-out calc(var(--i)*-1.7s) infinite alternate}
+#cover.on .part{animation:come .9s cubic-bezier(.2,1.2,.4,1) calc(var(--i)*55ms + .15s) backwards}@keyframes come{from{opacity:0;scale:.72}}
+#cover.on .flat:first-child{animation:come0 1s ease-out backwards}@keyframes come0{from{opacity:0;scale:.94}}
+#cover.on .part>.m-float{animation-name:c-float;animation-duration:7s}@keyframes c-float{from{transform:translate(-2.5%,3.5%) rotate(-5deg)}to{transform:translate(2.5%,-3.5%) rotate(5deg)}}
+#cover.on .part>.m-tilt{animation-name:c-tilt;animation-duration:8s}@keyframes c-tilt{from{transform:translate(-1%,1.6%) rotate(-4deg)}to{transform:translate(1%,-1.6%) rotate(4deg)}}
+#cover.on .part>.m-orbit{transform-origin:-218% 157%;animation-name:c-orbit;animation-duration:10s}@keyframes c-orbit{from{transform:rotate(-38deg)}to{transform:rotate(44deg)}}
+#cover.on .part>.m-neck{transform-origin:50% 96%;animation-name:c-neck;animation-duration:5s}@keyframes c-neck{from{transform:rotate(-1.3deg)}to{transform:rotate(1.5deg) scaleY(1.01)}}
+#cover.on .part>.m-breath{transform-origin:50% 97%;animation-name:c-breath;animation-duration:2.6s}@keyframes c-breath{from{transform:none}to{transform:scale(1.012,1.024)}}
+#cover.on .part>.m-beat{animation:c-beat 1.25s ease-in-out infinite}@keyframes c-beat{0%,55%,100%{transform:none}14%{transform:scale(1.065)}26%{transform:scale(1.005)}38%{transform:scale(1.04)}}
+#cover.on .part>.m-cell{animation-name:c-cell;animation-duration:4.5s}@keyframes c-cell{from{transform:rotate(-4deg) scale(1.025,.985)}to{transform:rotate(5deg) scale(.985,1.025)}}
+#cover.on .part>.m-swim{animation-name:c-swim;animation-duration:4.2s}@keyframes c-swim{from{transform:translate(-5%,7%) rotate(-10deg)}to{transform:translate(5%,-7%) rotate(11deg)}}
+#cover.on .part>.m-rock{animation-name:c-rock;animation-duration:6s}@keyframes c-rock{from{transform:translateY(1.5%) rotate(-5deg)}to{transform:translateY(-1.5%) rotate(5deg)}}
+#cover.on .part>.m-hover{animation-name:c-hover;animation-duration:1.5s}@keyframes c-hover{0%{transform:translate(-2%,2.5%) rotate(-1.5deg)}50%{transform:translate(1.5%,-1%)}100%{transform:translate(-.5%,-3%) rotate(1.5deg)}}
+/* ضوء يدور على حافة القرص */
+.glint{border-radius:50%;background:conic-gradient(#ffc26600 0 68%,#ffc266 88%,#fff3df 93%,#ffc26600 94%);-webkit-mask:radial-gradient(closest-side,#0000 98.6%,#000 99%);mask:radial-gradient(closest-side,#0000 98.6%,#000 99%)}#cover.on .glint{will-change:transform;animation:turn 12s linear infinite}
+/* الاسم يصل بهدوء */
+#cover.on .side>*{animation:arrive .9s cubic-bezier(.2,.8,.3,1) backwards}@keyframes arrive{from{opacity:0;transform:translateY(26px)}}#cover.on .side>:nth-child(1){animation-delay:.35s}#cover.on .side>:nth-child(2){animation-delay:.65s}#cover.on .side>:nth-child(3){animation-delay:.95s}#cover.on .side>:nth-child(4){animation-delay:1.2s}
+/* حاسوب بطيء: يبقى ما يلفت النظر وحده */
+#cover.on.calm .part>:is(.m-breath,.m-neck,.m-swim,.m-rock,.m-hover),#cover.on.calm .glint{animation:none;will-change:auto}#cover.calm .part{transition:none;translate:none}
+/* لا تمويه خلف الشريطين فوق مشهد متحرك: مكلف في كل إطار */
+body:not([data-win]) :is(#bar,#dock){backdrop-filter:none}body:not([data-win]) #dock{background:#4a2c36d9}
+@media(prefers-reduced-motion:reduce){#cover.on *{animation:none!important}}
