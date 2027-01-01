@@ -1,7 +1,7 @@
 // العرض التقديمي. كل شريحة <section> في index.html:
 //   data-world="0..3" وdata-at="س,ص,نصف القطر": مشهد حي خلفها (الفلك، الحيوانات، الأحياء، الكيمياء). data-paper خلفية فاتحة. data-steps عدد الضغطات فيها.
-import { Worlds, EXP } from './worlds.js?v=1';
-import { NOTES } from './notes.js?v=6';
+import { Worlds } from './worlds.js?v=2';
+import { NOTES } from './notes.js?v=7';
 import { SIGN } from '../share/sign.js?v=1';
 import { qrSVG } from '../share/qr.js?v=19';
 
@@ -14,16 +14,7 @@ const again = el => { el.classList.remove('anim'); void el.offsetWidth; el.class
 const choose = (buttons, i, attr = 'aria-selected') => buttons.forEach((b, n) => b.setAttribute(attr, n === i));
 $$('.sign').forEach(p => { p.innerHTML = SIGN; });
 
-/* ---------- كم يرتفع الجمل ---------- */
-const guess = $('#guess'), line = $('.line', guess); let tall = 1.2;
-function setTall(v) { tall = clamp(Math.round(v * 20) / 20, .5, 3); line.style.bottom = 110 + tall * 230 + 'px'; $('b', line).textContent = tall.toFixed(2) + ' م'; line.setAttribute('aria-valuenow', tall); line.setAttribute('aria-valuetext', tall.toFixed(2) + ' متر'); tell(); }
-function tell() { const d = Math.round((2.15 - tall) * 100); $('.gap', guess).textContent = Math.abs(d) <= 5 ? 'قمة سنامه عند 2.15 م. أحسنتم التقدير!' : `قمة سنامه عند 2.15 م، ${d > 0 ? 'أعلى' : 'أقل'} من تقديركم بـ ${Math.abs(d)} سم.`; }
-const lineY = e => setTall((790 - (e.clientY - oy) / k) / 230);
-line.onpointerdown = e => { line.setPointerCapture(e.pointerId); line.held = true; lineY(e); }; line.onpointermove = e => { if (line.held) lineY(e); }; line.onpointerup = line.onpointercancel = () => { line.held = false; };
-line.onkeydown = e => { const d = { ArrowUp: .05, ArrowDown: -.05 }[e.key]; if (d) { e.preventDefault(); e.stopPropagation(); setTall(tall + d); } };
-$('#reveal').onclick = () => go(at, 1); setTall(1.2);
-
-/* ---------- بطاقات تظهر مع الضغطات: الإضافة، والفئتان ---------- */
+/* ---------- بطاقات تظهر مع الضغطات: الإضافة ---------- */
 const cards = id => n => $$(`#${id} .card`).forEach((c, i) => c.classList.toggle('in', i < n));
 
 /* ---------- الهاتف فوق الغرفة ---------- */
@@ -31,71 +22,62 @@ const lens = $('#lens'), phone = $('.phone', lens), inside = $('img', phone); le
 function move(x, y) { px = clamp(x, -500, 1200); py = clamp(y, 175, 480); phone.style.transform = `translate(${px}px,${py}px)`; inside.style.transform = `translate(${-165 - px - 20}px,${-py - 20}px)`; }
 phone.onpointerdown = e => { lens.classList.remove('glide'); phone.setPointerCapture(e.pointerId); grab = [e.clientX / k - px, e.clientY / k - py]; }; phone.onpointermove = e => { if (grab) move(e.clientX / k - grab[0], e.clientY / k - grab[1]); }; phone.onpointerup = phone.onpointercancel = () => { grab = null; };
 
-/* ---------- التجربة الحية ---------- */
-const TRY = [['الجمل', 'animals/#camel', '#camel'], ['الكواكب', 'planets/', 'planets/'], ['القلب', 'biology/#heart', 'biology/#heart'], ['الماء', 'chemistry/#water', 'chemistry/#water']], screen = $('.screen');
-TRY.forEach(([n], i) => { const b = document.createElement('button'); b.textContent = n; b.onclick = () => demo(i); $('.pick').append(b); });
-function demo(i) {
-  choose($$('.pick button'), i, 'aria-pressed'); code($('#demo .code'), TRY[i][2]); screen.replaceChildren();
-  const f = document.createElement('iframe'); f.title = 'الموسوعة كما تظهر على الهاتف'; f.allow = 'autoplay; fullscreen'; f.src = TRY[i][1];
-  f.onload = () => { try { f.contentWindow.addEventListener('keydown', e => { if (['PageDown', 'PageUp', 'ArrowRight', 'ArrowLeft'].includes(e.key)) key(e); }); } catch { /* صفحة أخرى */ } }; screen.append(f);
-}
-
-/* ---------- الأجهزة ---------- */
-const DEV = [
-  ['Chrome', 'كل شيء. وعلى هاتف يدعم ARCore يثبت المجسم في الغرفة ونمشي حوله. وعلى غيره يظهر فوق صورة الكاميرا دون تثبيت.', 'نعم، على هاتف حقيقي.'],
-  ['Safari', 'كل شيء، وتتبّع المكان بمحرّك 8th Wall داخل الصفحة نفسها.', 'نعم، على هاتف حقيقي. وخفّ اهتزاز المجسم بعد التحسين.'],
-  ['أي متصفح حديث', 'الاستكشاف والشرح والاختبار على الصفحة. وللواقع المعزز رمز QR ينقل المشهد نفسه إلى الهاتف.', 'نعم. وهذا العرض يعمل عليه الآن.'],
-  ['Chrome أو Safari', 'يُتوقع أن يعمل كالهاتف، لأنه يستخدم المتصفح نفسه.', 'لا، لم يُجرّب بعد.'],
-  ['متصفح دون WebGL 2', 'نسخة خفيفة بالصور والنقاط والشرح الصوتي، للحيوانات والكواكب.', 'بالمحاكاة على حاسوب فقط.'],
-], devB = $$('.shelf button');
-function dev(i) { choose(devB, i); $$('.spec dd').forEach((d, n) => { d.textContent = DEV[i][n]; }); } devB.forEach((b, i) => { b.onclick = () => dev(i); }); dev(0);
-
-/* ---------- الملصق ---------- */
-const BR = [['الفلك', 'astro', 'planets/'], ['الحيوانات', 'animals', 'animals/'], ['الأحياء', 'biology', 'biology/'], ['الكيمياء', 'chemistry', 'chemistry/']];
-BR.forEach(([n], i) => { const b = document.createElement('button'); b.textContent = n; b.onclick = () => brand(i); $('.worldpick').append(b); });
-const onStick = e => (8 - e) / 18;                         // المسطرة من 10⁸ إلى 10⁻¹⁰ متر
-function brand(i) { choose($$('.worldpick button'), i, 'aria-pressed'); $('.poster>img').src = `talk/img/${BR[i][1]}.jpg`; $('.poster .mark').style.top = 30 + 640 * onStick(EXP[i]) + 'px'; code($('.poster .code'), BR[i][2]); } brand(1);
-
 /* ---------- الخط والتصميم ---------- */
 const LOOK = ['للرقعة حركة وميل، لكن الشرح الطويل بها يُتعب القارئ.', 'واضح ومريح، لكن العنوان فقد شخصيته العربية.', 'خط للعين أولًا، وخط للقراءة بعده.'], lookB = $$('#type .tabs button');
 function type(i) { choose(lookB, i); $('#type').dataset.look = i; $('#type .say').textContent = LOOK[i]; } lookB.forEach((b, i) => { b.onclick = () => go(at, i); });
-const SIZES = ['الأرض · 12,742 كم', 'الجمل · 2.15 م', 'خلية · 0.02 ملم', 'جزيء ماء · 0.28 نانومتر'];
-BR.forEach(([n, f], i) => { const g = document.createElement('figure'); const x = 1420 * onStick(EXP[i]), c = clamp(x, 123, 1297); g.style.right = c + 'px'; g.style.setProperty('--m', c - x + 'px'); g.style.animationDelay = i * .12 + 's'; g.innerHTML = `<img src="talk/img/phone-${f}.jpg" alt="شاشة ${n} على الهاتف"><figcaption><b>${n}</b><br>${SIZES[i]}</figcaption>`; $('#design .row').append(g); });
 
-/* ---------- الرسائل ---------- */
-const MSG = [
-  ['«الجمل أمامكم الآن، وبالعربية»', 'مقاطع قصيرة، وصورة الطفل مع المجسم إن شاركها الأهل.'],
-  ['«درس جاهز برابط واحد، دون تطبيق أو تدريب»', 'مجموعات المعلمين، وزيارات مدرسية، ودليل قصير للمعلم.'],
-  ['«ركن تفاعلي عربي لا يحتاج إلى أجهزة»', 'عرض مباشر، ولقاء تعريفي مع كل مؤسسة.'],
-  ['«مشهد علمي يمشي حوله المذيع»', 'مقطع تجريبي جاهز للنشر.'],
-], msgB = $$('#reach .tabs button');
-function reach(i) { choose(msgB, i); const q = $('#reach blockquote'); q.textContent = MSG[i][0]; $('#reach .how span').textContent = MSG[i][1]; again(q); } msgB.forEach((b, i) => { b.onclick = () => go(at, i); });
+/* رسوم الهاتف: خطوط بسيطة حتى لحظة الكشف */
+const onStick = e => (8 - e) / 18;                         // المسطرة من 10⁸ إلى 10⁻¹⁰ متر
+const BOX = '<path d="M100 130l52 28v62l-52 28-52-28v-62z"/><path d="M48 158l52 28 52-28M100 186v62"/>';
+const FRAMES = [
+  ['الدخول', 'رمز QR أو رابط، دون تثبيت تطبيق.', '<path d="M50 120h42v42H50zM108 120h42v42h-42zM50 178h42v42H50z"/><path class="g" d="M108 178h16v16h-16zM134 204h16v16h-16zM134 178h16M108 220h16"/>'],
+  ['الاختيار', 'قسم من أربعة: الحيوانات، والفلك، والأحياء، والكيمياء. ثم الدرس.', '<rect x="38" y="110" width="56" height="66" rx="8"/><rect class="g" x="106" y="110" width="56" height="66" rx="8"/><rect x="38" y="190" width="56" height="66" rx="8"/><rect x="106" y="190" width="56" height="66" rx="8"/>'],
+  ['الاستكشاف', 'تدوير المجسم وتكبيره على الصفحة.', BOX + '<path class="g" d="M38 276c34 24 90 24 124 0M162 276l-3 20M162 276l-20 2"/>'],
+  ['الواقع المعزز', 'وضع المجسم في المكان الحقيقي عبر الكاميرا.', '<path d="M20 300l50-44h60l50 44"/>' + BOX + '<path class="g" d="M32 124v-22h22M168 124v-22h-22M32 262v22h22M168 262v22h-22"/>'],
+  ['التفاعل', 'لمس نقاط المعلومات، وسماع الشرح بالعربية.', BOX + '<circle class="g f" cx="126" cy="206" r="9"/><circle class="g" cx="126" cy="206" r="19"/><path d="M76 292v16M88 284v32M100 276v48M112 284v32M124 292v16"/>'],
+  ['التقييم', 'أسئلة قصيرة يراجع بها المتعلم معلوماته.', '<path d="M46 118h108M70 138h84"/><rect x="38" y="164" width="124" height="34" rx="8"/><rect class="g" x="38" y="210" width="124" height="34" rx="8"/><rect x="38" y="256" width="124" height="34" rx="8"/><path class="g" d="M52 226l8 8 14-15"/>'],
+];
+FRAMES.forEach(([n, , art]) => { const li = document.createElement('li'); li.innerHTML = `<svg viewBox="0 0 200 380" aria-hidden="true"><rect x="5" y="5" width="190" height="370" rx="30"/><path d="M80 24h40"/>${art}</svg><b>${n}</b>`; $('.frames').append(li); });
+function story(n) { $$('.frames li').forEach((l, i) => { l.classList.toggle('in', i <= n); l.classList.toggle('now', i === n); }); $('#story .foot').textContent = FRAMES[n][1]; }
 
-/* ---------- المقياس ---------- */
-const stops = $$('.stops button'), SPOT = [['الأرض', '12,742 كم'], ['الجمل', '2.15 م'], ['خلية', '0.02 ملم'], ['جزيء ماء', '0.28 نانومتر']]; stops.forEach((b, i) => { b.onclick = () => go(at, i); });
-const UNITS = [[1e3, 'كم'], [1, 'م'], [1e-2, 'سم'], [1e-3, 'ملم'], [1e-6, 'ميكرومتر'], [0, 'نانومتر']];
-const sizeText = m => { const [u, n] = UNITS.find(x => m >= x[0] * .999), v = m / (u || 1e-9); return `${v >= 100 ? Math.round(+v.toPrecision(3)).toLocaleString('en') : +v.toPrecision(2)} ${n}`; };
-function scale(s) { const i = Math.min(2, Math.floor(s)), near = Math.round(s), on = Math.abs(s - near) < .012, L = EXP[i] + (EXP[i + 1] - EXP[i]) * (s - i); $('#mark').style.top = onStick(L) * 100 + '%'; $('#what').textContent = on ? SPOT[near][0] : ''; $('#size').textContent = on ? SPOT[near][1] : sizeText(10 ** L); }
+const WORLD = [
+  ['الفلك', 12742e3, 'الأرض · 12,742 كم', ['#0b060b', '#24121f'], '<ellipse cx="100" cy="170" rx="76" ry="26"/><circle class="s" cx="100" cy="170" r="30"/><circle class="s" cx="168" cy="160" r="8"/>'],
+  ['الحيوانات', 2.15, 'حيوان · بالأمتار', ['#7a4553', '#e2a05c'], '<path d="M12 232q50-26 96-6t80-8"/><image href="talk/img/elephant.png" x="46" y="128" width="108" height="100"/>'],
+  ['الأحياء', 2e-5, 'خلية · 0.02 ملم', ['#4a1b28', '#1c0a12'], '<circle cx="100" cy="176" r="56"/><circle class="s" cx="108" cy="182" r="20"/><circle class="s" cx="72" cy="158" r="7"/><circle class="s" cx="88" cy="208" r="6"/>'],
+  ['الكيمياء', 2.8e-10, 'جزيء ماء · 0.28 نانومتر', ['#0f5c4c', '#06282c'], '<path d="M100 188L62 152M100 188l38-36"/><circle class="s" cx="100" cy="188" r="26"/><circle class="s" cx="60" cy="150" r="15"/><circle class="s" cx="140" cy="150" r="15"/>'],
+];
+WORLD.forEach(([n, m, size, [a, b], art], i) => {
+  const g = document.createElement('figure'), x = 1420 * onStick(Math.log10(m)), c = clamp(x, 123, 1297); g.style.right = c + 'px'; g.style.setProperty('--m', c - x + 'px'); g.style.animationDelay = i * .12 + 's';
+  g.innerHTML = `<svg viewBox="0 0 200 432" aria-hidden="true"><defs><linearGradient id="w${i}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect class="p" x="4" y="4" width="192" height="424" rx="28" fill="url(#w${i})"/><path class="t" d="M182 52h-96M182 72h-62"/>${art}<rect class="b" x="18" y="330" width="164" height="44" rx="12"/><rect x="18" y="384" width="164" height="26" rx="10"/></svg><figcaption><b>${n}</b><br>${size}</figcaption>`;
+  $('#design .row').append(g);
+});
+
+/* ---------- الكشف: الموقع نفسه، الجمل فقط ---------- */
+const screen = $('.screen');
+function demo() {
+  code($('#demo .code'), '#camel'); const f = document.createElement('iframe'); f.title = 'الموسوعة كما تظهر على الهاتف'; f.allow = 'autoplay; fullscreen'; f.src = 'animals/#camel';
+  f.onload = () => { try { f.contentWindow.addEventListener('keydown', e => { if (['PageDown', 'PageUp', 'ArrowRight', 'ArrowLeft'].includes(e.key)) key(e); }); } catch { /* صفحة أخرى */ } }; screen.replaceChildren(f);
+}
+const upto = id => n => { $('#' + id).dataset.at = n; };
 
 code($('#end .code'), '');
 const enter = {
-  guess(n, fresh) { if (fresh) { guess.classList.remove('shown', 'asked'); worlds?.hide(); } if (n) { if (guess.classList.contains('asked')) return; guess.classList.add('asked'); const show = () => { if (slides[at] === guess && step) guess.classList.add('shown'); }; if (worlds?.flat && !fresh) worlds.enter(show); else { worlds?.stand(); show(); } } else { guess.classList.remove('shown', 'asked'); worlds?.hide(); if (worlds) worlds.walk = null; } },
-  idea(n) { choose(stops, n, 'aria-current'); if (!worlds) scale(n); }, add: cards('add'), who: cards('who'), reach, type,
-  lens(n, fresh) { if (fresh) { lens.classList.remove('glide'); move(-330, 260); void lens.offsetWidth; } if (n) { lens.classList.add('glide'); move(455, 215); } else if (!fresh) { lens.classList.add('glide'); move(-330, 260); } },
-  demo() { demo(0); },
+  add: cards('add'), type, story, intro: upto('intro'), problem: upto('problem'), goals: upto('goals'), scale: upto('scale'), who: upto('who'), plan: upto('plan'),
+  lens(n, fresh) { if (fresh) { lens.classList.remove('glide'); move(-430, 260); void lens.offsetWidth; } if (n) { lens.classList.add('glide'); move(455, 215); } else if (!fresh) { lens.classList.add('glide'); move(-430, 260); } },
+  demo(n, fresh) { if (fresh) demo(); },
 };
 
 /* ---------- التنقل ---------- */
 function go(i, n = 0) {
   i = clamp(i, 0, slides.length - 1); const s = slides[i], fresh = i !== at, old = slides[at]; n = clamp(n, 0, steps(s) - 1); at = i; step = n;
   if (fresh) { old?.classList.remove('on'); s.classList.add('on'); if (old?.id === 'demo') screen.replaceChildren(); if (document.activeElement !== body) document.activeElement?.blur?.(); }
-  const live = s.dataset.world != null, isGuess = 'guess' in s.dataset; body.dataset.ground = live ? 'world' : isGuess ? 'guess' : 'paper' in s.dataset ? 'paper' : 'night';
+  const live = s.dataset.world != null; body.dataset.ground = live ? 'world' : 'paper' in s.dataset ? 'paper' : 'night';
   if (worlds) {
-    const w = live ? +s.dataset.world + (s.id === 'idea' ? n : 0) : 0, was = worlds.mode; clearTimeout(worlds.rest);
+    const w = live ? +s.dataset.world : 0, was = worlds.mode; clearTimeout(worlds.rest);
     if (live) { const p = s.dataset.at.split(',').map(Number); worlds.place(...p); if (was !== 'world') worlds.at = { ...worlds.to }; worlds.mode = 'world'; worlds.go(w, was !== 'world'); }
-    else if (isGuess) worlds.mode = 'guess'; else worlds.rest = setTimeout(() => { worlds.mode = 'off'; }, 500);
+    else worlds.rest = setTimeout(() => { worlds.mode = 'off'; }, 500);
   }
-  $('#ruler').classList.toggle('on', 'ruler' in s.dataset); enter[s.id]?.(n, fresh);
+  enter[s.id]?.(n, fresh);
   $('#num').textContent = `${i + 1} / ${slides.length}`; history.replaceState(null, '', location.pathname + location.search + '#' + (i + 1) + (n ? '.' + n : '')); choose($$('#menu button'), i, 'aria-current'); notes();
 }
 const next = () => step < steps(slides[at]) - 1 ? go(at, step + 1) : at < slides.length - 1 && go(at + 1);
@@ -111,7 +93,7 @@ titles.forEach((t, i) => { const li = document.createElement('li'), b = document
 $('#list').onclick = () => $('#menu').showModal(); $('#menu').onclick = e => { if (e.target === $('#menu')) $('#menu').close(); };
 let quiet; const wake = () => { body.classList.add('wake'); clearTimeout(quiet); quiet = setTimeout(() => body.classList.remove('wake'), 2600); }; for (const e of ['pointermove', 'pointerdown', 'touchend']) addEventListener(e, wake); wake();
 // السحب: على المشهد الحي يدير المجسم، وعلى غيره ينقل بين الشرائح
-let drag = null; const free = e => !e.target.closest('button,.line,.phone,iframe,dialog,nav');
+let drag = null; const free = e => !e.target.closest('button,.phone,iframe,dialog,nav');
 addEventListener('pointerdown', e => { if (free(e)) drag = { x: e.clientX, y: e.clientY, lx: e.clientX, t: e.timeStamp, live: slides[at].dataset.world != null && worlds }; });
 addEventListener('pointermove', e => { if (!drag?.live) return; const i = Math.round(worlds.s), d = (e.clientX - drag.lx) * .0085; worlds.yaw[i] += d; worlds.spin[i] = clamp(d * 1000 / Math.max(8, e.timeStamp - drag.t), -3, 3); drag.lx = e.clientX; drag.t = e.timeStamp; });
 addEventListener('pointerup', e => { const d = drag; drag = null; if (!d || d.live) return; const x = e.clientX - d.x; if (Math.abs(x) > 70 && Math.abs(x) > Math.abs(e.clientY - d.y) * 1.5) (x > 0 ? next : prev)(); }); addEventListener('pointercancel', () => { drag = null; });
@@ -131,12 +113,12 @@ $('#notes').onclick = openNotes; addEventListener('pagehide', () => pad?.close()
 
 /* ---------- البداية ---------- */
 function fit() { k = Math.min(innerWidth / 1600, innerHeight / 900); ox = (innerWidth - 1600 * k) / 2; oy = (innerHeight - 900 * k) / 2; const r = $('#stage').style; r.setProperty('--k', k); r.setProperty('--x', ox + 'px'); r.setProperty('--y', oy + 'px'); worlds?.size(k, ox, oy); }
-addEventListener('resize', fit); move(-330, 260); fit();
+addEventListener('resize', fit); move(-430, 260); fit();
 const [a, b] = location.hash.slice(1).split('.').map(Number); go((a || 1) - 1, b || 0);
 addEventListener('hashchange', () => { const [a, b] = location.hash.slice(1).split('.').map(Number); if (a && (a - 1 !== at || (b || 0) !== step)) go(a - 1, b || 0); });
 try { worlds = new Worlds($('#view')); } catch (e) { console.warn(e); worlds = null; body.classList.add('noweb'); }
 if (worlds) {
   fit(); go(at, step); let last = 0;
-  const tick = t => { const dt = Math.min(.05, Math.max(0, (t - last) / 1000 || .016)); last = t; worlds.step(dt); if (worlds.mode === 'world') scale(worlds.s); };
+  const tick = t => { const dt = Math.min(.05, Math.max(0, (t - last) / 1000 || .016)); last = t; worlds.step(dt); };
   worlds.load(() => worlds.renderer.setAnimationLoop(tick)); window.talk = { worlds, go, next, prev, tick };
 }
